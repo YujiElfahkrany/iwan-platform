@@ -24,6 +24,12 @@ export interface IClass {
   curriculum: ICurriculumItem[];
   daysOfWeek: string[];
   reminderSentAt?: Date;
+  /** R2 object key of the wide artwork (cards, link previews); absent until one is made. */
+  imageKey?: string;
+  /** R2 object key of the tall cut of the same artwork, for the home carousel. */
+  imageTallKey?: string;
+  /** Version stamp of imageKey, used to bust caches of the public image URL. */
+  imageUpdatedAt?: Date;
 }
 
 const CurriculumItemSchema = new Schema<ICurriculumItem>(
@@ -53,6 +59,9 @@ const ClassSchema = new Schema<IClass>(
     curriculum: { type: [CurriculumItemSchema], default: [] },
     daysOfWeek: { type: [String], default: [] },
     reminderSentAt: { type: Date },
+    imageKey: { type: String },
+    imageTallKey: { type: String },
+    imageUpdatedAt: { type: Date },
   },
   { timestamps: true }
 );

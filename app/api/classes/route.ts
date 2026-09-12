@@ -1,10 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import mongoose from "mongoose";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Class } from "@/models/Class";
 import { generateRoomName } from "@/lib/video";
 import { serializeClass } from "@/lib/classResponse";
+import { ensureClassImage } from "@/lib/classImage";
 
 export async function GET(req: NextRequest) {
   try {
@@ -63,6 +64,17 @@ export async function POST(req: NextRequest) {
       meetingRoomName: generateRoomName("class"),
       enrolledStudents: [],
     });
+    // Drawing the card picture takes several seconds and nothing on the teacher's
+    // screen waits for it, so it runs after the response is sent.
+    after(() =>
+      ensureClassImage({
+        id: cls._id.toString(),
+        title: cls.title,
+        subject: cls.subject,
+        description: cls.description,
+      })
+    );
+
     return NextResponse.json({ id: cls._id.toString() }, { status: 201 });
   } catch (err) {
     console.error(err);

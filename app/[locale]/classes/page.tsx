@@ -1,72 +1,14 @@
-import { connectDB } from "@/lib/mongodb";
-import { Class } from "@/models/Class";
-import { User } from "@/models/User";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { Link } from "@/i18n/navigation";
 import { Users, Clock, BookOpen, Tag } from "lucide-react";
 import { getTranslations, getLocale } from "next-intl/server";
 import { auth } from "@/lib/auth";
-import { studentClassPrice } from "@/lib/pricing";
 import { LocalDate } from "@/components/LocalDate";
-
-const SUBJECT_MAP: Record<string, string[]> = {
-  quran:   ["قرآن", "quran"],
-  tajweed: ["تجويد", "tajweed"],
-  fiqh:    ["فقه", "fiqh"],
-  aqeedah: ["عقيدة", "aqeedah"],
-  seerah:  ["سيرة", "seerah"],
-  hadith:  ["حديث", "hadith"],
-  arabic:  ["عرب", "arabic"],
-  tafseer: ["تفسير", "tafseer"],
-};
-
-const SUBJECT_KEYS = ["quran", "tajweed", "fiqh", "aqeedah", "seerah", "hadith", "arabic", "tafseer"];
-
-function buildRegex(subject: string) {
-  const terms = SUBJECT_MAP[subject] ?? [subject];
-  return new RegExp(terms.join("|"), "i");
-}
-
-async function getClasses(subject?: string) {
-  try {
-    await connectDB();
-    const filter: Record<string, unknown> = {
-      status: "open",
-    };
-    if (subject) filter.subject = { $regex: buildRegex(subject) };
-
-    const classes = await Class.find(filter).sort({ startTime: 1 }).limit(50).lean();
-    const teacherIds = [...new Set(classes.map((c) => c.teacherId.toString()))];
-    const teachers = await User.find({ _id: { $in: teacherIds } }).lean();
-    const teacherMap = Object.fromEntries(teachers.map((t) => [t._id.toString(), t.name]));
-
-    return classes.map((c) => ({
-      id: c._id.toString(),
-      teacherId: c.teacherId.toString(),
-      teacherName: teacherMap[c.teacherId.toString()] ?? "",
-      title: c.title,
-      description: c.description,
-      subject: c.subject,
-      startTime: c.startTime.toISOString(),
-      endTime: c.endTime.toISOString(),
-      price: studentClassPrice(c.price),
-      maxStudents: c.maxStudents,
-      enrolledCount: c.enrolledStudents.length,
-      totalSessions: c.totalSessions ?? 0,
-      curriculumCount: c.curriculum?.length ?? 0,
-    }));
-  } catch {
-    return [];
-  }
-}
-
-function formatDuration(startIso: string, endIso: string, minuteLabel: string, hourLabel: string) {
-  const mins = (new Date(endIso).getTime() - new Date(startIso).getTime()) / 60000;
-  if (mins < 60) return `${mins} ${minuteLabel}`;
-  const hrs = mins / 60;
-  return `${hrs === Math.floor(hrs) ? Math.floor(hrs) : hrs.toFixed(1)} ${hourLabel}`;
-}
+import { ShareClassButton } from "@/components/class/ShareClassButton";
+import { classImagePath } from "@/lib/classArt";
+import { SUBJECT_KEYS, listPublicClasses } from "@/lib/publicClasses";
+import { formatDuration } from "@/lib/schedule";
 
 export default async function ClassesPage({
   searchParams,
@@ -77,14 +19,15 @@ export default async function ClassesPage({
   const locale = await getLocale();
 
   const [classes, t, ts, session] = await Promise.all([
-    getClasses(subject),
+    listPublicClasses(subject),
     getTranslations("browse"),
     getTranslations("subjects"),
     auth(),
   ]);
 
   const subjectLabel = subject ? (ts as (k: string) => string)(subject) : null;
-  const bookHref = session?.user ? "/dashboard/student/classes" : "/auth/login";
+  const isSignedIn = Boolean(session?.user);
+  const bookHref = isSignedIn ? "/dashboard/student/classes" : "/auth/login";
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -155,25 +98,41 @@ export default async function ClassesPage({
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {classes.map((cls) => {
                   const spotsLeft = cls.maxStudents - cls.enrolledCount;
+                  const image = classImagePath(cls.id, cls.imageUpdatedAt);
                   return (
                     <div
                       key={cls.id}
                       className="bg-white rounded-2xl border border-[#e5ddd4] shadow-sm hover:shadow-md hover:border-[#c8973a]/40 transition-all duration-200 overflow-hidden flex flex-col"
                     >
-                      <div className="h-1 bg-gradient-to-r from-[#c8973a] to-[#4db6ac]" />
+                      {image ? (
+                        <Link href={`/classes/${cls.id}`}>
+                          {/* eslint-disable-next-line @next/next/no-img-element -- served from our own API route, already sized 1200x630 */}
+                          <img src={image} alt={cls.title} width={1200} height={630} loading="lazy" className="w-full aspect-[1200/630] object-cover" />
+                        </Link>
+                      ) : (
+                        <div className="h-1 bg-gradient-to-r from-[#c8973a] to-[#4db6ac]" />
+                      )}
 
                       <div className="p-5 flex flex-col flex-1">
                         <div className="flex items-center justify-between mb-3">
                           <span className="text-xs font-medium px-2.5 py-1 rounded-full border bg-[#c8973a]/10 text-[#c8973a] border-[#c8973a]/30">
                             {cls.subject}
                           </span>
-                          <span className={`text-xs font-medium ${spotsLeft <= 3 ? "text-red-500" : "text-[#78716c]"}`}>
-                            {t("spots_left", { n: spotsLeft })}
-                          </span>
+                          <div className="flex items-center gap-1">
+                            {/* Seats left implies the enrolment count, so it is signed-in only too. */}
+                            {isSignedIn && (
+                              <span className={`text-xs font-medium ${spotsLeft <= 3 ? "text-red-500" : "text-[#78716c]"}`}>
+                                {t("spots_left", { n: spotsLeft })}
+                              </span>
+                            )}
+                            <ShareClassButton classId={cls.id} title={cls.title} />
+                          </div>
                         </div>
 
                         <h3 className="font-bold text-[#2c1f12] text-base leading-snug mb-2">
-                          {cls.title}
+                          <Link href={`/classes/${cls.id}`} className="hover:text-[#c8973a] transition-colors">
+                            {cls.title}
+                          </Link>
                         </h3>
 
                         {cls.description && (
@@ -193,7 +152,11 @@ export default async function ClassesPage({
                           </div>
                           <div className="flex items-center gap-2">
                             <Users className="h-3.5 w-3.5 text-[#4db6ac] shrink-0" />
-                            <span>{t("students_enrolled", { enrolled: cls.enrolledCount, max: cls.maxStudents, teacher: cls.teacherName })}</span>
+                            <span>
+                              {isSignedIn
+                                ? t("students_enrolled", { enrolled: cls.enrolledCount, max: cls.maxStudents, teacher: cls.teacherName })
+                                : t("taught_by", { teacher: cls.teacherName })}
+                            </span>
                           </div>
                           {cls.totalSessions > 0 && (
                             <div className="flex items-center gap-2">
@@ -204,9 +167,13 @@ export default async function ClassesPage({
                         </div>
 
                         <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#f0ebe3]">
-                          <span className={cls.price === 0 ? "font-bold text-green-600 text-lg" : "font-bold text-[#c8973a] text-lg"}>
-                            {cls.price === 0 ? t("free_label") : `${cls.price} LE`}
-                          </span>
+                          {isSignedIn ? (
+                            <span className={cls.price === 0 ? "font-bold text-green-600 text-lg" : "font-bold text-[#c8973a] text-lg"}>
+                              {cls.price === 0 ? t("free_label") : `${cls.price} LE`}
+                            </span>
+                          ) : (
+                            <span />
+                          )}
                           <Link
                             href={bookHref}
                             className="text-sm font-semibold px-4 py-1.5 rounded-full bg-[#2c1f12] text-white hover:bg-[#3d2b18] transition-colors"

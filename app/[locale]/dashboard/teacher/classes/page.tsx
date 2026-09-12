@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,8 +11,11 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Loader2, Plus, Users, Clock, Trash2, BookOpen, ChevronRight, ChevronLeft, Pencil } from "lucide-react";
+import { Loader2, Plus, Users, Clock, Trash2, BookOpen, ChevronRight, ChevronLeft, Pencil, RefreshCw, ImageOff, Upload } from "lucide-react";
 import { ClassSessionNotes } from "@/components/class/ClassSessionNotes";
+import { ShareClassButton } from "@/components/class/ShareClassButton";
+import { classImagePath } from "@/lib/classArt";
+import { MAX_UPLOAD_BYTES } from "@/lib/classImageLimits";
 import { toast } from "sonner";
 import { format } from "date-fns";
 
@@ -30,6 +33,7 @@ interface ClassItem {
   description?: string;
   curriculum: { sessionNumber: number; assignmentTitle: string; description?: string; maxMarks: number }[];
   daysOfWeek?: string[];
+  imageUpdatedAt?: string | null;
 }
 
 const DAYS_OF_WEEK = ["saturday", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday"];
@@ -67,6 +71,10 @@ export default function TeacherClassesPage() {
   const [isFree, setIsFree] = useState(false);
   const [subjectsList, setSubjectsList] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingImageAt, setEditingImageAt] = useState<string | null>(null);
+  const [regenerating, setRegenerating] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchClasses = useCallback(async () => {
     setLoading(true);
@@ -139,6 +147,7 @@ export default function TeacherClassesPage() {
     setCurriculum([]);
     setIsFree(false);
     setEditingId(null);
+    setEditingImageAt(null);
   }
 
   function openEdit(cls: ClassItem) {
@@ -166,6 +175,7 @@ export default function TeacherClassesPage() {
     );
     setIsFree(cls.price === 0);
     setEditingId(cls._id);
+    setEditingImageAt(cls.imageUpdatedAt ?? null);
     setStep(1);
     setOpen(true);
   }
@@ -173,6 +183,52 @@ export default function TeacherClassesPage() {
   function handleOpenChange(val: boolean) {
     setOpen(val);
     if (!val) resetWizard();
+  }
+
+  /** Asks the server for a fresh picture and swaps the preview for the new one. */
+  async function regenerateImage() {
+    if (!editingId) return;
+    setRegenerating(true);
+    try {
+      const res = await fetch(`/api/classes/${editingId}/image`, { method: "POST" });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      setEditingImageAt(data.imageUpdatedAt);
+      toast.success(t("image_done"));
+      fetchClasses();
+    } catch {
+      toast.error(t("image_failed"));
+    } finally {
+      setRegenerating(false);
+    }
+  }
+
+  /** Sends a picture the teacher made themselves, replacing the generated one. */
+  async function uploadImage(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    // The input is reset either way, so picking the same file twice still works.
+    e.target.value = "";
+    if (!file || !editingId) return;
+    if (file.size > MAX_UPLOAD_BYTES) {
+      toast.error(t("image_too_large"));
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch(`/api/classes/${editingId}/image`, { method: "PUT", body });
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      setEditingImageAt(data.imageUpdatedAt);
+      toast.success(t("image_uploaded"));
+      fetchClasses();
+    } catch {
+      toast.error(t("image_rejected"));
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function saveClass(e: React.FormEvent) {
@@ -241,6 +297,54 @@ export default function TeacherClassesPage() {
 
             {step === 1 && (
               <div className="space-y-4 mt-2">
+                {editingId && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label>{t("class_image")}</Label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="hidden"
+                          onChange={uploadImage}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={uploading || regenerating}
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          {uploading
+                            ? <Loader2 className="h-3.5 w-3.5 me-1.5 animate-spin" />
+                            : <Upload className="h-3.5 w-3.5 me-1.5" />}
+                          {t("upload_image")}
+                        </Button>
+                        <Button type="button" variant="outline" size="sm" disabled={regenerating || uploading} onClick={regenerateImage}>
+                          {regenerating
+                            ? <Loader2 className="h-3.5 w-3.5 me-1.5 animate-spin" />
+                            : <RefreshCw className="h-3.5 w-3.5 me-1.5" />}
+                          {regenerating ? t("generating_image") : t("regenerate_image")}
+                        </Button>
+                      </div>
+                    </div>
+                    {editingImageAt ? (
+                      /* eslint-disable-next-line @next/next/no-img-element -- served from our own API route, already sized 1200x630 */
+                      <img
+                        src={classImagePath(editingId, editingImageAt) ?? ""}
+                        alt={form.title}
+                        width={1200}
+                        height={630}
+                        className="w-full aspect-[1200/630] object-cover rounded-lg border"
+                      />
+                    ) : (
+                      <p className="flex items-center gap-2 text-xs text-muted-foreground border rounded-lg border-dashed p-3">
+                        <ImageOff className="h-4 w-4 shrink-0" />{t("image_pending")}
+                      </p>
+                    )}
+                  </div>
+                )}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="col-span-2 space-y-1"><Label>{t("title_field")}</Label><Input required value={form.title} onChange={(e) => update("title", e.target.value)} /></div>
                   <div className="space-y-1">
@@ -405,13 +509,26 @@ export default function TeacherClassesPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {classes.map((cls) => (
-            <Card key={cls._id} className="hover:shadow-md transition-shadow">
-              <div className="h-1.5 bg-gradient-to-r from-primary to-[#f59e0b]" />
+            <Card key={cls._id} className="hover:shadow-md transition-shadow overflow-hidden pt-0">
+              {classImagePath(cls._id, cls.imageUpdatedAt) ? (
+                /* eslint-disable-next-line @next/next/no-img-element -- served from our own API route, already sized 1200x630 */
+                <img
+                  src={classImagePath(cls._id, cls.imageUpdatedAt) ?? ""}
+                  alt={cls.title}
+                  width={1200}
+                  height={630}
+                  loading="lazy"
+                  className="w-full aspect-[1200/630] object-cover"
+                />
+              ) : (
+                <div className="h-1.5 bg-gradient-to-r from-primary to-[#f59e0b]" />
+              )}
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between">
                   <CardTitle className="text-base">{cls.title}</CardTitle>
                   <div className="flex items-center gap-1">
                     <Badge variant={cls.status === "open" ? "default" : "secondary"}>{statusLabel(cls.status)}</Badge>
+                    <ShareClassButton classId={cls._id} title={cls.title} />
                     <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(cls)} aria-label={t("edit_class_title")}>
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>

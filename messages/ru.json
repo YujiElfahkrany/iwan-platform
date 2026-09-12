@@ -55,13 +55,18 @@
     "spots_left": "Осталось мест: {n}",
     "duration": "Длительность: {d}",
     "students_enrolled": "{enrolled}/{max} студентов — {teacher}",
+    "taught_by": "Преподаватель: {teacher}",
     "sessions_assignments": "{sessions} занятий · {assignments} заданий",
     "book_now": "Забронировать",
     "classes_available": "Доступные занятия",
     "teacher_count": "{n} преподавателей",
     "class_count": "{n} доступно",
     "minute": "мин",
-    "hour": "ч"
+    "hour": "ч",
+    "share_class": "Поделиться классом",
+    "link_copied": "Ссылка скопирована",
+    "share_failed": "Не удалось поделиться ссылкой",
+    "class_not_found": "Класс не найден"
   },
   "subjects": {
     "title": "Изучайте предметы",
@@ -422,7 +427,18 @@
     "day_wednesday": "Среда",
     "day_thursday": "Четверг",
     "day_friday": "Пятница",
-    "view_credential": "Посмотреть сертификат"
+    "view_credential": "Посмотреть сертификат",
+    "class_image": "Картинка класса",
+    "regenerate_image": "Создать картинку заново",
+    "generating_image": "Рисуем картинку…",
+    "image_pending": "Картинка создаётся и скоро появится на карточке.",
+    "image_failed": "Не удалось нарисовать картинку",
+    "image_done": "Новая картинка готова",
+    "share_class": "Поделиться классом",
+    "upload_image": "Загрузить свою",
+    "image_uploaded": "Картинка обновлена",
+    "image_too_large": "Выберите файл меньше 4 МБ",
+    "image_rejected": "Этот файл не является подходящей картинкой"
   },
   "settings": {
     "title": "Настройки профиля",
@@ -503,7 +519,8 @@
     "delete": "Удалить",
     "confirm": "Подтвердить",
     "no_data": "Здесь пока пусто",
-    "need_help": "Нужна помощь?"
+    "need_help": "Нужна помощь?",
+    "close": "Закрыть"
   },
   "captions": {
     "title": "Субтитры",
@@ -560,5 +577,19 @@
     "failed": "Не удалось создать заметки для этого занятия.",
     "generated_on": "Заметки за {date}",
     "load_error": "Не удалось загрузить заметки. Попробуйте снова."
+  },
+  "featured": {
+    "title": "Избранные классы",
+    "subtitle": "Переверните карточку, чтобы увидеть детали",
+    "flip_hint": "Нажмите для деталей",
+    "back_hint": "Нажмите, чтобы вернуть",
+    "enrol": "Записаться",
+    "taught_by": "Преподаватель: {teacher}",
+    "sessions": "{n} занятий",
+    "assignments": "{n} заданий",
+    "previous": "Предыдущие классы",
+    "next": "Следующие классы",
+    "view_all": "Все классы",
+    "browse_cue": "Посмотрите наши классы"
   }
 }

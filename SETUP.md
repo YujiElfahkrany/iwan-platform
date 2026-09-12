@@ -40,7 +40,8 @@ Required variables:
 | `R2_ACCESS_KEY_ID` | Cloudflare → R2 → Manage API Tokens → Object Read & Write |
 | `R2_SECRET_ACCESS_KEY` | Shown once when the R2 API token is created |
 | `R2_BUCKET_NAME` | The R2 bucket you created for recordings |
-| `GEMINI_API_KEY` | Google AI Studio → Get API key (AI session notes) |
+| `GEMINI_API_KEY` | Google AI Studio → Get API key (AI session notes, class art briefs) |
+| `CLOUDFLARE_AI_TOKEN` | Cloudflare → My Profile → API Tokens → custom token with `Account → Workers AI → Edit` (class pictures). Enable Workers AI once under Dashboard → AI; the account id is reused from `R2_ACCOUNT_ID`. |
 | `CRON_SECRET` | Run: `openssl rand -base64 32` (shared by all cron routes) |
 
 ### Session recording (Cloudflare R2)

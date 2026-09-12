@@ -6,7 +6,9 @@ import {
   AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
   CreateMultipartUploadCommand,
+  DeleteObjectCommand,
   GetObjectCommand,
+  PutObjectCommand,
   HeadObjectCommand,
   ListPartsCommand,
   S3Client,
@@ -213,6 +215,27 @@ export function presignDownloadObject(
     }),
     { expiresIn: ttlSeconds }
   );
+}
+
+/** Store one small object outright (class artwork), no multipart involved. */
+export async function putObject(key: string, body: Buffer, contentType: string): Promise<void> {
+  const { client, bucket } = r2();
+  await client.send(
+    new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: contentType })
+  );
+}
+
+/** Read one small object back into memory, for streaming it out of our own API. */
+export async function getObjectBytes(key: string): Promise<Buffer> {
+  const { client, bucket } = r2();
+  const out = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+  if (!out.Body) throw new Error(`R2 returned no body for ${key}`);
+  return Buffer.from(await out.Body.transformToByteArray());
+}
+
+export async function deleteObject(key: string): Promise<void> {
+  const { client, bucket } = r2();
+  await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
 }
 
 export async function objectExists(key: string): Promise<boolean> {

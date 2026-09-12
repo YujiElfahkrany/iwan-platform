@@ -10,6 +10,9 @@ const marhey = Marhey({
 });
 
 export const metadata: Metadata = {
+  // Link previews need absolute URLs. Without this, a shared class page would
+  // advertise a relative image path that no chat app can fetch.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: "أكاديمية إيوان | تعلّم على يد أفضل المعلمين",
   description: "احجز جلسات فردية أو انضم إلى فصول جماعية مع معلمين مؤهلين.",
   icons: { icon: "/logo.png" },

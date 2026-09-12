@@ -107,3 +107,19 @@ export function sessionJoinInfo(
 
   return { sessionTime, canJoin };
 }
+
+/**
+ * How long one session lasts, as text: minutes below an hour, otherwise hours
+ * with a decimal only when the duration is not a whole number of them.
+ */
+export function formatDuration(
+  startIso: string,
+  endIso: string,
+  minuteLabel: string,
+  hourLabel: string
+): string {
+  const mins = (new Date(endIso).getTime() - new Date(startIso).getTime()) / 60000;
+  if (mins < 60) return `${mins} ${minuteLabel}`;
+  const hrs = mins / 60;
+  return `${hrs === Math.floor(hrs) ? Math.floor(hrs) : hrs.toFixed(1)} ${hourLabel}`;
+}

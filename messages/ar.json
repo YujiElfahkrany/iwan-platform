@@ -55,13 +55,18 @@
     "spots_left": "{n} مقعد متاح",
     "duration": "المدة: {d}",
     "students_enrolled": "{enrolled}/{max} طالب — {teacher}",
+    "taught_by": "المعلم: {teacher}",
     "sessions_assignments": "{sessions} جلسة · {assignments} واجب",
     "book_now": "احجز الآن",
     "classes_available": "الفصول المتاحة",
     "teacher_count": "{n} معلم",
     "class_count": "{n} فصل متاح",
     "minute": "دقيقة",
-    "hour": "ساعة"
+    "hour": "ساعة",
+    "share_class": "شارك هذا الفصل",
+    "link_copied": "تم نسخ الرابط",
+    "share_failed": "تعذّرت مشاركة الرابط",
+    "class_not_found": "الفصل غير موجود"
   },
   "subjects": {
     "title": "استكشف المواد",
@@ -422,7 +427,18 @@
     "day_wednesday": "الأربعاء",
     "day_thursday": "الخميس",
     "day_friday": "الجمعة",
-    "view_credential": "عرض الشهادة"
+    "view_credential": "عرض الشهادة",
+    "class_image": "صورة الفصل",
+    "regenerate_image": "إعادة إنشاء الصورة",
+    "generating_image": "جاري رسم الصورة…",
+    "image_pending": "يجري رسم الصورة، وستظهر على البطاقة بعد قليل.",
+    "image_failed": "تعذّر رسم الصورة",
+    "image_done": "الصورة الجديدة جاهزة",
+    "share_class": "شارك هذا الفصل",
+    "upload_image": "ارفع صورتك",
+    "image_uploaded": "تم تحديث الصورة",
+    "image_too_large": "اختر صورة أصغر من 4 ميجابايت",
+    "image_rejected": "هذا الملف ليس صورة صالحة"
   },
   "settings": {
     "title": "إعدادات الملف الشخصي",
@@ -503,7 +519,8 @@
     "delete": "حذف",
     "confirm": "تأكيد",
     "no_data": "لا يوجد شيء هنا بعد",
-    "need_help": "تحتاج مساعدة؟"
+    "need_help": "تحتاج مساعدة؟",
+    "close": "إغلاق"
   },
   "captions": {
     "title": "الترجمة النصية",
@@ -560,5 +577,19 @@
     "failed": "لم يتم إنشاء ملاحظات لهذه الحصة.",
     "generated_on": "ملاحظات {date}",
     "load_error": "لم يتم تحميل الملاحظات. يرجى المحاولة مرة أخرى."
+  },
+  "featured": {
+    "title": "فصول مختارة",
+    "subtitle": "اقلب البطاقة لترى تفاصيل الفصل",
+    "flip_hint": "اضغط للتفاصيل",
+    "back_hint": "اضغط للعودة",
+    "enrol": "سجّل الآن",
+    "taught_by": "المعلم: {teacher}",
+    "sessions": "{n} جلسة",
+    "assignments": "{n} واجب",
+    "previous": "الفصول السابقة",
+    "next": "الفصول التالية",
+    "view_all": "تصفّح كل الفصول",
+    "browse_cue": "تصفّح فصولنا"
   }
 }

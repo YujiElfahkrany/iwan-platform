@@ -31,6 +31,8 @@ export interface ClassResponse {
   totalSessions: number;
   curriculum: ICurriculumItem[];
   daysOfWeek: string[];
+  /** When the card picture was last drawn; the client turns it into its URL. */
+  imageUpdatedAt: Date | null;
 }
 
 export function serializeClass(cls: IClass): ClassResponse {
@@ -50,5 +52,8 @@ export function serializeClass(cls: IClass): ClassResponse {
     totalSessions: cls.totalSessions,
     curriculum: cls.curriculum,
     daysOfWeek: cls.daysOfWeek,
+    // The R2 key itself stays server-side: the picture is read through
+    // /api/classes/[id]/image, so a client never needs the storage path.
+    imageUpdatedAt: cls.imageUpdatedAt ?? null,
   };
 }
