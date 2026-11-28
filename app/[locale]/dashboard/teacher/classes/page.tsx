@@ -521,7 +521,7 @@ export default function TeacherClassesPage() {
                   className="w-full aspect-[1200/630] object-cover"
                 />
               ) : (
-                <div className="h-1.5 bg-gradient-to-r from-primary to-[#f59e0b]" />
+                <div className="h-1.5 bg-gradient-to-r from-primary to-[#a8863a]" />
               )}
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between">

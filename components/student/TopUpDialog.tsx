@@ -79,9 +79,9 @@ export function TopUpDialog({ balance: initialBalance }: TopUpDialogProps) {
   }
 
   const statusIcon = (s: string) =>
-    s === "approved" ? <CheckCircle className="h-3.5 w-3.5 text-[#c8973a]" /> :
+    s === "approved" ? <CheckCircle className="h-3.5 w-3.5 text-[#7a2e3f]" /> :
     s === "rejected" ? <XCircle className="h-3.5 w-3.5 text-destructive" /> :
-    <Clock className="h-3.5 w-3.5 text-[#c8973a]" />;
+    <Clock className="h-3.5 w-3.5 text-[#7a2e3f]" />;
 
   const statusLabel = (s: string) =>
     s === "approved" ? t("approved") : s === "rejected" ? t("rejected") : t("pending");
@@ -89,12 +89,12 @@ export function TopUpDialog({ balance: initialBalance }: TopUpDialogProps) {
   return (
     <>
       {/* Balance card content */}
-      <p className="text-3xl font-bold text-[#c8973a]">
+      <p className="text-3xl font-bold text-[#7a2e3f]">
         {initialBalance.toLocaleString()} LE
       </p>
       <Button
         size="sm"
-        className="w-full bg-gradient-to-b from-[#d4a843] to-[#a67c2e] hover:from-[#c8973a] hover:to-[#96712a] text-white gap-2 mt-3 border-0 shadow-sm shadow-[#c8973a]/30"
+        className="w-full bg-gradient-to-b from-[#7a2e3f] to-[#5b1f2d] hover:from-[#7a2e3f] hover:to-[#5b1f2d] text-white gap-2 mt-3 border-0 shadow-sm shadow-[#7a2e3f]/30"
         onClick={() => setOpen(true)}
       >
         <Wallet className="h-3.5 w-3.5" />
@@ -110,19 +110,19 @@ export function TopUpDialog({ balance: initialBalance }: TopUpDialogProps) {
           <div className="bg-card text-foreground rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
             {/* Header */}
             <div className="flex items-center justify-between p-5 border-b">
-              <h2 className="font-semibold text-lg text-[#2c1f12] dark:text-foreground">{t("title")}</h2>
+              <h2 className="font-semibold text-lg text-[#241e1a] dark:text-foreground">{t("title")}</h2>
               <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="p-5 space-y-5">
-              <p className="text-sm text-[#6b5c4c] dark:text-muted-foreground leading-relaxed">{t("instapay_note")}</p>
+              <p className="text-sm text-[#574e45] dark:text-muted-foreground leading-relaxed">{t("instapay_note")}</p>
 
               {/* InstaPay number */}
-              <div className="flex items-center justify-between bg-[#c8973a]/10 border border-[#c8973a]/30 rounded-lg px-4 py-3">
-                <span className="text-xs text-[#8a6420] font-medium">InstaPay</span>
-                <span className="text-xl font-bold tracking-widest text-[#8a6420] font-mono" dir="ltr">
+              <div className="flex items-center justify-between bg-[#7a2e3f]/10 border border-[#7a2e3f]/30 rounded-lg px-4 py-3">
+                <span className="text-xs text-[#5b1f2d] font-medium">InstaPay</span>
+                <span className="text-xl font-bold tracking-widest text-[#5b1f2d] font-mono" dir="ltr">
                   {t("instapay_number")}
                 </span>
               </div>
@@ -160,7 +160,7 @@ export function TopUpDialog({ balance: initialBalance }: TopUpDialogProps) {
                     <button
                       type="button"
                       onClick={() => fileRef.current?.click()}
-                      className="w-full border-2 border-dashed border-[#c8973a]/30 rounded-lg py-8 flex flex-col items-center gap-2 text-[#6b5c4c] hover:border-[#c8973a] hover:text-[#8a6420] transition-colors"
+                      className="w-full border-2 border-dashed border-[#7a2e3f]/30 rounded-lg py-8 flex flex-col items-center gap-2 text-[#574e45] hover:border-[#7a2e3f] hover:text-[#5b1f2d] transition-colors"
                     >
                       <Upload className="h-6 w-6" />
                       <span className="text-sm">Click to upload</span>
@@ -177,7 +177,7 @@ export function TopUpDialog({ balance: initialBalance }: TopUpDialogProps) {
 
                 <Button
                   type="submit"
-                  className="w-full bg-gradient-to-b from-[#d4a843] to-[#a67c2e] hover:from-[#c8973a] hover:to-[#96712a] text-white border-0 shadow-sm shadow-[#c8973a]/30"
+                  className="w-full bg-gradient-to-b from-[#7a2e3f] to-[#5b1f2d] hover:from-[#7a2e3f] hover:to-[#5b1f2d] text-white border-0 shadow-sm shadow-[#7a2e3f]/30"
                   disabled={loading || !amount || !file}
                 >
                   {loading ? t("submitting") : t("submit")}
@@ -186,22 +186,22 @@ export function TopUpDialog({ balance: initialBalance }: TopUpDialogProps) {
 
               {/* Request history */}
               <div className="border-t pt-4 space-y-2">
-                <p className="text-sm font-medium text-[#2c1f12] dark:text-foreground">{t("history")}</p>
+                <p className="text-sm font-medium text-[#241e1a] dark:text-foreground">{t("history")}</p>
                 {requests.length === 0 ? (
                   <p className="text-sm text-muted-foreground">{t("no_requests")}</p>
                 ) : (
                   <div className="space-y-2">
                     {requests.map((r) => (
                       <div key={r.id} className="flex items-center justify-between text-sm py-1.5 border-b last:border-0">
-                        <span className="font-medium text-[#2c1f12] dark:text-foreground">{r.amount.toLocaleString()} LE</span>
+                        <span className="font-medium text-[#241e1a] dark:text-foreground">{r.amount.toLocaleString()} LE</span>
                         <span className="text-muted-foreground text-xs">
                           {format(new Date(r.createdAt), "dd/MM/yyyy")}
                         </span>
                         <Badge
                           variant="secondary"
                           className={`gap-1 text-xs ${
-                            r.status === "approved" ? "text-[#c8973a]" :
-                            r.status === "rejected" ? "text-destructive" : "text-[#8a6420]"
+                            r.status === "approved" ? "text-[#7a2e3f]" :
+                            r.status === "rejected" ? "text-destructive" : "text-[#5b1f2d]"
                           }`}
                         >
                           {statusIcon(r.status)}

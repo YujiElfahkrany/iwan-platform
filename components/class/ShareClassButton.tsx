@@ -57,7 +57,7 @@ export function ShareClassButton({ classId, title, className = "" }: Props) {
       onClick={share}
       aria-label={t("share_class")}
       title={t("share_class")}
-      className={`inline-flex items-center justify-center rounded-full p-1.5 text-[#78716c] hover:text-[#c8973a] hover:bg-[#c8973a]/10 transition-colors ${className}`}
+      className={`inline-flex items-center justify-center rounded-full p-1.5 text-[#574e45] hover:text-[#7a2e3f] hover:bg-[#7a2e3f]/10 transition-colors ${className}`}
     >
       {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
     </button>

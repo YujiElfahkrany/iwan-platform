@@ -130,21 +130,20 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
 
   return (
     <section className="py-14">
-      <div className="container mx-auto px-4">
+      <div className="mx-auto max-w-[1220px] px-6">
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[#c8973a] text-xl">◁</span>
-              <h2 className="text-2xl font-bold text-[#2c1f12]">{t("title")}</h2>
+              <h2 className="text-[clamp(26px,3.5vw,40px)] leading-tight font-semibold">{t("title")}</h2>
             </div>
-            <p className="text-sm text-[#78716c] mt-1">{t("subtitle")}</p>
+            <p className="text-sm text-[#574e45] mt-1">{t("subtitle")}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => step(-1)}
               aria-label={t("previous")}
-              className="rounded-full border border-[#e5ddd4] bg-white p-2 text-[#78716c] hover:text-[#c8973a] hover:border-[#c8973a]/40 transition-colors"
+              className="rounded-full border border-[#cec6b2] bg-card p-2 text-[#574e45] hover:text-[#7a2e3f] hover:border-[#7a2e3f]/40 transition-colors"
             >
               <ChevronLeft className="h-4 w-4 rtl:hidden" />
               <ChevronRight className="h-4 w-4 hidden rtl:block" />
@@ -153,7 +152,7 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
               type="button"
               onClick={() => step(1)}
               aria-label={t("next")}
-              className="rounded-full border border-[#e5ddd4] bg-white p-2 text-[#78716c] hover:text-[#c8973a] hover:border-[#c8973a]/40 transition-colors"
+              className="rounded-full border border-[#cec6b2] bg-card p-2 text-[#574e45] hover:text-[#7a2e3f] hover:border-[#7a2e3f]/40 transition-colors"
             >
               <ChevronRight className="h-4 w-4 rtl:hidden" />
               <ChevronLeft className="h-4 w-4 hidden rtl:block" />
@@ -197,8 +196,8 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
               >
                 {/* Front */}
                 <div
-                  className={`absolute inset-0 backface-hidden rounded-2xl border bg-white overflow-hidden flex flex-col isolate ${
-                    isActive ? "border-[#c8973a]/60 shadow-xl ring-2 ring-[#c8973a]/30" : "border-[#e5ddd4] shadow-sm"
+                  className={`absolute inset-0 backface-hidden rounded-2xl border bg-card overflow-hidden flex flex-col isolate ${
+                    isActive ? "border-[#c9a961]/60 shadow-xl ring-2 ring-[#c9a961]/30" : "border-[#cec6b2] shadow-sm"
                   } ${isFlipped ? "pointer-events-none" : ""}`}
                   aria-hidden={isFlipped}
                 >
@@ -215,25 +214,25 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
                       <img src={image} alt={cls.title} width={900} height={1200} loading="lazy" draggable={false} className="h-full w-full object-cover" />
                     </button>
                   ) : (
-                    <div className="absolute inset-0 bg-gradient-to-br from-[#2c1f12] to-[#4b3721]" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-[#241e1a] to-[#4a3d33]" />
                   )}
 
                   {/* The words lie on the picture itself, over a dark wash that
                       fades upward — readable without cutting the card in two. */}
                   <div className="relative mt-auto p-5 pt-16 flex flex-col text-white bg-gradient-to-t from-black/85 via-black/60 to-transparent pointer-events-none">
                     <div className="flex items-center justify-between mb-3 pointer-events-auto">
-                      <span className="text-xs font-medium px-2.5 py-1 rounded-full border bg-[#c8973a]/25 text-[#f5dfae] border-[#c8973a]/50 backdrop-blur-sm">
+                      <span className="text-xs font-medium px-2.5 py-1 rounded-full border bg-[#c9a961]/25 text-[#e0c27a] border-[#c9a961]/50 backdrop-blur-sm">
                         {cls.subject}
                       </span>
                       <ShareClassButton classId={cls.id} title={cls.title} className="text-white/80 hover:text-white hover:bg-white/15" />
                     </div>
                     <h3 className="text-lg font-bold leading-snug mb-2 line-clamp-2 drop-shadow-sm">{cls.title}</h3>
                     <div className="flex items-center gap-2 text-xs text-white/80">
-                      <Clock className="h-3.5 w-3.5 text-[#7fd6cc] shrink-0" />
+                      <Clock className="h-3.5 w-3.5 text-[#c9a961] shrink-0" />
                       <LocalDate iso={cls.startTime} locale={locale} />
                     </div>
                     <div className="flex items-center gap-2 text-xs text-white/80 mt-1.5">
-                      <GraduationCap className="h-3.5 w-3.5 text-[#7fd6cc] shrink-0" />
+                      <GraduationCap className="h-3.5 w-3.5 text-[#c9a961] shrink-0" />
                       {t("taught_by", { teacher: cls.teacherName })}
                     </div>
                     <button
@@ -241,7 +240,7 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
                       // A card off to the side comes to the middle first, so a
                       // half-hidden card is never the one that turns over.
                       onClick={() => (isActive ? setFlipped(cls.id) : scrollToPosition(position))}
-                      className="mt-4 self-start pointer-events-auto text-sm font-semibold px-4 py-1.5 rounded-full bg-[#c8973a] text-[#2c1f12] hover:bg-[#d8a74a] active:ring-2 active:ring-white/70 transition-colors"
+                      className="mt-4 self-start pointer-events-auto text-sm font-semibold px-4 py-1.5 rounded-full bg-[#c9a961] text-[#241e1a] hover:bg-[#e0c27a] active:ring-2 active:ring-white/70 transition-colors"
                     >
                       {t("flip_hint")}
                     </button>
@@ -250,7 +249,7 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
 
                 {/* Back */}
                 <div
-                  className={`absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-[#c8973a]/40 bg-[#2c1f12] text-white shadow-xl overflow-hidden flex flex-col p-6 ${
+                  className={`absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-[#c9a961]/40 bg-[#241e1a] text-white shadow-xl overflow-hidden flex flex-col p-6 ${
                     isFlipped ? "" : "pointer-events-none"
                   }`}
                   aria-hidden={!isFlipped}
@@ -261,21 +260,21 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
                   </p>
                   <div className="space-y-1.5 text-xs text-white/70 border-t border-white/10 pt-3">
                     <div className="flex items-center gap-2">
-                      <GraduationCap className="h-3.5 w-3.5 text-[#4db6ac] shrink-0" />
+                      <GraduationCap className="h-3.5 w-3.5 text-[#a8863a] shrink-0" />
                       <span>{t("taught_by", { teacher: cls.teacherName })}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Clock className="h-3.5 w-3.5 text-[#4db6ac] shrink-0" />
+                      <Clock className="h-3.5 w-3.5 text-[#a8863a] shrink-0" />
                       <LocalDate iso={cls.startTime} locale={locale} />
                     </div>
                     {cls.totalSessions > 0 && (
                       <div className="flex items-center gap-2">
-                        <BookOpen className="h-3.5 w-3.5 text-[#4db6ac] shrink-0" />
+                        <BookOpen className="h-3.5 w-3.5 text-[#a8863a] shrink-0" />
                         <span>{t("sessions", { n: cls.totalSessions })} · {t("assignments", { n: cls.curriculumCount })}</span>
                       </div>
                     )}
                     {isSignedIn && (
-                      <div className={cls.price === 0 ? "font-bold text-green-400" : "font-bold text-[#c8973a]"}>
+                      <div className={cls.price === 0 ? "font-bold text-green-400" : "font-bold text-[#c9a961]"}>
                         {cls.price === 0 ? tb("free_label") : `${cls.price} LE`}
                       </div>
                     )}
@@ -283,7 +282,7 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
                   <div className="flex items-center gap-2 mt-4">
                     <Link
                       href={isSignedIn ? "/dashboard/student/classes" : "/auth/login"}
-                      className="flex-1 text-center text-sm font-semibold px-4 py-2 rounded-full bg-[#c8973a] text-[#2c1f12] hover:bg-[#d8a74a] transition-colors"
+                      className="flex-1 text-center text-sm font-semibold px-4 py-2 rounded-full bg-[#c9a961] text-[#241e1a] hover:bg-[#e0c27a] transition-colors"
                     >
                       {t("enrol")}
                     </Link>
@@ -316,7 +315,7 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
               aria-label={cls.title}
               aria-current={isActive}
               className={`h-2 rounded-full transition-all ${
-                isActive ? "w-6 bg-[#c8973a]" : "w-2 bg-[#c8973a]/30 hover:bg-[#c8973a]/60"
+                isActive ? "w-6 bg-[#7a2e3f]" : "w-2 bg-[#7a2e3f]/30 hover:bg-[#7a2e3f]/60"
               }`}
             />
           );
@@ -324,7 +323,7 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
       </div>
 
       <div className="text-center mt-5">
-        <Link href="/classes" className="text-sm font-medium text-[#c8973a] hover:underline">
+        <Link href="/classes" className="text-sm font-medium text-[#7a2e3f] hover:underline">
           {t("view_all")}
         </Link>
       </div>

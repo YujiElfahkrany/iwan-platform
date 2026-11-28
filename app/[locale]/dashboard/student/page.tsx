@@ -71,9 +71,9 @@ export default async function StudentOverviewPage() {
           </CardContent>
         </Card>
         {/* Balance card */}
-        <Card className="border-2 border-[#c8973a]/40 bg-[#f2ede8]/60 dark:bg-[#2c1f12]/20">
+        <Card className="border-2 border-[#7a2e3f]/40 bg-[#f5f1e8]/60 dark:bg-[#241e1a]/20">
           <CardHeader className="flex-row items-center gap-3 pb-2">
-            <div className="p-2 rounded-lg bg-[#c8973a]/15"><Wallet className="h-4 w-4 text-[#c8973a]" /></div>
+            <div className="p-2 rounded-lg bg-[#7a2e3f]/15"><Wallet className="h-4 w-4 text-[#7a2e3f]" /></div>
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("my_balance")}</CardTitle>
           </CardHeader>
           <CardContent>

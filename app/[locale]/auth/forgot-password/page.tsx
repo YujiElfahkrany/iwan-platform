@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen flex items-center justify-center px-4">
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center pb-2">
-          <Link href="/auth/login" className="flex items-center gap-1 mb-1 w-fit text-[#2c1f12]/50 hover:text-[#c8973a] transition-colors text-xs">
+          <Link href="/auth/login" className="flex items-center gap-1 mb-1 w-fit text-[#241e1a]/50 hover:text-[#7a2e3f] transition-colors text-xs">
             <ChevronLeft className={`h-3 w-3 ${locale === "ar" ? "rotate-180" : ""}`} />
             {t("login")}
           </Link>

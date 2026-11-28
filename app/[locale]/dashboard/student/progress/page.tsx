@@ -63,7 +63,7 @@ function DonutChart({
   return (
     <svg viewBox="0 0 100 100" width={size} height={size}>
       {/* Remaining (background ring) */}
-      <circle cx="50" cy="50" r={r} fill="none" stroke="#e2d5c3" strokeWidth="14" />
+      <circle cx="50" cy="50" r={r} fill="none" stroke="#cec6b2" strokeWidth="14" />
       {/* Completed (foreground arc) */}
       {approved > 0 && (
         <circle
@@ -71,7 +71,7 @@ function DonutChart({
           cy="50"
           r={r}
           fill="none"
-          stroke="#c8973a"
+          stroke="#7a2e3f"
           strokeWidth="14"
           strokeDasharray={`${approvedArc} ${C - approvedArc}`}
           strokeDashoffset={startOffset}
@@ -85,7 +85,7 @@ function DonutChart({
         textAnchor="middle"
         fontSize="18"
         fontWeight="700"
-        fill="#2c1f12"
+        fill="#241e1a"
         fontFamily="system-ui"
       >
         {pct}%
@@ -95,7 +95,7 @@ function DonutChart({
         y="60"
         textAnchor="middle"
         fontSize="8"
-        fill="#78716c"
+        fill="#574e45"
         fontFamily="system-ui"
       >
         مكتمل
@@ -267,7 +267,7 @@ export default function StudentProgressPage() {
 
             return (
               <Card key={cls._id} className="overflow-hidden">
-                <div className="h-1.5 bg-gradient-to-r from-primary to-[#f59e0b]" />
+                <div className="h-1.5 bg-gradient-to-r from-primary to-[#a8863a]" />
 
                 {/* Header row: donut + info */}
                 <div className="flex items-center gap-5 p-5 pb-3">
@@ -284,13 +284,13 @@ export default function StudentProgressPage() {
 
                   {/* Class info */}
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-[#2c1f12] text-base leading-tight mb-1">{cls.title}</h3>
+                    <h3 className="font-bold text-[#241e1a] text-base leading-tight mb-1">{cls.title}</h3>
                     <Badge variant="outline" className="mb-3">{cls.subject}</Badge>
 
                     {/* Legend */}
                     <div className="space-y-1">
                       {approved > 0 && <Legend label={t("status_approved")} color="#22c55e" count={approved} />}
-                      {pending > 0 && <Legend label={t("status_pending")} color="#f59e0b" count={pending} />}
+                      {pending > 0 && <Legend label={t("status_pending")} color="#a8863a" count={pending} />}
                       {rejected > 0 && <Legend label={t("status_rejected")} color="#ef4444" count={rejected} />}
                       {notSubmitted > 0 && <Legend label={t("not_submitted")} color="#d1d5db" count={notSubmitted} />}
                     </div>
@@ -302,7 +302,7 @@ export default function StudentProgressPage() {
                         {t("sessions_count", { n: cls.totalSessions })}
                       </span>
                       {maxTotal > 0 && (
-                        <span className="font-medium text-[#2c1f12]">
+                        <span className="font-medium text-[#241e1a]">
                           {t("score", { earned: totalMarks, total: maxTotal })}
                         </span>
                       )}

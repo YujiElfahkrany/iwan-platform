@@ -100,7 +100,7 @@ export default function BrowseClassesPage() {
 
             return (
               <Card key={cls._id} className="hover:shadow-md transition-shadow overflow-hidden">
-                <div className="h-1.5 bg-gradient-to-r from-primary to-[#f59e0b]" />
+                <div className="h-1.5 bg-gradient-to-r from-primary to-[#a8863a]" />
                 <CardHeader className="pb-2">
                   <div className="flex items-start justify-between gap-2">
                     <CardTitle className="text-base leading-tight">{cls.title}</CardTitle>

@@ -2,9 +2,9 @@ import Image from "next/image";
 
 export function HadithBanner() {
   return (
-    <section className="w-full bg-transparent py-10">
-      <div className="container mx-auto px-4 flex flex-col items-center text-center">
-        <p className="text-[#2c1f12] font-bold text-base mb-4 tracking-wide">
+    <section className="border-y border-rule bg-ground-3 py-[62px] text-center">
+      <div className="mx-auto max-w-[1220px] px-6">
+        <p className="font-naskh text-[1.06rem] text-ink-soft" dir="rtl">
           قال النبيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ:
         </p>
         <Image
@@ -12,10 +12,10 @@ export function HadithBanner() {
           alt="من يرد الله به خيراً يفقهه في الدين"
           width={900}
           height={164}
-          className="w-full max-w-4xl h-auto object-contain mix-blend-multiply"
+          className="mx-auto my-5 h-auto w-full max-w-[820px] object-contain mix-blend-multiply"
           unoptimized
         />
-        <p className="text-[#2c1f12] font-bold text-base mt-4 tracking-wide">
+        <p className="font-naskh text-[1.06rem] text-ink-soft" dir="rtl">
           صَدَقَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ
         </p>
       </div>

@@ -305,7 +305,7 @@ function Room({
       {/* Video area — the relative parent that captions and the badge sit over */}
       <div className="relative flex-1 min-h-0">
         <div className={`h-full grid ${gridCols} auto-rows-fr gap-2`}>
-          <div className="relative rounded-xl overflow-hidden bg-[#1e293b]">
+          <div className="relative rounded-xl overflow-hidden bg-[#221d17]">
             <LocalVideoTrack
               track={screenTrack ?? localCameraTrack}
               play={screenOn || cameraOn}
@@ -320,7 +320,7 @@ function Room({
             </span>
           </div>
           {remoteUsers.map((user) => (
-            <div key={user.uid} className="relative rounded-xl overflow-hidden bg-[#1e293b]">
+            <div key={user.uid} className="relative rounded-xl overflow-hidden bg-[#221d17]">
               <RemoteUser user={user} videoPlayerConfig={REMOTE_VIDEO_CONFIG} className="h-full w-full" />
             </div>
           ))}

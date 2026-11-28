@@ -5,13 +5,16 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/70 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex items-center justify-center gap-1.5 rounded-[3px_15px_3px_15px] border-[1.5px] border-transparent bg-clip-padding font-heading text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/70 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        default: "border-primary bg-primary text-primary-foreground hover:border-burgundy-deep hover:bg-burgundy-deep",
         outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border-primary bg-transparent text-primary hover:bg-primary hover:text-primary-foreground",
+        // On top of a photograph.
+        onphoto: "border-white/75 bg-transparent text-white hover:border-white hover:bg-white hover:text-burgundy-deep",
+        gilt: "border-gilt bg-gilt text-[#1c1610] hover:border-gilt-light hover:bg-gilt-light",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:
@@ -22,13 +25,13 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-9 px-4 py-2",
-        xs: "h-6 px-2 text-xs rounded-md",
-        sm: "h-8 px-3 text-sm rounded-md",
-        lg: "h-11 px-8 text-base rounded-xl",
-        icon: "h-9 w-9",
-        "icon-sm": "h-8 w-8 rounded-md",
-        "icon-xs": "h-6 w-6 rounded-md",
-        "icon-lg": "h-10 w-10",
+        xs: "h-6 px-2 text-xs",
+        sm: "h-8 px-3 text-sm",
+        lg: "h-[3.1rem] px-7 text-[1rem]",
+        icon: "h-9 w-9 rounded-sm",
+        "icon-sm": "h-8 w-8 rounded-sm",
+        "icon-xs": "h-6 w-6 rounded-sm",
+        "icon-lg": "h-10 w-10 rounded-sm",
       },
     },
     defaultVariants: {

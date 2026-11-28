@@ -23,7 +23,7 @@ export default async function StudentDashboardLayout({
   return (
     <div className="flex min-h-screen bg-site-3">
       <DashboardSidebar role="student" userName={session.user.name ?? ""} balance={balance} />
-      <main className="flex-1 bg-[#f2ede8]/80 p-6 pt-16 md:pt-6 overflow-auto">{children}</main>
+      <main className="flex-1 bg-[#f5f1e8]/80 p-6 pt-16 md:pt-6 overflow-auto">{children}</main>
     </div>
   );
 }

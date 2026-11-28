@@ -8,7 +8,7 @@ import { HadithBanner } from "@/components/landing/HadithBanner";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { FAQSection } from "@/components/landing/FAQSection";
 import { Footer } from "@/components/landing/Footer";
-import { IslamicDivider } from "@/components/landing/IslamicDivider";
+import { WaysIn } from "@/components/landing/WaysIn";
 import { connectDB } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { Class } from "@/models/Class";
@@ -33,19 +33,15 @@ export default async function HomePage() {
     <div className="flex flex-col min-h-screen">
       <Navbar />
       <main className="flex-1">
-        <div className="mx-auto w-[90%] bg-[#f2ede8]/90 shadow-[0_0_60px_rgba(0,0,0,0.18)]">
-          <Hero />
-          <ScrollCue targetId={FEATURED_SECTION_ID} />
-          <FeaturedClasses />
-          <StatsBar stats={stats} />
-          <SubjectGrid />
-          <IslamicDivider />
-          <HadithBanner />
-          <IslamicDivider />
-          <HowItWorks />
-          <IslamicDivider />
-          <FAQSection />
-        </div>
+        <Hero />
+        <ScrollCue targetId={FEATURED_SECTION_ID} />
+        <FeaturedClasses />
+        <StatsBar stats={stats} />
+        <WaysIn />
+        <SubjectGrid />
+        <HadithBanner />
+        <HowItWorks />
+        <FAQSection />
       </main>
       <Footer />
     </div>

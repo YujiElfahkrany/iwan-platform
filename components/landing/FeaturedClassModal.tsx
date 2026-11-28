@@ -37,18 +37,18 @@ export function FeaturedClassModal({ cls, isSignedIn, onClose }: Props) {
     <Dialog open={Boolean(cls)} onOpenChange={(open) => !open && onClose()}>
       {cls && (
         <DialogPortal>
-          <DialogOverlay className="bg-[#2c1f12]/40 supports-backdrop-filter:backdrop-blur-md" />
-          <DialogPrimitive.Popup className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg max-h-[88vh] overflow-y-auto -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white shadow-2xl ring-1 ring-[#c8973a]/30 outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
+          <DialogOverlay className="bg-[#241e1a]/40 supports-backdrop-filter:backdrop-blur-md" />
+          <DialogPrimitive.Popup className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg max-h-[88vh] overflow-y-auto -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-card shadow-2xl ring-1 ring-[#7a2e3f]/30 outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
             <div className="relative">
               {image ? (
                 /* eslint-disable-next-line @next/next/no-img-element -- served from our own API route, already sized 1200x630 */
                 <img src={image} alt={cls.title} width={1200} height={630} className="w-full aspect-[1200/630] object-cover rounded-t-2xl" />
               ) : (
-                <div className="h-1.5 bg-gradient-to-r from-[#c8973a] to-[#4db6ac] rounded-t-2xl" />
+                <div className="h-1.5 bg-gradient-to-r from-[#7a2e3f] to-[#a8863a] rounded-t-2xl" />
               )}
               <DialogClose
                 aria-label={tc("close")}
-                className="absolute top-3 end-3 rounded-full bg-white/90 p-1.5 text-[#2c1f12] hover:bg-white transition-colors"
+                className="absolute top-3 end-3 rounded-full bg-card/90 p-1.5 text-[#241e1a] hover:bg-card transition-colors"
               >
                 <X className="h-4 w-4" />
               </DialogClose>
@@ -57,10 +57,10 @@ export function FeaturedClassModal({ cls, isSignedIn, onClose }: Props) {
             <div className="p-6 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-xs font-medium px-2.5 py-1 rounded-full border bg-[#c8973a]/10 text-[#c8973a] border-[#c8973a]/30">
+                  <span className="text-xs font-medium px-2.5 py-1 rounded-full border bg-[#7a2e3f]/10 text-[#7a2e3f] border-[#7a2e3f]/30">
                     {cls.subject}
                   </span>
-                  <DialogPrimitive.Title className="text-xl font-bold text-[#2c1f12] mt-3">
+                  <DialogPrimitive.Title className="text-xl font-bold text-[#241e1a] mt-3">
                     {cls.title}
                   </DialogPrimitive.Title>
                 </div>
@@ -68,33 +68,33 @@ export function FeaturedClassModal({ cls, isSignedIn, onClose }: Props) {
               </div>
 
               {cls.description && (
-                <p className="text-sm text-[#78716c] leading-relaxed whitespace-pre-line">{cls.description}</p>
+                <p className="text-sm text-[#574e45] leading-relaxed whitespace-pre-line">{cls.description}</p>
               )}
 
-              <div className="space-y-2 text-sm text-[#78716c] border-t border-[#f0ebe3] pt-4">
+              <div className="space-y-2 text-sm text-[#574e45] border-t border-[#ded7c7] pt-4">
                 <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-[#4db6ac] shrink-0" />
+                  <Clock className="h-4 w-4 text-[#a8863a] shrink-0" />
                   <LocalDate iso={cls.startTime} locale={locale} />
                 </div>
                 <div className="flex items-center gap-2">
-                  <Tag className="h-4 w-4 text-[#4db6ac] shrink-0" />
+                  <Tag className="h-4 w-4 text-[#a8863a] shrink-0" />
                   <span>{tb("duration", { d: formatDuration(cls.startTime, cls.endTime, tb("minute"), tb("hour")) })}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <GraduationCap className="h-4 w-4 text-[#4db6ac] shrink-0" />
+                  <GraduationCap className="h-4 w-4 text-[#a8863a] shrink-0" />
                   <span>{t("taught_by", { teacher: cls.teacherName })}</span>
                 </div>
                 {cls.totalSessions > 0 && (
                   <div className="flex items-center gap-2">
-                    <BookOpen className="h-4 w-4 text-[#4db6ac] shrink-0" />
+                    <BookOpen className="h-4 w-4 text-[#a8863a] shrink-0" />
                     <span>{t("sessions", { n: cls.totalSessions })} · {t("assignments", { n: cls.curriculumCount })}</span>
                   </div>
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#f0ebe3]">
+              <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#ded7c7]">
                 {isSignedIn ? (
-                  <span className={cls.price === 0 ? "font-bold text-green-600 text-lg" : "font-bold text-[#c8973a] text-lg"}>
+                  <span className={cls.price === 0 ? "font-bold text-green-600 text-lg" : "font-bold text-[#7a2e3f] text-lg"}>
                     {cls.price === 0 ? tb("free_label") : `${cls.price} LE`}
                   </span>
                 ) : (
@@ -102,7 +102,7 @@ export function FeaturedClassModal({ cls, isSignedIn, onClose }: Props) {
                 )}
                 <Link
                   href={bookHref}
-                  className="text-sm font-semibold px-5 py-2 rounded-full bg-[#2c1f12] text-white hover:bg-[#3d2b18] transition-colors"
+                  className="text-sm font-semibold px-5 py-2 rounded-full bg-[#241e1a] text-white hover:bg-[#3a3029] transition-colors"
                 >
                   {t("enrol")}
                 </Link>

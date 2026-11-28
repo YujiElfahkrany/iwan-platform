@@ -31,7 +31,7 @@ export function TeacherProfileCard({ name, avatar, profile }: TeacherProfileCard
 
   return (
     <Card className="overflow-hidden">
-      <div className="h-2 bg-gradient-to-r from-primary to-[#f59e0b]" />
+      <div className="h-2 bg-gradient-to-r from-primary to-[#a8863a]" />
       <CardContent className="p-6">
         <div className="flex flex-col sm:flex-row gap-6">
           {/* Avatar + name */}
@@ -43,14 +43,14 @@ export function TeacherProfileCard({ name, avatar, profile }: TeacherProfileCard
               </AvatarFallback>
             </Avatar>
             <h3 className="font-bold text-center text-lg">{name}</h3>
-            <div className="flex items-center gap-1 text-[#c8973a]">
+            <div className="flex items-center gap-1 text-[#7a2e3f]">
               <Star className="h-4 w-4 fill-current" />
               <span className="font-semibold text-sm">{profile.rating > 0 ? profile.rating.toFixed(1) : t("new_teacher")}</span>
               {profile.totalReviews > 0 && (
                 <span className="text-muted-foreground text-xs">({profile.totalReviews})</span>
               )}
             </div>
-            <p className="text-[#c8973a] font-bold">${profile.hourlyRate}/hr</p>
+            <p className="text-[#7a2e3f] font-bold">${profile.hourlyRate}/hr</p>
           </div>
 
           {/* Details */}
@@ -103,7 +103,7 @@ export function TeacherProfileCard({ name, avatar, profile }: TeacherProfileCard
                 <p className="text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">{t("certifications")}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {profile.certifications.map((c) => (
-                    <Badge key={c} className="text-xs h-auto max-w-full whitespace-normal break-words py-1 bg-[#c8973a]/15 text-[#8a6420] hover:bg-[#c8973a]/20 border-0">{c}</Badge>
+                    <Badge key={c} className="text-xs h-auto max-w-full whitespace-normal break-words py-1 bg-[#7a2e3f]/15 text-[#5b1f2d] hover:bg-[#7a2e3f]/20 border-0">{c}</Badge>
                   ))}
                 </div>
               </div>

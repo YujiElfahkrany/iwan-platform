@@ -17,7 +17,7 @@ function RoleCard({
   return (
     <Link
       href={href}
-      className="group flex flex-col items-center gap-4 p-8 rounded-2xl border-2 border-[#e5ddd4] bg-white hover:border-[#c8973a] hover:shadow-lg hover:shadow-[#c8973a]/10 transition-all duration-200"
+      className="group flex flex-col items-center gap-4 p-8 rounded-2xl border-2 border-[#cec6b2] bg-card hover:border-[#7a2e3f] hover:shadow-lg hover:shadow-[#7a2e3f]/10 transition-all duration-200"
     >
       <div className="h-32 flex items-end justify-center">
         <Image
@@ -30,10 +30,10 @@ function RoleCard({
         />
       </div>
       <div className="text-center">
-        <h3 className="text-xl font-bold text-[#2c1f12] mb-2">{title}</h3>
-        <p className="text-[#78716c] text-sm leading-relaxed">{description}</p>
+        <h3 className="text-xl font-bold text-[#241e1a] mb-2">{title}</h3>
+        <p className="text-[#574e45] text-sm leading-relaxed">{description}</p>
       </div>
-      <span className="text-sm font-semibold text-[#c8973a] group-hover:underline">
+      <span className="text-sm font-semibold text-[#7a2e3f] group-hover:underline">
         إنشاء حساب →
       </span>
     </Link>
@@ -46,10 +46,10 @@ export default function RegisterRolePage() {
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-2xl">
         <div className="text-center mb-10">
-          <h1 className="text-3xl font-bold text-[#2c1f12] mb-2">{t("choose_role")}</h1>
-          <p className="text-[#78716c] text-sm">
+          <h1 className="text-3xl font-bold text-[#241e1a] mb-2">{t("choose_role")}</h1>
+          <p className="text-[#574e45] text-sm">
             {t("have_account")}{" "}
-            <Link href="/auth/login" className="text-[#c8973a] hover:underline font-medium">
+            <Link href="/auth/login" className="text-[#7a2e3f] hover:underline font-medium">
               {t("login")}
             </Link>
           </p>

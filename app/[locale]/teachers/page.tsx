@@ -117,11 +117,11 @@ export default async function TeachersPage({
     <div className="flex flex-col min-h-screen">
       <Navbar />
       <main className="flex-1">
-        <div className="mx-auto w-[90%] bg-[#f2ede8]/90 shadow-[0_0_60px_rgba(0,0,0,0.18)] min-h-screen">
+        <div className="mx-auto w-[90%] bg-[#f5f1e8]/90 shadow-[0_0_60px_rgba(0,0,0,0.18)] min-h-screen">
 
           {/* Page header */}
-          <div className="bg-[#2c1f12]/95 text-white py-12 text-center">
-            <div className="h-0.5 bg-gradient-to-r from-transparent via-[#c8973a] to-transparent mb-8" />
+          <div className="bg-[#241e1a]/95 text-white py-12 text-center">
+            <div className="h-0.5 bg-gradient-to-r from-transparent via-[#7a2e3f] to-transparent mb-8" />
             <h1 className="text-3xl font-bold mb-1">
               {subjectLabel ? t("teachers_of", { subject: subjectLabel }) : t("teachers")}
             </h1>
@@ -130,18 +130,18 @@ export default async function TeachersPage({
                 ? t("teachers_subject_subtitle", { subject: subjectLabel })
                 : t("teachers_subtitle")}
             </p>
-            <div className="h-0.5 bg-gradient-to-r from-transparent via-[#c8973a] to-transparent mt-8" />
+            <div className="h-0.5 bg-gradient-to-r from-transparent via-[#7a2e3f] to-transparent mt-8" />
           </div>
 
           {/* Subject filter tabs */}
-          <div className="border-b border-[#e5ddd4] bg-white/60 px-4 py-3 overflow-x-auto">
+          <div className="border-b border-[#cec6b2] bg-card/60 px-4 py-3 overflow-x-auto">
             <div className="flex items-center gap-2 min-w-max mx-auto container">
               <Link
                 href="/teachers"
                 className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
                   !subject
-                    ? "bg-[#2c1f12] text-white"
-                    : "text-[#78716c] hover:text-[#2c1f12] hover:bg-[#f2ede8]"
+                    ? "bg-[#241e1a] text-white"
+                    : "text-[#574e45] hover:text-[#241e1a] hover:bg-[#f5f1e8]"
                 }`}
               >
                 {t("all")}
@@ -152,8 +152,8 @@ export default async function TeachersPage({
                   href={`/teachers?subject=${key}`}
                   className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
                     subject === key
-                      ? "bg-[#c8973a] text-white"
-                      : "text-[#78716c] hover:text-[#2c1f12] hover:bg-[#f2ede8]"
+                      ? "bg-[#7a2e3f] text-white"
+                      : "text-[#574e45] hover:text-[#241e1a] hover:bg-[#f5f1e8]"
                   }`}
                 >
                   {(ts as (k: string) => string)(key)}
@@ -167,16 +167,16 @@ export default async function TeachersPage({
             {/* ── Teachers section ── */}
             <section>
               <div className="flex items-center gap-2 mb-6">
-                <span className="text-[#c8973a] text-xl">◁</span>
-                <h2 className="text-2xl font-bold text-[#2c1f12]">{t("teachers")}</h2>
+                <span className="text-[#7a2e3f] text-xl">◁</span>
+                <h2 className="text-2xl font-bold text-[#241e1a]">{t("teachers")}</h2>
                 {teachers.length > 0 && (
-                  <span className="text-sm text-[#78716c] me-auto">{t("teacher_count", { n: teachers.length })}</span>
+                  <span className="text-sm text-[#574e45] me-auto">{t("teacher_count", { n: teachers.length })}</span>
                 )}
               </div>
 
               {teachers.length === 0 ? (
-                <div className="text-center py-14 text-[#78716c]">
-                  <BookOpen className="h-10 w-10 mx-auto mb-3 text-[#c8973a]/30" />
+                <div className="text-center py-14 text-[#574e45]">
+                  <BookOpen className="h-10 w-10 mx-auto mb-3 text-[#7a2e3f]/30" />
                   <p className="font-medium">{t("no_teachers")}</p>
                 </div>
               ) : (
@@ -185,19 +185,19 @@ export default async function TeachersPage({
                     <Link
                       key={teacher.id}
                       href={`/teachers/${teacher.id}`}
-                      className="group bg-white rounded-2xl border border-[#e5ddd4] shadow-sm hover:shadow-md hover:border-[#c8973a]/40 transition-all duration-200 overflow-hidden"
+                      className="group bg-card rounded-2xl border border-[#cec6b2] shadow-sm hover:shadow-md hover:border-[#7a2e3f]/40 transition-all duration-200 overflow-hidden"
                     >
-                      <div className="bg-gradient-to-br from-[#2c1f12] to-[#3d2b18] p-6 flex items-center gap-4">
+                      <div className="bg-gradient-to-br from-[#241e1a] to-[#3a3029] p-6 flex items-center gap-4">
                         {teacher.avatar ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={teacher.avatar}
                             alt={teacher.name}
-                            className="w-16 h-16 rounded-full object-cover border-2 border-[#c8973a]/50"
+                            className="w-16 h-16 rounded-full object-cover border-2 border-[#7a2e3f]/50"
                           />
                         ) : (
-                          <div className="w-16 h-16 rounded-full bg-[#c8973a]/20 border-2 border-[#c8973a]/50 flex items-center justify-center shrink-0">
-                            <span className="text-2xl font-bold text-[#c8973a]">
+                          <div className="w-16 h-16 rounded-full bg-[#7a2e3f]/20 border-2 border-[#7a2e3f]/50 flex items-center justify-center shrink-0">
+                            <span className="text-2xl font-bold text-[#7a2e3f]">
                               {teacher.name.charAt(0)}
                             </span>
                           </div>
@@ -206,8 +206,8 @@ export default async function TeachersPage({
                           <h3 className="font-bold text-white text-lg truncate">{teacher.name}</h3>
                           {teacher.rating > 0 && (
                             <div className="flex items-center gap-1 mt-1">
-                              <Star className="h-3.5 w-3.5 fill-[#c8973a] text-[#c8973a]" />
-                              <span className="text-[#c8973a] text-sm font-medium">{teacher.rating.toFixed(1)}</span>
+                              <Star className="h-3.5 w-3.5 fill-[#7a2e3f] text-[#7a2e3f]" />
+                              <span className="text-[#7a2e3f] text-sm font-medium">{teacher.rating.toFixed(1)}</span>
                               <span className="text-white/40 text-xs">({teacher.totalReviews})</span>
                             </div>
                           )}
@@ -220,13 +220,13 @@ export default async function TeachersPage({
                             {teacher.subjects.slice(0, 3).map((s: string) => (
                               <span
                                 key={s}
-                                className="text-xs px-2.5 py-1 rounded-full bg-[#f2ede8] text-[#2c1f12] border border-[#e5ddd4]"
+                                className="text-xs px-2.5 py-1 rounded-full bg-[#f5f1e8] text-[#241e1a] border border-[#cec6b2]"
                               >
                                 {s}
                               </span>
                             ))}
                             {teacher.subjects.length > 3 && (
-                              <span className="text-xs px-2.5 py-1 rounded-full bg-[#f2ede8] text-[#78716c]">
+                              <span className="text-xs px-2.5 py-1 rounded-full bg-[#f5f1e8] text-[#574e45]">
                                 +{teacher.subjects.length - 3}
                               </span>
                             )}
@@ -234,18 +234,18 @@ export default async function TeachersPage({
                         )}
 
                         {teacher.bio && (
-                          <p className="text-sm text-[#78716c] line-clamp-2 leading-relaxed">
+                          <p className="text-sm text-[#574e45] line-clamp-2 leading-relaxed">
                             {teacher.bio}
                           </p>
                         )}
 
-                        <div className="flex items-center justify-between pt-2 border-t border-[#f0ebe3]">
-                          <div className="flex items-center gap-1 text-xs text-[#78716c]">
+                        <div className="flex items-center justify-between pt-2 border-t border-[#ded7c7]">
+                          <div className="flex items-center gap-1 text-xs text-[#574e45]">
                             <Clock className="h-3.5 w-3.5" />
                             <span>{t("experience", { n: teacher.experienceYears })}</span>
                           </div>
                           {teacher.hourlyRate > 0 && (
-                            <span className="text-sm font-bold text-[#c8973a]">
+                            <span className="text-sm font-bold text-[#7a2e3f]">
                               {teacher.hourlyRate} {t("per_hour")}
                             </span>
                           )}
@@ -258,21 +258,21 @@ export default async function TeachersPage({
             </section>
 
             {/* Divider */}
-            <div className="h-px bg-gradient-to-r from-transparent via-[#c8973a]/40 to-transparent" />
+            <div className="h-px bg-gradient-to-r from-transparent via-[#7a2e3f]/40 to-transparent" />
 
             {/* ── Classes section ── */}
             <section>
               <div className="flex items-center gap-2 mb-6">
-                <span className="text-[#c8973a] text-xl">◁</span>
-                <h2 className="text-2xl font-bold text-[#2c1f12]">{t("classes")}</h2>
+                <span className="text-[#7a2e3f] text-xl">◁</span>
+                <h2 className="text-2xl font-bold text-[#241e1a]">{t("classes")}</h2>
                 {classes.length > 0 && (
-                  <span className="text-sm text-[#78716c] me-auto">{t("class_count", { n: classes.length })}</span>
+                  <span className="text-sm text-[#574e45] me-auto">{t("class_count", { n: classes.length })}</span>
                 )}
               </div>
 
               {classes.length === 0 ? (
-                <div className="text-center py-14 text-[#78716c]">
-                  <BookOpen className="h-10 w-10 mx-auto mb-3 text-[#c8973a]/30" />
+                <div className="text-center py-14 text-[#574e45]">
+                  <BookOpen className="h-10 w-10 mx-auto mb-3 text-[#7a2e3f]/30" />
                   <p className="font-medium">{t("no_classes")}</p>
                   <p className="text-sm mt-1">{t("check_back")}</p>
                 </div>
@@ -283,58 +283,58 @@ export default async function TeachersPage({
                     return (
                       <div
                         key={cls.id}
-                        className="bg-white rounded-2xl border border-[#e5ddd4] shadow-sm hover:shadow-md hover:border-[#c8973a]/40 transition-all duration-200 overflow-hidden flex flex-col"
+                        className="bg-card rounded-2xl border border-[#cec6b2] shadow-sm hover:shadow-md hover:border-[#7a2e3f]/40 transition-all duration-200 overflow-hidden flex flex-col"
                       >
-                        <div className="h-1 bg-gradient-to-r from-[#c8973a] to-[#4db6ac]" />
+                        <div className="h-1 bg-gradient-to-r from-[#7a2e3f] to-[#a8863a]" />
 
                         <div className="p-5 flex flex-col flex-1">
                           <div className="flex items-center justify-between mb-3">
-                            <span className="text-xs font-medium px-2.5 py-1 rounded-full border bg-[#c8973a]/10 text-[#c8973a] border-[#c8973a]/30">
+                            <span className="text-xs font-medium px-2.5 py-1 rounded-full border bg-[#7a2e3f]/10 text-[#7a2e3f] border-[#7a2e3f]/30">
                               {cls.subject}
                             </span>
-                            <span className={`text-xs font-medium ${spotsLeft <= 3 ? "text-red-500" : "text-[#78716c]"}`}>
+                            <span className={`text-xs font-medium ${spotsLeft <= 3 ? "text-red-500" : "text-[#574e45]"}`}>
                               {t("spots_left", { n: spotsLeft })}
                             </span>
                           </div>
 
-                          <h3 className="font-bold text-[#2c1f12] text-base leading-snug mb-2">
+                          <h3 className="font-bold text-[#241e1a] text-base leading-snug mb-2">
                             {cls.title}
                           </h3>
 
                           {cls.description && (
-                            <p className="text-sm text-[#78716c] line-clamp-2 leading-relaxed mb-4 flex-1">
+                            <p className="text-sm text-[#574e45] line-clamp-2 leading-relaxed mb-4 flex-1">
                               {cls.description}
                             </p>
                           )}
 
-                          <div className="space-y-1.5 text-xs text-[#78716c] mt-auto">
+                          <div className="space-y-1.5 text-xs text-[#574e45] mt-auto">
                             <div className="flex items-center gap-2">
-                              <Clock className="h-3.5 w-3.5 text-[#4db6ac] shrink-0" />
+                              <Clock className="h-3.5 w-3.5 text-[#a8863a] shrink-0" />
                               <span><LocalDate iso={cls.startTime} locale={locale} /></span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Tag className="h-3.5 w-3.5 text-[#4db6ac] shrink-0" />
+                              <Tag className="h-3.5 w-3.5 text-[#a8863a] shrink-0" />
                               <span>{t("duration", { d: formatDuration(cls.startTime, cls.endTime, t("minute"), t("hour")) })}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Users className="h-3.5 w-3.5 text-[#4db6ac] shrink-0" />
+                              <Users className="h-3.5 w-3.5 text-[#a8863a] shrink-0" />
                               <span>{t("students_enrolled", { enrolled: cls.enrolledCount, max: cls.maxStudents, teacher: cls.teacherName })}</span>
                             </div>
                             {cls.totalSessions > 0 && (
                               <div className="flex items-center gap-2">
-                                <BookOpen className="h-3.5 w-3.5 text-[#4db6ac] shrink-0" />
+                                <BookOpen className="h-3.5 w-3.5 text-[#a8863a] shrink-0" />
                                 <span>{t("sessions_assignments", { sessions: cls.totalSessions, assignments: cls.curriculumCount })}</span>
                               </div>
                             )}
                           </div>
 
-                          <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#f0ebe3]">
-                            <span className="font-bold text-[#c8973a] text-lg">
+                          <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#ded7c7]">
+                            <span className="font-bold text-[#7a2e3f] text-lg">
                               {cls.price} LE
                             </span>
                             <Link
                               href={`/teachers/${cls.teacherId}`}
-                              className="text-sm font-semibold px-4 py-1.5 rounded-full bg-[#2c1f12] text-white hover:bg-[#3d2b18] transition-colors"
+                              className="text-sm font-semibold px-4 py-1.5 rounded-full bg-[#241e1a] text-white hover:bg-[#3a3029] transition-colors"
                             >
                               {t("book_now")}
                             </Link>

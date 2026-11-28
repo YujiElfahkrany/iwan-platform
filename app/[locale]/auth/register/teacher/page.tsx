@@ -166,7 +166,7 @@ export default function TeacherRegisterPage() {
     <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <Card className="w-full max-w-lg shadow-2xl">
         <CardHeader>
-          <Link href="/" className="flex items-center gap-1.5 mb-2 w-fit text-[#2c1f12]/60 hover:text-[#c8973a] transition-colors text-sm">
+          <Link href="/" className="flex items-center gap-1.5 mb-2 w-fit text-[#241e1a]/60 hover:text-[#7a2e3f] transition-colors text-sm">
             <ChevronLeft className={`h-4 w-4 ${locale === "ar" ? "rotate-180" : ""}`} />
             <Image src="/logo.png" alt="Iwan" width={44} height={44} unoptimized />
             <span>{ta("return_home")}</span>
@@ -201,7 +201,7 @@ export default function TeacherRegisterPage() {
 
                 {/* Avatar slider */}
                 <div className="relative">
-                  <button type="button" onClick={() => scrollSlider("left")} className="absolute start-0 top-1/2 -translate-y-1/2 z-10 bg-white/80 border rounded-full p-1 shadow hover:bg-white">
+                  <button type="button" onClick={() => scrollSlider("left")} className="absolute start-0 top-1/2 -translate-y-1/2 z-10 bg-card/80 border rounded-full p-1 shadow hover:bg-card">
                     <ChevronLeft className="h-4 w-4" />
                   </button>
                   <div ref={sliderRef} className="flex gap-3 overflow-x-auto scroll-smooth px-8 py-2 scrollbar-hide">
@@ -216,7 +216,7 @@ export default function TeacherRegisterPage() {
                       </button>
                     ))}
                   </div>
-                  <button type="button" onClick={() => scrollSlider("right")} className="absolute end-0 top-1/2 -translate-y-1/2 z-10 bg-white/80 border rounded-full p-1 shadow hover:bg-white">
+                  <button type="button" onClick={() => scrollSlider("right")} className="absolute end-0 top-1/2 -translate-y-1/2 z-10 bg-card/80 border rounded-full p-1 shadow hover:bg-card">
                     <ChevronLeft className="h-4 w-4 rotate-180" />
                   </button>
                 </div>
@@ -247,7 +247,7 @@ export default function TeacherRegisterPage() {
                 {data.password && (
                   <ul className="space-y-0.5 mt-1">
                     {passwordRules.map((r) => (
-                      <li key={r.label} className={`flex items-center gap-1.5 text-xs ${r.valid ? "text-green-600" : "text-[#2c1f12]/40"}`}>
+                      <li key={r.label} className={`flex items-center gap-1.5 text-xs ${r.valid ? "text-green-600" : "text-[#241e1a]/40"}`}>
                         <span>{r.valid ? "✓" : "○"}</span>
                         {r.label}
                       </li>
@@ -340,7 +340,7 @@ export default function TeacherRegisterPage() {
                   <button
                     type="button"
                     onClick={() => credentialInputRef.current?.click()}
-                    className="flex items-center gap-2 border-2 border-dashed border-[#c8973a]/40 hover:border-[#c8973a] rounded-xl px-6 py-4 text-sm text-muted-foreground hover:text-[#c8973a] transition-colors w-full justify-center"
+                    className="flex items-center gap-2 border-2 border-dashed border-[#7a2e3f]/40 hover:border-[#7a2e3f] rounded-xl px-6 py-4 text-sm text-muted-foreground hover:text-[#7a2e3f] transition-colors w-full justify-center"
                   >
                     <Upload className="h-5 w-5" />
                     {t("credential_upload_btn")}

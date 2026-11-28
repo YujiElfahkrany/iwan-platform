@@ -69,7 +69,7 @@ export default function BrowseTeachersPage() {
         <div className="grid gap-4 md:grid-cols-2">
           {filtered.map((tc) => (
             <Card key={tc._id} className="hover:shadow-md transition-shadow overflow-hidden">
-              <div className="h-1.5 bg-gradient-to-r from-primary to-[#f59e0b]" />
+              <div className="h-1.5 bg-gradient-to-r from-primary to-[#a8863a]" />
               <CardContent className="p-5">
                 <div className="flex gap-4">
                   <Avatar className="h-14 w-14 shrink-0">

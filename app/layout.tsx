@@ -1,11 +1,29 @@
 import type { Metadata } from "next";
-import { Marhey } from "next/font/google";
+import { Amiri, Reem_Kufi, Spectral } from "next/font/google";
 import { getLocale } from "next-intl/server";
 import "./globals.css";
 
-const marhey = Marhey({
+// Headings and buttons.
+const reemKufi = Reem_Kufi({
   subsets: ["arabic", "latin"],
-  variable: "--font-marhey",
+  variable: "--font-reem-kufi",
+  display: "swap",
+});
+
+// Body text in Latin and Cyrillic.
+const spectral = Spectral({
+  subsets: ["latin", "cyrillic"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-spectral",
+  display: "swap",
+});
+
+// Body text in Arabic: Spectral has no Arabic letters, so the browser falls through to this.
+const amiri = Amiri({
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  variable: "--font-amiri",
   display: "swap",
 });
 
@@ -22,8 +40,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = await getLocale();
   const dir = locale === "ar" ? "rtl" : "ltr";
   return (
-    <html lang={locale} dir={dir} className={`${marhey.variable} h-full`} suppressHydrationWarning>
-      <body className="min-h-full flex flex-col font-[family-name:var(--font-marhey)] antialiased text-foreground">
+    <html lang={locale} dir={dir} className={`${reemKufi.variable} ${spectral.variable} ${amiri.variable} h-full`} suppressHydrationWarning>
+      <body className="min-h-full flex flex-col font-sans antialiased text-foreground">
         {children}
       </body>
     </html>

@@ -35,10 +35,10 @@ export default async function SessionPage({ params }: { params: Promise<{ bookin
   const isTeacher = booking.teacherId.toString() === session.user.id;
 
   return (
-    <div className="h-screen flex flex-col bg-[#0f172a]">
+    <div className="h-screen flex flex-col bg-[#191612]">
       {/* Minimal top bar — wraps instead of clipping both labels at once, since
           the Arabic and Russian ones are longer than the English */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#1e293b] border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#221d17] border-b border-white/10">
         <Button variant="ghost" size="sm" className="text-white/70 hover:text-white hover:bg-white/10 min-w-0" asChild>
           <Link href={`/dashboard/${session.user.role}`}>
             <ArrowLeft className="h-4 w-4 me-1.5 shrink-0" />

@@ -79,7 +79,7 @@ export function TopUpRequestsTable({ requests: initial }: { requests: TopUpReque
                   <div className="flex gap-2">
                     <Button
                       size="sm"
-                      className="h-7 bg-gradient-to-b from-[#d4a843] to-[#a67c2e] hover:from-[#c8973a] hover:to-[#96712a] text-white border-0 gap-1"
+                      className="h-7 bg-gradient-to-b from-[#7a2e3f] to-[#5b1f2d] hover:from-[#7a2e3f] hover:to-[#5b1f2d] text-white border-0 gap-1"
                       disabled={loading[r.id]}
                       onClick={() => handleAction(r.id, "approve")}
                     >

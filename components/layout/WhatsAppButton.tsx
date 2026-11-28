@@ -27,12 +27,12 @@ export function WhatsAppButton() {
       className="fixed bottom-6 end-6 z-30 flex flex-col items-center gap-1.5 group hover:scale-105 transition-all duration-200"
     >
       {/* Label above */}
-      <span className="text-xs font-semibold text-[#2c1f12] bg-[#f2ede8]/95 border border-[#c8973a]/40 px-3 py-1.5 rounded-full shadow-md whitespace-nowrap">
+      <span className="text-xs font-semibold text-[#241e1a] bg-[#f5f1e8]/95 border border-[#7a2e3f]/40 px-3 py-1.5 rounded-full shadow-md whitespace-nowrap">
         {label}
       </span>
 
       {/* Logo circle */}
-      <div className="w-16 h-16 rounded-full bg-[#f2ede8] border-2 border-[#c8973a]/50 shadow-lg flex items-center justify-center shrink-0">
+      <div className="w-16 h-16 rounded-full bg-[#f5f1e8] border-2 border-[#7a2e3f]/50 shadow-lg flex items-center justify-center shrink-0">
         <Image
           src="/logo.png"
           alt="Iwan"

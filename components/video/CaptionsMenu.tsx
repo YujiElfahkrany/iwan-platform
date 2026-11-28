@@ -109,7 +109,7 @@ export function CaptionsMenu({
       // because the button sits mid-toolbar. Width is capped to the viewport and
       // height to most of it, and every text block wraps, so the longer Russian
       // and Arabic strings cannot escape the panel in either reading direction.
-      className="absolute bottom-full inset-x-0 mx-auto z-20 mb-2 w-80 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto space-y-3 rounded-xl bg-[#1e293b] p-3 text-start text-sm text-white shadow-xl ring-1 ring-white/10"
+      className="absolute bottom-full inset-x-0 mx-auto z-20 mb-2 w-80 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto space-y-3 rounded-xl bg-[#221d17] p-3 text-start text-sm text-white shadow-xl ring-1 ring-white/10"
     >
       <p className="font-medium break-words">{t("title")}</p>
 
@@ -146,7 +146,7 @@ export function CaptionsMenu({
         >
           {PLATFORM_LOCALES.map((locale) => (
             // Native option lists use the OS palette, so force a readable pair.
-            <option key={locale} value={locale} className="bg-[#1e293b] text-white">
+            <option key={locale} value={locale} className="bg-[#221d17] text-white">
               {t(`lang_${locale}`)}
             </option>
           ))}

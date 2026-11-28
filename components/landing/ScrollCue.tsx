@@ -44,11 +44,11 @@ export function ScrollCue({ targetId }: { targetId: string }) {
         onClick={() => document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" })}
         aria-hidden={!visible}
         tabIndex={visible ? 0 : -1}
-        className="group flex flex-col items-center gap-6 rounded-full px-5 py-3 text-[#78716c] bg-[#f2ede8]/80 backdrop-blur-sm shadow-lg hover:text-[#c8973a] transition-colors"
+        className="group flex items-center gap-2.5 rounded-full border border-rule bg-paper/90 py-2 ps-5 pe-2 text-ink-soft shadow-lg backdrop-blur-sm transition-colors hover:text-burgundy"
       >
-        <span className="text-base font-semibold">{t("browse_cue")}</span>
-        <span className="rounded-full border-2 border-[#c8973a]/40 bg-white/80 p-4 shadow-md animate-bounce group-hover:border-[#c8973a] group-hover:shadow-lg motion-reduce:animate-none">
-          <ChevronDown className="h-9 w-9 text-[#c8973a]" />
+        <span className="font-heading text-sm">{t("browse_cue")}</span>
+        <span className="rounded-full bg-burgundy p-1.5 text-paper animate-bounce motion-reduce:animate-none">
+          <ChevronDown className="h-4 w-4" />
         </span>
       </button>
     </div>

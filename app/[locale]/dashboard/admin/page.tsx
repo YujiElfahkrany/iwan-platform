@@ -26,7 +26,7 @@ export default async function AdminOverviewPage() {
     { label: t("students"), value: students, icon: <GraduationCap className="h-5 w-5 text-blue-500" />, href: "/dashboard/admin/students", color: "bg-blue-50 dark:bg-blue-950" },
     { label: t("teachers"), value: teachers, icon: <Users className="h-5 w-5 text-purple-500" />, href: "/dashboard/admin/teachers", color: "bg-purple-50 dark:bg-purple-950" },
     { label: t("classes"), value: classes, icon: <BookOpen className="h-5 w-5 text-amber-500" />, href: "/dashboard/admin/classes", color: "bg-amber-50 dark:bg-amber-950" },
-    { label: t("confirmed_bookings"), value: bookings, icon: <CalendarDays className="h-5 w-5 text-[#c8973a]" />, href: "/dashboard/admin/students", color: "bg-[#f2ede8] dark:bg-[#2c1f12]/20" },
+    { label: t("confirmed_bookings"), value: bookings, icon: <CalendarDays className="h-5 w-5 text-[#7a2e3f]" />, href: "/dashboard/admin/students", color: "bg-[#f5f1e8] dark:bg-[#241e1a]/20" },
   ];
 
   return (
@@ -37,7 +37,7 @@ export default async function AdminOverviewPage() {
           <Link key={s.label} href={s.href}>
             <Card className={`hover:shadow-md transition-shadow cursor-pointer ${s.color}`}>
               <CardHeader className="flex-row items-center gap-3 pb-2">
-                <div className="p-2 rounded-lg bg-white/60 dark:bg-black/20">{s.icon}</div>
+                <div className="p-2 rounded-lg bg-card/60 dark:bg-black/20">{s.icon}</div>
                 <CardTitle className="text-sm font-medium text-muted-foreground">{s.label}</CardTitle>
               </CardHeader>
               <CardContent>

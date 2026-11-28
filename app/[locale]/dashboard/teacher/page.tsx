@@ -86,7 +86,7 @@ export default async function TeacherOverviewPage() {
         </Card>
         <Card>
           <CardHeader className="flex-row items-center gap-3 pb-2">
-            <div className="p-2 rounded-lg bg-[#c8973a]/10"><Star className="h-4 w-4 text-[#c8973a]" /></div>
+            <div className="p-2 rounded-lg bg-[#7a2e3f]/10"><Star className="h-4 w-4 text-[#7a2e3f]" /></div>
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("rating")}</CardTitle>
           </CardHeader>
           <CardContent>
@@ -95,20 +95,20 @@ export default async function TeacherOverviewPage() {
         </Card>
         <Card>
           <CardHeader className="flex-row items-center gap-3 pb-2">
-            <div className="p-2 rounded-lg bg-[#c8973a]/10"><Star className="h-4 w-4 text-[#c8973a]" /></div>
+            <div className="p-2 rounded-lg bg-[#7a2e3f]/10"><Star className="h-4 w-4 text-[#7a2e3f]" /></div>
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("hourly_rate")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-[#c8973a]">${profile?.hourlyRate ?? 0}/hr</p>
+            <p className="text-3xl font-bold text-[#7a2e3f]">${profile?.hourlyRate ?? 0}/hr</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex-row items-center gap-3 pb-2">
-            <div className="p-2 rounded-lg bg-[#c8973a]/10"><Wallet className="h-4 w-4 text-[#c8973a]" /></div>
+            <div className="p-2 rounded-lg bg-[#7a2e3f]/10"><Wallet className="h-4 w-4 text-[#7a2e3f]" /></div>
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("earnings_held")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-[#c8973a]">{earnings} LE</p>
+            <p className="text-3xl font-bold text-[#7a2e3f]">{earnings} LE</p>
           </CardContent>
         </Card>
       </div>

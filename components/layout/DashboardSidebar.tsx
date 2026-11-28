@@ -87,9 +87,9 @@ function SidebarContent({
       </nav>
       {balance !== undefined && (
         <div className="px-4 py-3 border-t border-sidebar-border">
-          <div className="bg-[#c8973a]/10 border border-[#c8973a]/25 rounded-xl p-3">
+          <div className="bg-[#c9a961]/10 border border-[#c9a961]/25 rounded-xl p-3">
             <div className="flex items-center gap-2 mb-2">
-              <Wallet className="h-3.5 w-3.5 text-[#c8973a]" />
+              <Wallet className="h-3.5 w-3.5 text-[#c9a961]" />
               <span className="text-xs text-sidebar-foreground/60">{td("my_balance")}</span>
             </div>
             <TopUpDialog balance={balance} />
@@ -155,13 +155,13 @@ export function DashboardSidebar({ role, userName, balance }: DashboardSidebarPr
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex w-64 min-h-screen bg-[#2c1f12]/75 text-sidebar-foreground flex-col shrink-0">
+      <aside className="hidden md:flex w-64 min-h-screen bg-sidebar text-sidebar-foreground flex-col shrink-0">
         <SidebarContent links={links} userName={userName} roleLabel={roleLabel} balance={balance} />
       </aside>
 
       {/* Mobile hamburger button */}
       <button
-        className="md:hidden fixed top-4 start-4 z-40 p-2 rounded-lg bg-[#2c1f12]/75 text-sidebar-foreground shadow-md"
+        className="md:hidden fixed top-4 start-4 z-40 p-2 rounded-lg bg-sidebar text-sidebar-foreground shadow-md"
         onClick={() => setMobileOpen(true)}
         aria-label="Open menu"
       >
@@ -175,7 +175,7 @@ export function DashboardSidebar({ role, userName, balance }: DashboardSidebarPr
             className="md:hidden fixed inset-0 z-40 bg-black/40"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="md:hidden fixed inset-y-0 start-0 z-50 w-72 bg-[#2c1f12]/75 text-sidebar-foreground flex flex-col shadow-2xl">
+          <aside className="md:hidden fixed inset-y-0 start-0 z-50 w-72 bg-sidebar text-sidebar-foreground flex flex-col shadow-2xl">
             <div className="absolute top-3 end-3">
               <button
                 onClick={() => setMobileOpen(false)}

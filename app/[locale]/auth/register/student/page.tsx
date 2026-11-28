@@ -164,7 +164,7 @@ export default function StudentRegisterPage() {
     <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <Card className="w-full max-w-lg shadow-2xl">
         <CardHeader>
-          <Link href="/" className="flex items-center gap-1.5 mb-2 w-fit text-[#2c1f12]/60 hover:text-[#c8973a] transition-colors text-sm">
+          <Link href="/" className="flex items-center gap-1.5 mb-2 w-fit text-[#241e1a]/60 hover:text-[#7a2e3f] transition-colors text-sm">
             <ChevronLeft className={`h-4 w-4 ${locale === "ar" ? "rotate-180" : ""}`} />
             <Image src="/logo.png" alt="Iwan" width={44} height={44} unoptimized />
             <span>{ta("return_home")}</span>
@@ -188,8 +188,8 @@ export default function StudentRegisterPage() {
                       }}
                       className={`px-4 py-1.5 text-sm font-medium transition-colors ${
                         data.gender === g
-                          ? "bg-[#c8973a] text-white"
-                          : "text-[#2c1f12]/60 hover:bg-[#c8973a]/10"
+                          ? "bg-[#7a2e3f] text-white"
+                          : "text-[#241e1a]/60 hover:bg-[#7a2e3f]/10"
                       }`}
                     >
                       {g === "male" ? t("male") : t("female")}
@@ -197,7 +197,7 @@ export default function StudentRegisterPage() {
                   ))}
                 </div>
                 <div className="relative flex items-center gap-1">
-                  <button type="button" onClick={() => scrollSlider("left")} className="shrink-0 p-1 rounded-full hover:bg-[#c8973a]/15 transition-colors text-[#2c1f12]/60">
+                  <button type="button" onClick={() => scrollSlider("left")} className="shrink-0 p-1 rounded-full hover:bg-[#7a2e3f]/15 transition-colors text-[#241e1a]/60">
                     <ChevronLeft className="h-5 w-5" />
                   </button>
                   <div
@@ -210,7 +210,7 @@ export default function StudentRegisterPage() {
                         type="button"
                         onClick={() => update("avatar", av.url)}
                         className={`snap-start shrink-0 rounded-full overflow-hidden border-2 transition-colors h-20 w-20 ${
-                          data.avatar === av.url ? "border-[#c8973a]" : "border-transparent hover:border-[#c8973a]/50"
+                          data.avatar === av.url ? "border-[#7a2e3f]" : "border-transparent hover:border-[#7a2e3f]/50"
                         }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -218,7 +218,7 @@ export default function StudentRegisterPage() {
                       </button>
                     ))}
                   </div>
-                  <button type="button" onClick={() => scrollSlider("right")} className="shrink-0 p-1 rounded-full hover:bg-[#c8973a]/15 transition-colors text-[#2c1f12]/60">
+                  <button type="button" onClick={() => scrollSlider("right")} className="shrink-0 p-1 rounded-full hover:bg-[#7a2e3f]/15 transition-colors text-[#241e1a]/60">
                     <ChevronRight className="h-5 w-5" />
                   </button>
                 </div>
@@ -252,7 +252,7 @@ export default function StudentRegisterPage() {
                 {data.password && (
                   <ul className="space-y-0.5 mt-1">
                     {passwordRules.map((r) => (
-                      <li key={r.label} className={`flex items-center gap-1.5 text-xs ${r.valid ? "text-green-600" : "text-[#2c1f12]/40"}`}>
+                      <li key={r.label} className={`flex items-center gap-1.5 text-xs ${r.valid ? "text-green-600" : "text-[#241e1a]/40"}`}>
                         <span>{r.valid ? "✓" : "○"}</span>
                         {r.label}
                       </li>
@@ -274,7 +274,7 @@ export default function StudentRegisterPage() {
               >
                 {ta("next")}
               </Button>
-              <p className="text-xs text-center text-[#2c1f12]/40 leading-relaxed">
+              <p className="text-xs text-center text-[#241e1a]/40 leading-relaxed">
                 {t("data_notice")}
               </p>
             </div>
@@ -303,7 +303,7 @@ export default function StudentRegisterPage() {
                           key={s}
                           type="button"
                           onClick={() => update("subjects", selected ? data.subjects.filter((x) => x !== s) : [...data.subjects, s])}
-                          className={`flex w-full items-center gap-2 px-3 py-2 text-sm text-start hover:bg-[#c8973a]/10 transition-colors ${selected ? "text-[#c8973a] font-medium" : ""}`}
+                          className={`flex w-full items-center gap-2 px-3 py-2 text-sm text-start hover:bg-[#7a2e3f]/10 transition-colors ${selected ? "text-[#7a2e3f] font-medium" : ""}`}
                         >
                           <span className="w-4 text-center">{selected ? "✓" : ""}</span>
                           {s}

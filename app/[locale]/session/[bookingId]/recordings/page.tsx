@@ -67,10 +67,10 @@ export default async function SessionRecordingsPage({
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0f172a]">
+    <div className="min-h-screen flex flex-col bg-[#191612]">
       {/* Wraps because the Russian and Arabic labels are much longer than the
           English ones and must not push the bar wider than the phone screen. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 bg-[#1e293b] border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 bg-[#221d17] border-b border-white/10">
         <Button variant="ghost" size="sm" className="h-auto min-w-0 py-1.5 text-start text-white/70 hover:text-white hover:bg-white/10 whitespace-normal" asChild>
           <Link href={`/dashboard/${session.user.role}`}>
             <ArrowLeft className="h-4 w-4 me-1.5" />{t("back_to_dashboard")}
@@ -85,12 +85,12 @@ export default async function SessionRecordingsPage({
       <div className="flex-1 px-4 py-6">
         <div className="mx-auto w-full max-w-3xl space-y-4">
           {videos.length === 0 ? (
-            <Card className="bg-[#1e293b] ring-white/10">
+            <Card className="bg-[#221d17] ring-white/10">
               <CardContent className="py-12 text-center text-white/60 break-words">{t("recordings_none")}</CardContent>
             </Card>
           ) : (
             videos.map((video) => (
-              <Card key={video.id} className="bg-[#1e293b] ring-white/10">
+              <Card key={video.id} className="bg-[#221d17] ring-white/10">
                 <CardContent className="space-y-3">
                   {/* Known limitation: files written by MediaRecorder carry no
                       duration in their header, so the player may report an
