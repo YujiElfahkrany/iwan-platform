@@ -439,7 +439,9 @@
     "upload_image": "Upload your own",
     "image_uploaded": "Picture updated",
     "image_too_large": "Pick a picture under 4 MB",
-    "image_rejected": "That file is not a picture we can use"
+    "image_rejected": "That file is not a picture we can use",
+    "day_times": "Time on each day",
+    "day_time_invalid": "On every day the end time must be after the start time"
   },
   "settings": {
     "title": "Profile Settings",

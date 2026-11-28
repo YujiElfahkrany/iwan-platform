@@ -32,7 +32,7 @@ export default async function StudentOverviewPage() {
   const balance = userDoc?.balance ?? 0;
 
   const classIds = [...new Set(bookings.filter((b) => b.classId).map((b) => b.classId!.toString()))];
-  const classDocs = await Class.find({ _id: { $in: classIds } }, { title: 1, startTime: 1, endTime: 1, daysOfWeek: 1 }).lean();
+  const classDocs = await Class.find({ _id: { $in: classIds } }, { title: 1, startTime: 1, endTime: 1, daysOfWeek: 1, dayTimes: 1 }).lean();
   const classMap = Object.fromEntries(classDocs.map((c) => [c._id.toString(), c]));
 
   const slotIds = bookings.filter((b) => b.slotId).map((b) => b.slotId!.toString());

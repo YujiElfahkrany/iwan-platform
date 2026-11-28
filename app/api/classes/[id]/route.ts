@@ -1,3 +1,4 @@
+import { dayTimeInstants, parseDayTimes, type DayTime } from "@/lib/schedule";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
@@ -55,6 +56,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (typeof body.totalSessions === "number" && body.totalSessions >= 1) cls.totalSessions = body.totalSessions;
     if (Array.isArray(body.curriculum)) cls.curriculum = body.curriculum;
     if (Array.isArray(body.daysOfWeek)) cls.daysOfWeek = body.daysOfWeek;
+    if (body.dayTimes !== undefined) {
+      const dayTimes = parseDayTimes(body.dayTimes, cls.daysOfWeek);
+      if (!dayTimes) return NextResponse.json({ error: "Invalid day times" }, { status: 400 });
+      cls.dayTimes = dayTimes;
+    } else if (Array.isArray(body.daysOfWeek)) {
+      // Days changed without new times: a time must not outlive its day.
+      cls.dayTimes = (cls.dayTimes ?? []).filter((d: DayTime) => cls.daysOfWeek.includes(d.day));
+    }
     await cls.save();
 
     if (Array.isArray(body.curriculum)) {
@@ -89,11 +98,18 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       };
       // Day keys come from the request body, so an unknown value falls through
       // to the raw string and must be escaped like any other user input.
-      const localizedDays = (names: Record<string, string> | null, separator: string) =>
-        cls.daysOfWeek.map((d: string) => escapeHtml(names?.[d] ?? d)).join(separator);
-      const daysAr = localizedDays(dayNamesAr, "، ");
-      const daysEn = localizedDays(null, ", ");
-      const daysRu = localizedDays(dayNamesRu, ", ");
+      // A day with its own time is listed with it, in the platform's timezone.
+      const timeOn = (day: string, locale: string) => {
+        const own = (cls.dayTimes ?? []).find((d: DayTime) => d.day === day);
+        if (!own) return "";
+        const { start } = dayTimeInstants(own, new Date(cls.startTime));
+        return ` ${start.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: PLATFORM_TIMEZONE })}`;
+      };
+      const localizedDays = (names: Record<string, string> | null, separator: string, locale: string) =>
+        cls.daysOfWeek.map((d: string) => escapeHtml(names?.[d] ?? d) + timeOn(d, locale)).join(separator);
+      const daysAr = localizedDays(dayNamesAr, "، ", "ar-EG");
+      const daysEn = localizedDays(null, ", ", "en-US");
+      const daysRu = localizedDays(dayNamesRu, ", ", "ru-RU");
 
       // Diff assignments (curriculum) to report added/removed ones
       const { added: addedAssignments, removed: removedAssignments } = diffCurriculum(

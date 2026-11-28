@@ -18,6 +18,7 @@ import { classImagePath } from "@/lib/classArt";
 import { MAX_UPLOAD_BYTES } from "@/lib/classImageLimits";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { dayTimeFromInstants, dayTimeInstants, WEEKDAYS, type DayTime } from "@/lib/schedule";
 
 interface ClassItem {
   _id: string;
@@ -33,10 +34,23 @@ interface ClassItem {
   description?: string;
   curriculum: { sessionNumber: number; assignmentTitle: string; description?: string; maxMarks: number }[];
   daysOfWeek?: string[];
+  dayTimes?: DayTime[];
   imageUpdatedAt?: string | null;
 }
 
-const DAYS_OF_WEEK = ["saturday", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday"];
+const DAYS_OF_WEEK = WEEKDAYS;
+
+/** One weekday's start and end as typed in the form ("HH:mm", the teacher's
+ *  own clock). An empty field means "same as the class's main time". */
+interface DayTimeRow {
+  start: string;
+  end: string;
+}
+
+/** The weekday name of a "yyyy-MM-dd" date, in the teacher's own calendar. */
+function weekdayOfDate(date: string): string {
+  return new Date(`${date}T12:00`).toLocaleDateString("en-US", { weekday: "long" }).toLowerCase();
+}
 
 interface CurriculumRow {
   sessionNumber: number;
@@ -55,6 +69,7 @@ const defaultForm = {
   price: 15,
   maxStudents: 10,
   daysOfWeek: [] as string[],
+  dayTimes: {} as Record<string, DayTimeRow>,
 };
 
 export default function TeacherClassesPage() {
@@ -111,11 +126,22 @@ export default function TeacherClassesPage() {
   }
 
   function toggleDay(day: string) {
+    setForm((f) => {
+      const dayTimes = { ...f.dayTimes };
+      if (f.daysOfWeek.includes(day)) {
+        delete dayTimes[day];
+        return { ...f, daysOfWeek: f.daysOfWeek.filter((d) => d !== day), dayTimes };
+      }
+      // A newly picked day starts with the class's main time.
+      dayTimes[day] = { start: f.startTime, end: f.endTime };
+      return { ...f, daysOfWeek: [...f.daysOfWeek, day], dayTimes };
+    });
+  }
+
+  function updateDayTime(day: string, field: keyof DayTimeRow, value: string) {
     setForm((f) => ({
       ...f,
-      daysOfWeek: f.daysOfWeek.includes(day)
-        ? f.daysOfWeek.filter((d) => d !== day)
-        : [...f.daysOfWeek, day],
+      dayTimes: { ...f.dayTimes, [day]: { ...(f.dayTimes[day] ?? { start: "", end: "" }), [field]: value } },
     }));
   }
 
@@ -163,6 +189,14 @@ export default function TeacherClassesPage() {
       price: cls.price,
       maxStudents: cls.maxStudents,
       daysOfWeek: cls.daysOfWeek ?? [],
+      // Days without a time of their own show the class's main time.
+      dayTimes: Object.fromEntries(
+        (cls.daysOfWeek ?? []).map((day) => {
+          const own = cls.dayTimes?.find((d) => d.day === day);
+          const span = own ? dayTimeInstants(own, start) : { start, end };
+          return [day, { start: format(span.start, "HH:mm"), end: format(span.end, "HH:mm") }];
+        })
+      ),
     });
     setTotalSessions(cls.totalSessions || 1);
     setCurriculum(
@@ -233,10 +267,30 @@ export default function TeacherClassesPage() {
 
   async function saveClass(e: React.FormEvent) {
     e.preventDefault();
+    // The times typed for a weekday, falling back to the main time for a field left empty.
+    const spanOn = (day: string | null) => {
+      const row = day ? form.dayTimes[day] : undefined;
+      return {
+        start: new Date(`${form.date}T${row?.start || form.startTime}`),
+        end: new Date(`${form.date}T${row?.end || form.endTime}`),
+      };
+    };
+    const dayTimes = form.daysOfWeek.map((day) => {
+      const { start, end } = spanOn(day);
+      return dayTimeFromInstants(day, start, end);
+    });
+    if (dayTimes.some((d) => d.durationMinutes <= 0)) {
+      toast.error(t("day_time_invalid"));
+      return;
+    }
     setSaving(true);
     try {
-      const startTime = new Date(`${form.date}T${form.startTime}`).toISOString();
-      const endTime = new Date(`${form.date}T${form.endTime}`).toISOString();
+      // The first session: on the start date, at that weekday's own time when
+      // the class meets on it.
+      const startWeekday = weekdayOfDate(form.date);
+      const first = spanOn(form.daysOfWeek.includes(startWeekday) ? startWeekday : null);
+      const startTime = first.start.toISOString();
+      const endTime = first.end.toISOString();
       const res = await fetch(editingId ? `/api/classes/${editingId}` : "/api/classes", {
         method: editingId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -244,6 +298,7 @@ export default function TeacherClassesPage() {
           ...form,
           startTime,
           endTime,
+          dayTimes,
           totalSessions,
           curriculum,
         }),
@@ -392,6 +447,30 @@ export default function TeacherClassesPage() {
                       ))}
                     </div>
                   </div>
+                  {form.daysOfWeek.length > 0 && (
+                    <div className="col-span-2 space-y-1.5">
+                      <Label>{t("day_times")}</Label>
+                      {DAYS_OF_WEEK.filter((day) => form.daysOfWeek.includes(day)).map((day) => (
+                        <div key={day} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
+                          <span className="text-sm">{t(`day_${day}`)}</span>
+                          <Input
+                            type="time"
+                            aria-label={`${t(`day_${day}`)} — ${t("start_time")}`}
+                            value={form.dayTimes[day]?.start ?? ""}
+                            onChange={(e) => updateDayTime(day, "start", e.target.value)}
+                            className="w-32"
+                          />
+                          <Input
+                            type="time"
+                            aria-label={`${t(`day_${day}`)} — ${t("end_time")}`}
+                            value={form.dayTimes[day]?.end ?? ""}
+                            onChange={(e) => updateDayTime(day, "end", e.target.value)}
+                            className="w-32"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   <div className="col-span-2 space-y-1"><Label>{t("description")}</Label><Textarea value={form.description} onChange={(e) => update("description", e.target.value)} rows={3} /></div>
                 </div>
                 <Button
@@ -551,9 +630,16 @@ export default function TeacherClassesPage() {
                 )}
                 {!!cls.daysOfWeek?.length && (
                   <p className="flex flex-wrap items-center gap-1.5">
-                    {cls.daysOfWeek.map((d) => (
-                      <Badge key={d} variant="outline" className="text-xs">{t(`day_${d}`)}</Badge>
-                    ))}
+                    {cls.daysOfWeek.map((d) => {
+                      const own = cls.dayTimes?.find((dt) => dt.day === d);
+                      const span = own ? dayTimeInstants(own, new Date(cls.startTime)) : null;
+                      return (
+                        <Badge key={d} variant="outline" className="text-xs">
+                          {t(`day_${d}`)}
+                          {span && <span dir="ltr">&nbsp;{format(span.start, "HH:mm")}–{format(span.end, "HH:mm")}</span>}
+                        </Badge>
+                      );
+                    })}
                   </p>
                 )}
                 <div className="h-1.5 rounded-full bg-muted overflow-hidden">

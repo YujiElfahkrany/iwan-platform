@@ -36,7 +36,7 @@ export default async function TeacherBookingsPage() {
   const slotMap = Object.fromEntries(slots.map((s) => [s._id.toString(), s]));
 
   const classIds = bookings.filter((b) => b.classId).map((b) => b.classId!.toString());
-  const classDocs = await Class.find({ _id: { $in: classIds } }, { startTime: 1, endTime: 1, daysOfWeek: 1 }).lean();
+  const classDocs = await Class.find({ _id: { $in: classIds } }, { startTime: 1, endTime: 1, daysOfWeek: 1, dayTimes: 1 }).lean();
   const classMap = Object.fromEntries(classDocs.map((c) => [c._id.toString(), c]));
 
   const now = new Date();

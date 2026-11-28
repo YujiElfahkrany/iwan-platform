@@ -29,12 +29,16 @@ interface NavItem {
   href: string;
   label: string;
   icon: React.ReactNode;
+  /** A count shown beside the label when it is above zero. */
+  badge?: number;
 }
 
 interface DashboardSidebarProps {
   role: "teacher" | "student" | "admin";
   userName: string;
   balance?: number;
+  /** Admin only: top-up requests waiting for review. */
+  pendingTopUps?: number;
 }
 
 function SidebarContent({
@@ -81,6 +85,11 @@ function SidebarContent({
             >
               {item.icon}
               {item.label}
+              {!!item.badge && (
+                <span className="ms-auto min-w-5 rounded-full bg-red-600 px-1.5 text-center text-xs font-semibold leading-5 text-white">
+                  {item.badge}
+                </span>
+              )}
             </Link>
           );
         })}
@@ -118,7 +127,7 @@ function SidebarContent({
   );
 }
 
-export function DashboardSidebar({ role, userName, balance }: DashboardSidebarProps) {
+export function DashboardSidebar({ role, userName, balance, pendingTopUps }: DashboardSidebarProps) {
   const t = useTranslations("dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -145,7 +154,7 @@ export function DashboardSidebar({ role, userName, balance }: DashboardSidebarPr
     { href: `/dashboard/admin/students`, label: t("admin_students"), icon: <GraduationCap className="h-4 w-4" /> },
     { href: `/dashboard/admin/teachers`, label: t("admin_teachers"), icon: <Users className="h-4 w-4" /> },
     { href: `/dashboard/admin/classes`, label: t("admin_classes"), icon: <BookOpen className="h-4 w-4" /> },
-    { href: `/dashboard/admin/topup`, label: t("admin_topup"), icon: <Wallet className="h-4 w-4" /> },
+    { href: `/dashboard/admin/topup`, label: t("admin_topup"), icon: <Wallet className="h-4 w-4" />, badge: pendingTopUps },
   ];
 
   const links = role === "admin" ? adminLinks : role === "teacher" ? teacherLinks : studentLinks;

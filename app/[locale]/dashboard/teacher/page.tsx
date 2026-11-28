@@ -46,7 +46,7 @@ export default async function TeacherOverviewPage() {
   const studentIds = [...new Set(bookings.map((b) => b.studentId.toString()))];
   const [slots, classDocs, students] = await Promise.all([
     Slot.find({ _id: { $in: slotIds } }).lean(),
-    Class.find({ _id: { $in: classIds } }, { startTime: 1, endTime: 1, daysOfWeek: 1, title: 1 }).lean(),
+    Class.find({ _id: { $in: classIds } }, { startTime: 1, endTime: 1, daysOfWeek: 1, dayTimes: 1, title: 1 }).lean(),
     User.find({ _id: { $in: studentIds } }, { name: 1 }).lean(),
   ]);
   const slotMap = Object.fromEntries(slots.map((s) => [s._id.toString(), s]));

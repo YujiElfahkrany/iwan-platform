@@ -1,6 +1,7 @@
 // The one place a Class document is turned into JSON for the HTTP API. Both the
 // list endpoint and the single-class endpoint go through it, so the two can
 // never drift on what a client is allowed to see.
+import type { DayTime } from "@/lib/schedule";
 import type { IClass, ICurriculumItem } from "@/models/Class";
 import { studentClassPrice } from "@/lib/pricing";
 
@@ -31,6 +32,7 @@ export interface ClassResponse {
   totalSessions: number;
   curriculum: ICurriculumItem[];
   daysOfWeek: string[];
+  dayTimes: DayTime[];
   /** When the card picture was last drawn; the client turns it into its URL. */
   imageUpdatedAt: Date | null;
 }
@@ -52,6 +54,8 @@ export function serializeClass(cls: IClass): ClassResponse {
     totalSessions: cls.totalSessions,
     curriculum: cls.curriculum,
     daysOfWeek: cls.daysOfWeek,
+    // Classes saved before per-day times existed have no such field.
+    dayTimes: cls.dayTimes ?? [],
     // The R2 key itself stays server-side: the picture is read through
     // /api/classes/[id]/image, so a client never needs the storage path.
     imageUpdatedAt: cls.imageUpdatedAt ?? null,

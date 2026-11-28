@@ -1,3 +1,4 @@
+import { parseDayTimes } from "@/lib/schedule";
 import { NextRequest, NextResponse, after } from "next/server";
 import mongoose from "mongoose";
 import { auth } from "@/lib/auth";
@@ -57,8 +58,11 @@ export async function POST(req: NextRequest) {
     }
     await connectDB();
     const body = await req.json();
+    const dayTimes = parseDayTimes(body.dayTimes ?? [], Array.isArray(body.daysOfWeek) ? body.daysOfWeek : []);
+    if (!dayTimes) return NextResponse.json({ error: "Invalid day times" }, { status: 400 });
     const cls = await Class.create({
       ...body,
+      dayTimes,
       // Fields below must win over anything in the client body.
       teacherId: session.user.id,
       meetingRoomName: generateRoomName("class"),

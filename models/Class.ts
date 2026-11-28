@@ -1,4 +1,5 @@
 import mongoose, { Schema, model, models } from "mongoose";
+import type { DayTime } from "@/lib/schedule";
 
 export interface ICurriculumItem {
   sessionNumber: number;
@@ -23,6 +24,9 @@ export interface IClass {
   totalSessions: number;
   curriculum: ICurriculumItem[];
   daysOfWeek: string[];
+  /** A weekday's own time, for the days that differ from the first session's.
+   *  See DayTime in lib/schedule.ts. Absent on classes saved before it existed. */
+  dayTimes?: DayTime[];
   reminderSentAt?: Date;
   /** R2 object key of the wide artwork (cards, link previews); absent until one is made. */
   imageKey?: string;
@@ -38,6 +42,15 @@ const CurriculumItemSchema = new Schema<ICurriculumItem>(
     assignmentTitle: { type: String, required: true },
     description: { type: String, default: "" },
     maxMarks: { type: Number, required: true },
+  },
+  { _id: false }
+);
+
+const DayTimeSchema = new Schema<DayTime>(
+  {
+    day: { type: String, required: true },
+    startUtcMinute: { type: Number, required: true },
+    durationMinutes: { type: Number, required: true },
   },
   { _id: false }
 );
@@ -58,6 +71,7 @@ const ClassSchema = new Schema<IClass>(
     totalSessions: { type: Number, default: 1 },
     curriculum: { type: [CurriculumItemSchema], default: [] },
     daysOfWeek: { type: [String], default: [] },
+    dayTimes: { type: [DayTimeSchema], default: [] },
     reminderSentAt: { type: Date },
     imageKey: { type: String },
     imageTallKey: { type: String },

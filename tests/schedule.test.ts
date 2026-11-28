@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { classSessionOnDay, nearestClassSessionTime, sessionJoinInfo } from "@/lib/schedule";
+import {
+  classSessionOnDay,
+  dayTimeFromInstants,
+  dayTimeInstants,
+  nearestClassSession,
+  nearestClassSessionTime,
+  parseDayTimes,
+  sessionJoinInfo,
+} from "@/lib/schedule";
 
 // All instants are chosen at 10:00 UTC (13:00 in Africa/Cairo during summer,
 // UTC+3), so the Cairo calendar day and weekday match the UTC ones and the
@@ -177,5 +185,106 @@ describe("classSessionOnDay", () => {
     expect(classSessionOnDay(cls, d("2026-07-19T23:00:00.000Z"))).toEqual(
       d("2026-07-19T22:30:00.000Z")
     );
+  });
+});
+
+// A class that meets Monday 10:00-11:00 UTC and Wednesday 14:30-16:00 UTC.
+// Both times are early afternoon in Cairo, so weekdays match the UTC ones.
+const perDay = {
+  startTime: "2026-07-06T10:00:00.000Z", // Monday, the first session
+  endTime: "2026-07-06T11:00:00.000Z",
+  daysOfWeek: ["monday", "wednesday"],
+  dayTimes: [
+    { day: "monday", startUtcMinute: 600, durationMinutes: 60 },
+    { day: "wednesday", startUtcMinute: 870, durationMinutes: 90 },
+  ],
+};
+
+describe("a time per weekday", () => {
+  it("puts each weekday's session at that weekday's own time", () => {
+    expect(classSessionOnDay(perDay, d("2026-07-13T10:00:00.000Z"))).toEqual(d("2026-07-13T10:00:00.000Z"));
+    expect(classSessionOnDay(perDay, d("2026-07-15T10:00:00.000Z"))).toEqual(d("2026-07-15T14:30:00.000Z"));
+  });
+
+  it("gives each session its own weekday's length", () => {
+    // Tuesday evening: Wednesday 14:30 is nearer than Monday 10:00.
+    const session = nearestClassSession(perDay, d("2026-07-14T20:00:00.000Z"));
+
+    expect(session).toEqual({ start: d("2026-07-15T14:30:00.000Z"), end: d("2026-07-15T16:00:00.000Z") });
+  });
+
+  // 15:45 on Wednesday is past the first session's one hour but inside
+  // Wednesday's own ninety minutes.
+  it("keeps a session joinable until that weekday's own end", () => {
+    const { sessionTime, canJoin } = sessionJoinInfo(null, perDay, d("2026-07-15T15:45:00.000Z"));
+
+    expect(sessionTime).toEqual(d("2026-07-15T14:30:00.000Z"));
+    expect(canJoin).toBe(true);
+  });
+
+  it("falls back to the first session's time for a weekday without its own", () => {
+    const cls = { ...perDay, dayTimes: [perDay.dayTimes[1]] };
+
+    expect(classSessionOnDay(cls, d("2026-07-13T12:00:00.000Z"))).toEqual(d("2026-07-13T10:00:00.000Z"));
+  });
+
+  // A class saved before per-day times existed has no dayTimes at all.
+  it("treats a class without dayTimes exactly as before", () => {
+    const { dayTimes: _unused, ...legacy } = perDay;
+    void _unused;
+
+    expect(nearestClassSessionTime(legacy, d("2026-07-15T12:00:00.000Z"))).toEqual(d("2026-07-15T10:00:00.000Z"));
+  });
+
+  // The first session is Monday 10:00; a Wednesday before it does not exist.
+  it("has no session before the course starts", () => {
+    expect(classSessionOnDay(perDay, d("2026-07-01T12:00:00.000Z"))).toBeNull();
+  });
+});
+
+describe("dayTimeFromInstants / dayTimeInstants", () => {
+  it("turns a session's start and end into a time of day and a length", () => {
+    const dayTime = dayTimeFromInstants("wednesday", d("2026-07-08T14:30:00.000Z"), d("2026-07-08T16:00:00.000Z"));
+
+    expect(dayTime).toEqual({ day: "wednesday", startUtcMinute: 870, durationMinutes: 90 });
+  });
+
+  it("gives the same instants back on the same date", () => {
+    const span = dayTimeInstants({ day: "wednesday", startUtcMinute: 870, durationMinutes: 90 }, d("2026-07-08T03:00:00.000Z"));
+
+    expect(span).toEqual({ start: d("2026-07-08T14:30:00.000Z"), end: d("2026-07-08T16:00:00.000Z") });
+  });
+});
+
+describe("parseDayTimes", () => {
+  const DAYS = ["monday", "wednesday"];
+
+  it("accepts a time for each day the class meets on", () => {
+    expect(parseDayTimes(perDay.dayTimes, DAYS)).toEqual(perDay.dayTimes);
+  });
+
+  it("accepts an empty list: every day at the main time", () => {
+    expect(parseDayTimes([], DAYS)).toEqual([]);
+  });
+
+  it("rejects a day the class does not meet on", () => {
+    expect(parseDayTimes([{ day: "friday", startUtcMinute: 600, durationMinutes: 60 }], DAYS)).toBeNull();
+  });
+
+  // Two times for one day would make "the session on Monday" ambiguous.
+  it("rejects a day named twice", () => {
+    const monday = perDay.dayTimes[0];
+
+    expect(parseDayTimes([monday, monday], DAYS)).toBeNull();
+  });
+
+  // 1440 would be 00:00 of the next day; a length of 0 is an end at or before the start.
+  it("rejects a time or length out of range", () => {
+    expect(parseDayTimes([{ day: "monday", startUtcMinute: 1440, durationMinutes: 60 }], DAYS)).toBeNull();
+    expect(parseDayTimes([{ day: "monday", startUtcMinute: 600, durationMinutes: 0 }], DAYS)).toBeNull();
+  });
+
+  it("rejects anything that is not a list", () => {
+    expect(parseDayTimes({ monday: "10:00" }, DAYS)).toBeNull();
   });
 });
