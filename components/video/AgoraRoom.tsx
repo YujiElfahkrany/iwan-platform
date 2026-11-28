@@ -28,7 +28,7 @@ import {
   Square,
 } from "lucide-react";
 import type { CaptionMessage, PlatformLocale, RoomMessage } from "@/lib/captions";
-import type { DrawMessage, Stroke } from "@/lib/annotations";
+import type { DrawMessage, Mark } from "@/lib/annotations";
 import { groupParticipants } from "@/lib/screenShare";
 import { useScreenShare } from "./useScreenShare";
 import { useAnnotations } from "./useAnnotations";
@@ -66,7 +66,7 @@ const REMOTE_INSET_CONFIG: VideoPlayerConfig = { fit: "cover" };
 const LOCAL_INSET_CONFIG: VideoPlayerConfig = { fit: "cover", mirror: true };
 // The camera preview is mirrored, which is how people expect to see themselves.
 const LOCAL_CAMERA_CONFIG: VideoPlayerConfig = { fit: "contain", mirror: true };
-const NO_STROKES: readonly Stroke[] = [];
+const NO_STROKES: readonly Mark[] = [];
 
 /**
  * The raw media track behind an Agora track, or null if it cannot be read.

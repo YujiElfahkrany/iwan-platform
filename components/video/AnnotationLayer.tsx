@@ -2,19 +2,21 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useTranslations } from "next-intl";
-import { Eraser, Pencil, Trash2 } from "lucide-react";
+import { Eraser, Pencil, Trash2, Type } from "lucide-react";
 import {
-  drawStrokes,
-  strokesHitBy,
+  drawMarks,
+  marksHitBy,
   toFramePoint,
   ERASER_RADIUS,
   MAX_POINTS_PER_MESSAGE,
+  MAX_TEXT_LENGTH,
   PEN_COLORS,
   PEN_WIDTH,
+  TEXT_SIZE,
   type DrawMessage,
   type FrameRect,
   type Point,
-  type Stroke,
+  type Mark,
 } from "@/lib/annotations";
 import { containRect } from "./recordingComposite";
 
@@ -28,7 +30,14 @@ export const SCREEN_VIDEO_ATTR = "data-screen-video";
  *  allowance, so it is kept to about 7 a second while the pen is down. */
 const SEND_INTERVAL_MS = 150;
 
-type Tool = "pen" | "eraser" | null;
+type Tool = "pen" | "text" | "eraser" | null;
+
+/** A text being typed: where it will sit, on the picture and in the tile. */
+interface TextDraft {
+  at: Point;
+  left: number;
+  top: number;
+}
 
 interface Frame {
   /** Size of the tile, in CSS pixels. */
@@ -47,8 +56,8 @@ function sameFrame(a: Frame | null, b: Frame | null): boolean {
 }
 
 /**
- * Pen and eraser over a shared screen: paints everybody's strokes on top of
- * the picture and turns this viewer's pointer into new ones.
+ * Pen, text and eraser over a shared screen: paints everybody's marks on top
+ * of the picture and turns this viewer's pointer and typing into new ones.
  *
  * Must sit inside the tile, next to an element marked with SCREEN_VIDEO_ATTR.
  */
@@ -60,7 +69,7 @@ export function AnnotationLayer({
 }: {
   /** Id of the user whose screen this is. */
   screenOwner: string;
-  strokes: readonly Stroke[];
+  strokes: readonly Mark[];
   /** Shows a drawing message on this screen right away. */
   apply: (msg: DrawMessage) => void;
   /** Sends a drawing message to everybody else. */
@@ -72,6 +81,7 @@ export function AnnotationLayer({
   const [frame, setFrame] = useState<Frame | null>(null);
   const [tool, setTool] = useState<Tool>(null);
   const [color, setColor] = useState<string>(PEN_COLORS[0]);
+  const [draft, setDraft] = useState<TextDraft | null>(null);
 
   // Follow the picture: the tile changes size with the window and the grid,
   // the video element is created by the player a moment after the tile, and
@@ -118,7 +128,7 @@ export function AnnotationLayer({
     canvas.height = Math.round(frame.height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, frame.width, frame.height);
-    drawStrokes(ctx, strokes, frame.rect);
+    drawMarks(ctx, strokes, frame.rect);
   }, [strokes, frame]);
 
   // --- drawing ---------------------------------------------------------------
@@ -129,7 +139,12 @@ export function AnnotationLayer({
 
   const pressed = useRef(false);
   const strokeId = useRef("");
-  const strokeCount = useRef(0);
+  const markCount = useRef(0);
+  // The time makes an id unique even if this layer is created again mid-share.
+  const nextMarkId = () => {
+    markCount.current += 1;
+    return `${Date.now().toString(36)}-${markCount.current}`;
+  };
   const lastPoint = useRef<Point | null>(null);
   const unsent = useRef<Point[]>([]);
   const sendTimer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -166,7 +181,7 @@ export function AnnotationLayer({
   }
 
   function eraseAt(point: Point, rect: FrameRect) {
-    const ids = strokesHitBy(strokesRef.current, point, ERASER_RADIUS, rect.w / rect.h);
+    const ids = marksHitBy(strokesRef.current, point, ERASER_RADIUS, rect.w / rect.h);
     if (ids.length === 0) return;
     const msg: DrawMessage = { ...base, op: "erase", ids };
     apply(msg);
@@ -183,12 +198,19 @@ export function AnnotationLayer({
 
   function onPointerDown(e: PointerEvent<HTMLCanvasElement>) {
     if (!tool || !frame || e.button !== 0) return;
+    if (tool === "text") {
+      // A press opens a box to type in at that spot; nothing is drawn yet.
+      const box = e.currentTarget.getBoundingClientRect();
+      const at = toFramePoint(e.clientX - box.left, e.clientY - box.top, frame.rect);
+      setDraft({ at, left: frame.rect.dx + at[0] * frame.rect.w, top: frame.rect.dy + at[1] * frame.rect.h });
+      // Keep the press from taking the focus the box is about to get.
+      e.preventDefault();
+      return;
+    }
     e.currentTarget.setPointerCapture(e.pointerId);
     pressed.current = true;
     if (tool === "pen") {
-      // The time makes the id unique even if this layer is created again mid-share.
-      strokeCount.current += 1;
-      strokeId.current = `${Date.now().toString(36)}-${strokeCount.current}`;
+      strokeId.current = nextMarkId();
       lastPoint.current = null;
       sendTimer.current = setInterval(sendUnsent, SEND_INTERVAL_MS);
     }
@@ -204,6 +226,24 @@ export function AnnotationLayer({
     pressed.current = false;
     stopSending();
     sendUnsent();
+  }
+
+  /** Places the typed text, or drops the box when it is empty. Runs on Enter
+   *  and when the box loses focus; closing the box first makes the second of
+   *  those two a no-op. */
+  function commitText(value: string) {
+    if (!draft) return;
+    setDraft(null);
+    const text = value.trim();
+    if (text.length === 0) return;
+    const msg: DrawMessage = { ...base, op: "text", id: nextMarkId(), color, size: TEXT_SIZE, at: draft.at, text };
+    apply(msg);
+    broadcast(msg);
+  }
+
+  function pickTool(next: Exclude<Tool, null>) {
+    setDraft(null);
+    setTool(tool === next ? null : next);
   }
 
   function clearAll() {
@@ -222,7 +262,7 @@ export function AnnotationLayer({
       <canvas
         ref={canvasRef}
         className={`absolute inset-0 h-full w-full touch-none ${
-          tool ? "pointer-events-auto cursor-crosshair" : "pointer-events-none"
+          tool ? `pointer-events-auto ${tool === "text" ? "cursor-text" : "cursor-crosshair"}` : "pointer-events-none"
         }`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -230,9 +270,35 @@ export function AnnotationLayer({
         onPointerCancel={onPointerEnd}
       />
 
+      {draft && frame && (
+        <input
+          // A new box for every spot, so it starts empty and takes the focus.
+          key={`${draft.left}:${draft.top}`}
+          autoFocus
+          dir="ltr"
+          maxLength={MAX_TEXT_LENGTH}
+          placeholder={t("draw_text_hint")}
+          aria-label={t("draw_text")}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") commitText(e.currentTarget.value);
+            else if (e.key === "Escape") setDraft(null);
+          }}
+          onBlur={(e) => commitText(e.currentTarget.value)}
+          className="absolute min-w-40 max-w-[60%] bg-black/40 p-0 font-semibold leading-none outline outline-1 outline-dashed outline-white/70 placeholder:text-white/50 pointer-events-auto"
+          style={{
+            left: draft.left,
+            top: draft.top,
+            color,
+            // Same size and font the finished text is painted in.
+            fontSize: TEXT_SIZE * frame.rect.h,
+            fontFamily: "system-ui, sans-serif",
+          }}
+        />
+      )}
+
       {/* Top right in every language: the corner camera owns the top left. */}
       <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/60 p-1 pointer-events-auto" dir="ltr">
-        {tool === "pen" && (
+        {(tool === "pen" || tool === "text") && (
           <div className="flex items-center gap-1 px-1" role="group" aria-label={t("draw_color")}>
             {PEN_COLORS.map((c) => (
               <button
@@ -247,7 +313,7 @@ export function AnnotationLayer({
           </div>
         )}
         <button
-          onClick={() => setTool(tool === "pen" ? null : "pen")}
+          onClick={() => pickTool("pen")}
           aria-label={t("draw_pen")}
           title={t("draw_pen")}
           aria-pressed={tool === "pen"}
@@ -256,7 +322,16 @@ export function AnnotationLayer({
           <Pencil className="h-4 w-4" />
         </button>
         <button
-          onClick={() => setTool(tool === "eraser" ? null : "eraser")}
+          onClick={() => pickTool("text")}
+          aria-label={t("draw_text")}
+          title={t("draw_text")}
+          aria-pressed={tool === "text"}
+          className={toolButton(tool === "text")}
+        >
+          <Type className="h-4 w-4" />
+        </button>
+        <button
+          onClick={() => pickTool("eraser")}
           aria-label={t("draw_eraser")}
           title={t("draw_eraser")}
           aria-pressed={tool === "eraser"}

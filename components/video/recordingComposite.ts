@@ -3,7 +3,7 @@
 // summed into a single mix. No React here on purpose — the class owns raw DOM
 // and Web Audio objects whose lifetime does not follow render cycles.
 
-import { drawStrokes, type Stroke } from "@/lib/annotations";
+import { drawMarks, type Mark } from "@/lib/annotations";
 
 /** One tile of the recording. */
 export interface CompositeTile {
@@ -15,7 +15,7 @@ export interface CompositeTile {
   inset?: MediaStreamTrack | null;
   /** Pen drawings on the main picture, read again for every frame so a line
    *  appears in the recording as it is drawn. */
-  getStrokes?: () => readonly Stroke[];
+  getStrokes?: () => readonly Mark[];
 }
 
 /** Everything the composite needs to know about the room right now. */
@@ -45,7 +45,7 @@ interface Tile {
   video: HTMLVideoElement | null;
   label: string;
   inset: HTMLVideoElement | null;
-  getStrokes?: () => readonly Stroke[];
+  getStrokes?: () => readonly Mark[];
 }
 
 export interface SourceCrop {
@@ -288,7 +288,7 @@ export class SessionComposite {
         const fit = containRect(video.videoWidth, video.videoHeight, tileW, tileH);
         ctx.drawImage(video, x + fit.dx, y + fit.dy, fit.w, fit.h);
         if (tile.getStrokes) {
-          drawStrokes(ctx, tile.getStrokes(), { dx: x + fit.dx, dy: y + fit.dy, w: fit.w, h: fit.h });
+          drawMarks(ctx, tile.getStrokes(), { dx: x + fit.dx, dy: y + fit.dy, w: fit.w, h: fit.h });
         }
       }
       const inset = tile.inset;

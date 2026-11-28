@@ -573,7 +573,9 @@
     "draw_pen": "Перо",
     "draw_eraser": "Ластик",
     "draw_clear": "Стереть рисунки",
-    "draw_color": "Цвет пера"
+    "draw_color": "Цвет пера",
+    "draw_text": "Текст",
+    "draw_text_hint": "Введите текст и нажмите Enter"
   },
   "notes": {
     "title": "Заметки к занятию",

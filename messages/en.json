@@ -573,7 +573,9 @@
     "draw_pen": "Pen",
     "draw_eraser": "Eraser",
     "draw_clear": "Clear drawings",
-    "draw_color": "Pen colour"
+    "draw_color": "Pen colour",
+    "draw_text": "Text",
+    "draw_text_hint": "Type, then press Enter"
   },
   "notes": {
     "title": "Session notes",

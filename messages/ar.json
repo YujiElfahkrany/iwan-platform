@@ -573,7 +573,9 @@
     "draw_pen": "قلم",
     "draw_eraser": "ممحاة",
     "draw_clear": "مسح الرسومات",
-    "draw_color": "لون القلم"
+    "draw_color": "لون القلم",
+    "draw_text": "نص",
+    "draw_text_hint": "اكتب ثم اضغط Enter"
   },
   "notes": {
     "title": "ملاحظات الحصة",

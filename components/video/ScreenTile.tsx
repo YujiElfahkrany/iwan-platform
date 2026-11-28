@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { DrawMessage, Stroke } from "@/lib/annotations";
+import type { DrawMessage, Mark } from "@/lib/annotations";
 import { AnnotationLayer, SCREEN_VIDEO_ATTR } from "./AnnotationLayer";
 
 /**
@@ -23,7 +23,7 @@ export function ScreenTile({
   /** False while the owner's camera is off: the window is hidden, but the
    *  player stays mounted because it also plays the owner's sound. */
   cameraVisible: boolean;
-  strokes: readonly Stroke[];
+  strokes: readonly Mark[];
   apply: (msg: DrawMessage) => void;
   broadcast: (msg: DrawMessage) => void;
 }) {

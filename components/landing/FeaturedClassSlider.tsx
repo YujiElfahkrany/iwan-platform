@@ -194,9 +194,14 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
                   isFlipped ? "rotate-y-180" : ""
                 }`}
               >
-                {/* Front */}
+                {/* Front. Each face is also faded out while it is the hidden one,
+                    switching halfway through the turn. Hiding by "facing away"
+                    alone is not enough: a browser that mishandles the 3D turn
+                    would leave the back lying on top of the picture. */}
                 <div
-                  className={`absolute inset-0 backface-hidden rounded-2xl border bg-card overflow-hidden flex flex-col isolate ${
+                  className={`absolute inset-0 backface-hidden transition-opacity duration-0 delay-250 ${
+                    isFlipped ? "opacity-0" : "opacity-100"
+                  } rounded-2xl border bg-card overflow-hidden flex flex-col isolate ${
                     isActive ? "border-[#c9a961]/60 shadow-xl ring-2 ring-[#c9a961]/30" : "border-[#cec6b2] shadow-sm"
                   } ${isFlipped ? "pointer-events-none" : ""}`}
                   aria-hidden={isFlipped}
@@ -210,8 +215,10 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
                       aria-label={cls.title}
                       className="absolute inset-0 block"
                     >
+                      {/* Loaded straight away, not lazily: older Chrome does not reliably
+                          start a lazy picture inside a sideways-scrolling, 3D-turned card. */}
                       {/* eslint-disable-next-line @next/next/no-img-element -- served from our own API route, already sized 900x1200 */}
-                      <img src={image} alt={cls.title} width={900} height={1200} loading="lazy" draggable={false} className="h-full w-full object-cover" />
+                      <img src={image} alt={cls.title} width={900} height={1200} draggable={false} className="h-full w-full object-cover" />
                     </button>
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-[#241e1a] to-[#4a3d33]" />
@@ -249,7 +256,9 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
 
                 {/* Back */}
                 <div
-                  className={`absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-[#c9a961]/40 bg-[#241e1a] text-white shadow-xl overflow-hidden flex flex-col p-6 ${
+                  className={`absolute inset-0 backface-hidden rotate-y-180 transition-opacity duration-0 delay-250 ${
+                    isFlipped ? "opacity-100" : "opacity-0"
+                  } rounded-2xl border border-[#c9a961]/40 bg-[#241e1a] text-white shadow-xl overflow-hidden flex flex-col p-6 ${
                     isFlipped ? "" : "pointer-events-none"
                   }`}
                   aria-hidden={!isFlipped}
