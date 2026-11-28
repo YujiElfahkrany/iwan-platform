@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { SessionProvider } from "@/components/session-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { Suspense } from "react";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { NavigationProgress } from "@/components/layout/NavigationProgress";
 
 export default async function LocaleLayout({
   children,
@@ -23,6 +25,11 @@ export default async function LocaleLayout({
   return (
     <NextIntlClientProvider messages={messages}>
       <SessionProvider>
+        {/* It reads the address's ?query, which needs its own boundary so the
+            pages around it can still be prepared ahead of time. */}
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         {children}
         <WhatsAppButton />
         <Toaster richColors position={dir === "rtl" ? "top-left" : "top-right"} />

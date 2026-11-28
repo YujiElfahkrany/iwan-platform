@@ -37,8 +37,8 @@ export default function LoginPage() {
       password: fd.get("password"),
       redirect: false,
     });
-    setLoading(false);
     if (result?.error) {
+      setLoading(false);
       if (result.code === "pending_approval") {
         toast.error(t("pending_approval_error"));
       } else if (result.code === "account_rejected") {
