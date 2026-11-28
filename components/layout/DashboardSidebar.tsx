@@ -60,9 +60,24 @@ function SidebarContent({
   const td = useTranslations("dashboard");
   const role = links[0]?.href.split("/")[2] as string;
 
+  // The way back to the home page sits at the top of the menu, where it is
+  // seen first, and again at the foot next to logging out.
+  const homeLink = (
+    <Link
+      href="/"
+      onClick={onLinkClick}
+      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors w-full"
+    >
+      <Home className="h-4 w-4" />
+      {tNav("home")}
+    </Link>
+  );
+
   return (
     <>
-      <div className="p-6 border-b border-sidebar-border">
+      {/* Room at the end for the drawer's close button on phones. */}
+      <div className="px-4 pt-3 pe-12 md:pe-4">{homeLink}</div>
+      <div className="px-6 pt-3 pb-6 border-b border-sidebar-border">
         <p className="text-xs text-sidebar-foreground/60 mb-1">{roleLabel}</p>
         <p className="font-semibold truncate">{userName}</p>
       </div>
@@ -106,14 +121,7 @@ function SidebarContent({
         </div>
       )}
       <div className="p-4 border-t border-sidebar-border space-y-1">
-        <Link
-          href="/"
-          onClick={onLinkClick}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors w-full"
-        >
-          <Home className="h-4 w-4" />
-          {tNav("home")}
-        </Link>
+        {homeLink}
         <Button
           variant="ghost"
           className="w-full justify-start gap-3 text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent"
