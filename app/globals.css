@@ -143,6 +143,21 @@
     @apply bg-background text-foreground;
     line-height: 1.65;
   }
+  /* iPhone browsers give date and time fields a fixed natural width and ignore
+     the width they are told to take, so in a two-column form they spill over
+     each other and off the screen. Dropping the native look makes them obey
+     their column; the native picker still opens on tap. */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+  }
+  input::-webkit-date-and-time-value {
+    text-align: start;
+  }
   h1, h2, h3 {
     font-family: var(--font-heading);
     text-wrap: balance;
