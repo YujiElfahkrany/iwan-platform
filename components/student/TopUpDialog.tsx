@@ -9,6 +9,12 @@ import { Wallet, Upload, X, Clock, CheckCircle, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
+import { resizeImageToBase64 } from "@/lib/image";
+
+// Long side of the uploaded receipt: enough to read every line of a transfer
+// screenshot, and a few hundred KB as a JPEG.
+const RECEIPT_MAX_SIDE_PX = 1600;
+const RECEIPT_JPEG_QUALITY = 0.85;
 
 interface TopUpRequest {
   id: string;
@@ -43,16 +49,22 @@ export function TopUpDialog({ balance: initialBalance }: TopUpDialogProps) {
     } catch {}
   }
 
-  function handleFile(f: File | null) {
+  // Phone photos of a receipt are often 3-8 MB, above what the server accepts.
+  // Every picture is therefore shrunk in the browser first, so a large photo is
+  // sent small instead of being turned away.
+  async function handleFile(f: File | null) {
     if (!f) return;
-    if (f.size > 2 * 1024 * 1024) {
-      toast.error("Image must be under 2 MB");
-      return;
+    try {
+      const dataUrl = await resizeImageToBase64(f, RECEIPT_MAX_SIDE_PX, RECEIPT_JPEG_QUALITY);
+      const blob = await (await fetch(dataUrl)).blob();
+      setFile(new File([blob], "receipt.jpg", { type: "image/jpeg" }));
+      setPreview(dataUrl);
+    } catch (err) {
+      console.error("top-up: could not read the receipt picture", err);
+      setFile(null);
+      setPreview(null);
+      toast.error(t("image_unreadable"));
     }
-    setFile(f);
-    const reader = new FileReader();
-    reader.onload = (e) => setPreview(e.target?.result as string);
-    reader.readAsDataURL(f);
   }
 
   async function handleSubmit(e: React.FormEvent) {

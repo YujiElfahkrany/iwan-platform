@@ -255,7 +255,7 @@
     "amount": "Amount (LE)",
     "amount_placeholder": "Enter amount...",
     "receipt": "Payment Receipt",
-    "receipt_note": "Upload a screenshot of your InstaPay transfer receipt (JPG, PNG — max 2 MB)",
+    "receipt_note": "Upload a screenshot of your InstaPay transfer receipt (JPG, PNG)",
     "submit": "Submit Request",
     "submitting": "Submitting...",
     "success": "Your request has been submitted and is pending review.",
@@ -266,7 +266,8 @@
     "rejected": "Rejected",
     "amount_col": "Amount",
     "status_col": "Status",
-    "date_col": "Date"
+    "date_col": "Date",
+    "image_unreadable": "The picture could not be read. Please upload a JPG or PNG screenshot."
   },
   "teacher_profile": {
     "subjects": "Subjects",
@@ -568,7 +569,11 @@
     "camera_unavailable": "Camera unavailable — others can't see you",
     "screen_failed": "Screen sharing failed — check browser permissions",
     "check_devices": "Check that a device is connected and permitted.",
-    "download": "Download"
+    "download": "Download",
+    "draw_pen": "Pen",
+    "draw_eraser": "Eraser",
+    "draw_clear": "Clear drawings",
+    "draw_color": "Pen colour"
   },
   "notes": {
     "title": "Session notes",

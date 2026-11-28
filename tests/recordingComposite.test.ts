@@ -3,7 +3,7 @@
 // browser and are covered by manual testing; only the layout maths is unit-
 // testable, and it is where an off-by-one silently ruins every recording.
 import { describe, expect, it } from "vitest";
-import { containRect, gridDimensions } from "@/components/video/recordingComposite";
+import { containRect, coverCrop, gridDimensions } from "@/components/video/recordingComposite";
 
 const TILE_W = 640;
 const TILE_H = 360;
@@ -94,5 +94,26 @@ describe("containRect", () => {
     // scaling from that must not produce NaN draw coordinates.
     expect(containRect(0, 0, TILE_W, TILE_H)).toEqual({ dx: 0, dy: 0, w: 0, h: 0 });
     expect(containRect(1280, 0, TILE_W, TILE_H)).toEqual({ dx: 0, dy: 0, w: 0, h: 0 });
+  });
+});
+
+describe("coverCrop", () => {
+  // A 16:9 camera in the 4:3 corner window: full height, sides cut equally.
+  it("cuts the sides of a picture that is wider than its box", () => {
+    expect(coverCrop(1280, 720, 400, 300)).toEqual({ sx: 160, sy: 0, sw: 960, sh: 720 });
+  });
+
+  // A phone camera held upright: full width, top and bottom cut equally.
+  it("cuts top and bottom of a picture that is taller than its box", () => {
+    expect(coverCrop(480, 640, 400, 300)).toEqual({ sx: 0, sy: 140, sw: 480, sh: 360 });
+  });
+
+  it("keeps the whole picture when the shapes match", () => {
+    expect(coverCrop(640, 480, 400, 300)).toEqual({ sx: 0, sy: 0, sw: 640, sh: 480 });
+  });
+
+  // A video without a frame yet reports 0x0; nothing may be drawn from it.
+  it("returns an empty crop for a picture with no size", () => {
+    expect(coverCrop(0, 0, 400, 300)).toEqual({ sx: 0, sy: 0, sw: 0, sh: 0 });
   });
 });

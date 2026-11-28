@@ -85,6 +85,19 @@ Free-tier limits worth knowing before scaling:
 | Messages | 1M / month | ~4,500 msgs per captioned lesson-hour → ~220 lesson-hours/month. Sending only final captions (no interim updates) drops this to ~700/hour. |
 | Peak concurrent users | **20** | Roughly 10 simultaneous captioned lessons platform-wide. **Exceeding a free-tier limit suspends Signaling**, so move to a paid Signaling package before growing past that. |
 
+Pen drawings on a shared screen use the same channel and the same monthly
+message allowance: about 400 messages for every minute the pen is actually held
+down (one every 150 ms), plus one per erase or clear. Ten minutes of pen-down
+time in a lesson costs roughly what one captioned lesson-hour does.
+
+### Screen sharing next to the camera
+
+A participant who shares their screen joins the room a second time, as
+`<user id>-screen`, and that connection carries only the screen (1280x720,
+15 fps). Viewers therefore receive two videos from the sharer. Agora bills
+video by the total resolution a viewer receives: 720p screen + 480p camera
+stays in the Full HD band, the same band a lone 1080p screen was in before.
+
 ### AI session notes (Gemini free tier)
 
 Final captions from **group class** sessions are stored as a transcript and

@@ -255,7 +255,7 @@
     "amount": "المبلغ (جنيه)",
     "amount_placeholder": "أدخل المبلغ...",
     "receipt": "إيصال الدفع",
-    "receipt_note": "ارفع صورة من إيصال تحويل InstaPay (JPG أو PNG — الحد الأقصى 2 ميجابايت)",
+    "receipt_note": "ارفع صورة من إيصال تحويل InstaPay (JPG أو PNG)",
     "submit": "إرسال الطلب",
     "submitting": "جارٍ الإرسال...",
     "success": "تم إرسال طلبك وهو قيد المراجعة.",
@@ -266,7 +266,8 @@
     "rejected": "مرفوض",
     "amount_col": "المبلغ",
     "status_col": "الحالة",
-    "date_col": "التاريخ"
+    "date_col": "التاريخ",
+    "image_unreadable": "تعذّرت قراءة الصورة. يرجى رفع لقطة شاشة بصيغة JPG أو PNG."
   },
   "teacher_profile": {
     "subjects": "المواد",
@@ -568,7 +569,11 @@
     "camera_unavailable": "الكاميرا غير متوفرة — لا يمكن للآخرين رؤيتك",
     "screen_failed": "فشلت مشاركة الشاشة — تحقق من أذونات المتصفح",
     "check_devices": "تأكد من أن الجهاز متصل ومسموح له.",
-    "download": "تنزيل"
+    "download": "تنزيل",
+    "draw_pen": "قلم",
+    "draw_eraser": "ممحاة",
+    "draw_clear": "مسح الرسومات",
+    "draw_color": "لون القلم"
   },
   "notes": {
     "title": "ملاحظات الحصة",

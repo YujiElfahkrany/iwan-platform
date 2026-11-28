@@ -4,6 +4,7 @@ import { RtcTokenBuilder, RtcRole, RtmTokenBuilder } from "agora-token";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Booking } from "@/models/Booking";
+import { screenUidFor } from "@/lib/screenShare";
 
 const TOKEN_TTL_SECONDS = 60 * 60 * 3; // 3 hours, covers any session length
 
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Agora is not configured" }, { status: 500 });
     }
 
-    const { bookingId } = await req.json();
+    const { bookingId, screen } = await req.json();
     if (!mongoose.Types.ObjectId.isValid(bookingId)) {
       return NextResponse.json({ error: "Invalid booking" }, { status: 400 });
     }
@@ -35,7 +36,9 @@ export async function POST(req: NextRequest) {
     }
 
     const channel = booking.meetingRoomName;
-    const uid = session.user.id; // string user account
+    // A screen share joins as a second connection under its own id, so the
+    // camera connection can keep sending the camera.
+    const uid = screen === true ? screenUidFor(session.user.id) : session.user.id; // string user account
 
     const token = RtcTokenBuilder.buildTokenWithUserAccount(
       appId,
@@ -46,6 +49,8 @@ export async function POST(req: NextRequest) {
       TOKEN_TTL_SECONDS,
       TOKEN_TTL_SECONDS
     );
+
+    if (screen === true) return NextResponse.json({ appId, channel, token, uid });
 
     // Separate RTM token: captions are broadcast over the RTM signalling
     // channel, which does not accept the RTC token.

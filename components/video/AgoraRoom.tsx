@@ -12,8 +12,6 @@ import AgoraRTC, {
   useLocalMicrophoneTrack,
   usePublish,
   useRemoteUsers,
-  useTrackEvent,
-  type ILocalVideoTrack,
   type VideoPlayerConfig,
 } from "agora-rtc-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -30,6 +28,11 @@ import {
   Square,
 } from "lucide-react";
 import type { CaptionMessage, PlatformLocale, RoomMessage } from "@/lib/captions";
+import type { DrawMessage, Stroke } from "@/lib/annotations";
+import { groupParticipants } from "@/lib/screenShare";
+import { useScreenShare } from "./useScreenShare";
+import { useAnnotations } from "./useAnnotations";
+import { ScreenTile } from "./ScreenTile";
 import { useRtmChannel } from "./useRtmChannel";
 import { useCaptions } from "./useCaptions";
 import { CaptionsOverlay } from "./CaptionsOverlay";
@@ -56,6 +59,14 @@ export interface AgoraRoomProps {
 // "contain" shows the whole frame (letterboxed) instead of the SDK default
 // "cover", which fills the tile by cropping — unusable for screen shares.
 const REMOTE_VIDEO_CONFIG: VideoPlayerConfig = { fit: "contain" };
+// A shared screen is never mirrored: mirrored text reads backwards.
+const SCREEN_VIDEO_CONFIG: VideoPlayerConfig = { fit: "contain", mirror: false };
+// The corner camera fills its small window; bars would waste most of it.
+const REMOTE_INSET_CONFIG: VideoPlayerConfig = { fit: "cover" };
+const LOCAL_INSET_CONFIG: VideoPlayerConfig = { fit: "cover", mirror: true };
+// The camera preview is mirrored, which is how people expect to see themselves.
+const LOCAL_CAMERA_CONFIG: VideoPlayerConfig = { fit: "contain", mirror: true };
+const NO_STROKES: readonly Stroke[] = [];
 
 /**
  * The raw media track behind an Agora track, or null if it cannot be read.
@@ -108,14 +119,9 @@ function Room({
   const viewerLocale = useLocale() as PlatformLocale;
   const [micOn, setMicOn] = useState(true);
   const [cameraOn, setCameraOn] = useState(true);
-  const [screenTrack, setScreenTrack] = useState<ILocalVideoTrack | null>(null);
-  const [screenError, setScreenError] = useState(false);
-  const startingScreenShare = useRef(false);
   // null = still detecting devices
   const [hasMic, setHasMic] = useState<boolean | null>(null);
   const [hasCamera, setHasCamera] = useState<boolean | null>(null);
-
-  const screenOn = screenTrack !== null;
 
   // Only ask the SDK to open devices that actually exist — otherwise it
   // throws DEVICE_NOT_FOUND on machines without a camera/mic
@@ -144,49 +150,23 @@ function Room({
   const { localMicrophoneTrack, error: micError } = useLocalMicrophoneTrack(micOn && hasMic === true);
   const { localCameraTrack, error: cameraError } = useLocalCameraTrack(cameraOn && hasCamera === true);
 
-  // The screen track is created imperatively in the click handler (browsers
-  // require a user gesture for the screen picker) and closed here whenever it
-  // leaves state — including unmount — so the browser's "sharing your screen"
-  // indicator always goes away.
-  useEffect(() => {
-    if (!screenTrack) return;
-    return () => {
-      screenTrack.close();
-    };
-  }, [screenTrack]);
-
-  async function toggleScreenShare() {
-    if (screenTrack) {
-      setScreenTrack(null);
-      return;
-    }
-    if (startingScreenShare.current) return;
-    startingScreenShare.current = true;
-    try {
-      const track = await AgoraRTC.createScreenVideoTrack({}, "disable");
-      setScreenTrack(track);
-      setScreenError(false);
-    } catch (err) {
-      // PERMISSION_DENIED means the user dismissed the picker — not an error.
-      if ((err as { code?: string }).code !== "PERMISSION_DENIED") {
-        console.error(err);
-        setScreenError(true);
-      }
-    } finally {
-      startingScreenShare.current = false;
-    }
-  }
-
-  // Stop sharing when the user ends it via the browser's own UI
-  useTrackEvent(screenTrack, "track-ended", () => setScreenTrack(null));
-
-  // A client can publish only one video track: screen share replaces the
-  // camera. The switch must key on the actual track (not a flag): while the
-  // screen picker is open the camera has to stay in this list, otherwise the
-  // SDK forgets it is published and errors when the screen track arrives.
-  usePublish([localMicrophoneTrack, screenTrack ?? localCameraTrack]);
+  // The camera connection sends the microphone and the camera only. A shared
+  // screen travels over a second connection (see useScreenShare), so sharing
+  // no longer takes the camera away.
+  usePublish([localMicrophoneTrack, localCameraTrack]);
 
   const remoteUsers = useRemoteUsers();
+  // One entry per person: their camera and, while they share, their screen.
+  const participants = groupParticipants(remoteUsers, uid);
+
+  // --- Pen drawings on shared screens ------------------------------------
+  const annotations = useAnnotations(uid);
+  const ingestDrawing = annotations.ingest;
+  // The recorder reads the drawings for every frame, outside React's renders.
+  const strokesRef = useRef(annotations.strokes);
+  useEffect(() => {
+    strokesRef.current = annotations.strokes;
+  }, [annotations.strokes]);
 
   // --- Captions -----------------------------------------------------------
   const [showCaptions, setShowCaptions] = useState(true);
@@ -211,12 +191,17 @@ function Room({
         if (publisherId === teacherUid) setRemoteRecording(msg.active);
         return;
       }
+      if (msg.type === "draw") {
+        // Our own strokes are already on screen; the channel echoes them back.
+        if (publisherId !== uid) ingestDrawing(publisherId, msg);
+        return;
+      }
       // Own captions are rendered locally without a round-trip, so echoing our
       // own publisher id back in would show every line twice.
       if (publisherId === uid) return;
       ingestRef.current?.(publisherId, msg);
     },
-    [uid, teacherUid]
+    [uid, teacherUid, ingestDrawing]
   );
 
   const { publish, failed: rtmFailed } = useRtmChannel({
@@ -227,6 +212,24 @@ function Room({
     bookingId,
     onMessage: handleRoomMessage,
   });
+
+  const applyDrawing = annotations.apply;
+  const broadcastDrawing = useCallback((msg: DrawMessage) => publish(msg), [publish]);
+
+  // Drawings belong to one share: a new share starts on a clean picture, here
+  // and for everybody else.
+  const clearOwnDrawings = useCallback(() => {
+    const msg: DrawMessage = { v: 1, type: "draw", screen: uid, op: "clear" };
+    applyDrawing(msg);
+    broadcastDrawing(msg);
+  }, [uid, applyDrawing, broadcastDrawing]);
+
+  const {
+    screenTrack,
+    error: screenError,
+    toggle: toggleScreenShare,
+  } = useScreenShare({ appId, channel, bookingId, onStarted: clearOwnDrawings });
+  const screenOn = screenTrack !== null;
 
   // Only group classes keep a transcript, and only for people who opted into
   // having their speech transcribed.
@@ -248,18 +251,28 @@ function Room({
   // --- Recording ----------------------------------------------------------
   const recorder = useSessionRecorder({
     bookingId,
-    // Read fresh on every sync tick, so joins/leaves, a screen share replacing
-    // the camera, and mic mute all reach the recording without extra plumbing.
+    // Read fresh on every sync tick, so joins/leaves, a screen share starting or
+    // ending, and mic mute all reach the recording without extra plumbing.
     getSources: (): CompositeSources => ({
       video: [
-        {
-          track: safeMediaTrack(screenTrack ?? localCameraTrack),
-          label: `${displayName} (${t("you")})${screenOn ? ` — ${t("sharing_screen")}` : ""}`,
-        },
-        ...remoteUsers.map((user) => ({
-          track: safeMediaTrack(user.videoTrack),
-          label: String(user.uid),
-        })),
+        screenTrack
+          ? {
+              track: safeMediaTrack(screenTrack),
+              label: `${displayName} (${t("you")}) — ${t("sharing_screen")}`,
+              inset: cameraOn ? safeMediaTrack(localCameraTrack) : null,
+              getStrokes: () => strokesRef.current[uid] ?? NO_STROKES,
+            }
+          : { track: safeMediaTrack(localCameraTrack), label: `${displayName} (${t("you")})` },
+        ...participants.map((person) =>
+          person.screen
+            ? {
+                track: safeMediaTrack(person.screen.videoTrack),
+                label: person.id,
+                inset: safeMediaTrack(person.camera?.videoTrack),
+                getStrokes: () => strokesRef.current[person.id] ?? NO_STROKES,
+              }
+            : { track: safeMediaTrack(person.camera?.videoTrack), label: person.id },
+        ),
       ],
       audio: [
         // Muting only stops what is published, so the recording has to drop the
@@ -288,15 +301,7 @@ function Room({
     router.push(leaveHref);
   }
 
-  // Memoized so the player isn't re-mounted every render. Camera preview is
-  // mirrored (what people expect of themselves); a mirrored screen share
-  // would show your own text backwards.
-  const localVideoConfig = useMemo<VideoPlayerConfig>(
-    () => ({ fit: "contain", mirror: !screenOn }),
-    [screenOn]
-  );
-
-  const tileCount = remoteUsers.length + 1;
+  const tileCount = participants.length + 1;
   const gridCols =
     tileCount === 1 ? "grid-cols-1" : tileCount <= 4 ? "grid-cols-2" : "grid-cols-3";
 
@@ -306,22 +311,69 @@ function Room({
       <div className="relative flex-1 min-h-0">
         <div className={`h-full grid ${gridCols} auto-rows-fr gap-2`}>
           <div className="relative rounded-xl overflow-hidden bg-[#221d17]">
-            <LocalVideoTrack
-              track={screenTrack ?? localCameraTrack}
-              play={screenOn || cameraOn}
-              disabled={!screenOn && !cameraOn}
-              videoPlayerConfig={localVideoConfig}
-              className="h-full w-full"
-            />
+            {screenTrack ? (
+              <ScreenTile
+                owner={uid}
+                screen={
+                  <LocalVideoTrack track={screenTrack} play videoPlayerConfig={SCREEN_VIDEO_CONFIG} className="h-full w-full" />
+                }
+                camera={
+                  <LocalVideoTrack
+                    track={localCameraTrack}
+                    play={cameraOn}
+                    disabled={!cameraOn}
+                    videoPlayerConfig={LOCAL_INSET_CONFIG}
+                    className="h-full w-full"
+                  />
+                }
+                cameraVisible={cameraOn && hasCamera === true}
+                strokes={annotations.strokes[uid] ?? NO_STROKES}
+                apply={applyDrawing}
+                broadcast={broadcastDrawing}
+              />
+            ) : (
+              <LocalVideoTrack
+                track={localCameraTrack}
+                play={cameraOn}
+                disabled={!cameraOn}
+                videoPlayerConfig={LOCAL_CAMERA_CONFIG}
+                className="h-full w-full"
+              />
+            )}
             {/* Not rendered — applies mic mute (disabled) without playing our own audio */}
             <LocalAudioTrack track={localMicrophoneTrack} play={false} disabled={!micOn} />
-            <span className="absolute bottom-2 start-2 max-w-[calc(100%-1rem)] truncate px-2 py-0.5 rounded bg-black/50 text-white text-xs">
+            <span className="absolute bottom-2 start-2 z-20 max-w-[calc(100%-1rem)] truncate px-2 py-0.5 rounded bg-black/50 text-white text-xs">
               {displayName} ({t("you")}){screenOn ? ` — ${t("sharing_screen")}` : ""}
             </span>
           </div>
-          {remoteUsers.map((user) => (
-            <div key={user.uid} className="relative rounded-xl overflow-hidden bg-[#221d17]">
-              <RemoteUser user={user} videoPlayerConfig={REMOTE_VIDEO_CONFIG} className="h-full w-full" />
+          {participants.map((person) => (
+            <div key={person.id} className="relative rounded-xl overflow-hidden bg-[#221d17]">
+              {person.screen ? (
+                <ScreenTile
+                  owner={person.id}
+                  screen={
+                    <RemoteUser
+                      user={person.screen}
+                      playAudio={false}
+                      videoPlayerConfig={SCREEN_VIDEO_CONFIG}
+                      className="h-full w-full"
+                    />
+                  }
+                  camera={
+                    person.camera && (
+                      <RemoteUser user={person.camera} videoPlayerConfig={REMOTE_INSET_CONFIG} className="h-full w-full" />
+                    )
+                  }
+                  cameraVisible={person.camera?.hasVideo === true}
+                  strokes={annotations.strokes[person.id] ?? NO_STROKES}
+                  apply={applyDrawing}
+                  broadcast={broadcastDrawing}
+                />
+              ) : (
+                person.camera && (
+                  <RemoteUser user={person.camera} videoPlayerConfig={REMOTE_VIDEO_CONFIG} className="h-full w-full" />
+                )
+              )}
             </div>
           ))}
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Loader2, CheckCircle, XCircle } from "lucide-react";
@@ -21,6 +21,31 @@ export function TopUpRequestsTable({ requests: initial }: { requests: TopUpReque
   const [requests, setRequests] = useState(initial);
   const [loading, setLoading] = useState<Record<string, boolean>>({});
   const [preview, setPreview] = useState<string | null>(null);
+
+  // The list the page was opened with goes stale: a request sent while the
+  // admin has this page open would otherwise stay invisible until a manual
+  // reload. Coming back to the tab or window fetches the current list.
+  useEffect(() => {
+    let cancelled = false;
+    async function refresh() {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch("/api/admin/topup", { cache: "no-store" });
+        if (!res.ok) throw new Error(`status ${res.status}`);
+        const rows: TopUpRequestRow[] = await res.json();
+        if (!cancelled) setRequests(rows);
+      } catch (err) {
+        console.error("top-up requests: refresh failed", err);
+      }
+    }
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
 
   async function handleAction(id: string, action: "approve" | "reject") {
     setLoading((l) => ({ ...l, [id]: true }));

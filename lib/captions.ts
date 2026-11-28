@@ -3,6 +3,8 @@
 // Agora RTM) live in components/video/, and this module decides what to send,
 // what a received payload means, and what to show.
 
+import { parseDrawMessage, type DrawMessage } from "./annotations";
+
 export const PLATFORM_LOCALES = ["en", "ar", "ru"] as const;
 export type PlatformLocale = (typeof PLATFORM_LOCALES)[number];
 
@@ -44,7 +46,7 @@ export interface RecordingMessage {
   active: boolean;
 }
 
-export type RoomMessage = CaptionMessage | RecordingMessage;
+export type RoomMessage = CaptionMessage | RecordingMessage | DrawMessage;
 
 export function buildCaptionMessage(opts: {
   seq: number;
@@ -120,6 +122,8 @@ export function parseRoomMessage(raw: unknown): RoomMessage | null {
     if (typeof msg.active !== "boolean") return null;
     return { v: 1, type: "recording", active: msg.active };
   }
+
+  if (msg.type === "draw") return parseDrawMessage(msg);
 
   return null;
 }
