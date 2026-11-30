@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Booking } from "@/models/Booking";
 import { hasActiveRecording } from "@/lib/recordingStore";
+import { canJoinSession } from "@/lib/sessionAccess";
 
 // Tells a participant whether the room they are in is being recorded right now,
 // so the student side can show the "recording" indicator.
@@ -21,12 +22,9 @@ export async function GET(req: NextRequest) {
     const booking = await Booking.findById(bookingId).lean();
     if (!booking) return NextResponse.json({ error: "Booking not found" }, { status: 404 });
 
-    const isParticipant =
-      booking.studentId.toString() === session.user.id ||
-      booking.teacherId.toString() === session.user.id;
     // Same bar as joining the call. Without the status check, anyone could open
     // a free pending class booking and then poll that room's recording state.
-    if (!isParticipant || booking.status !== "confirmed") {
+    if (!canJoinSession(booking, session.user)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

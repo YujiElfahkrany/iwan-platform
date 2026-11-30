@@ -11,8 +11,9 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Loader2, Plus, Users, Clock, Trash2, BookOpen, ChevronRight, ChevronLeft, Pencil, RefreshCw, ImageOff, Upload } from "lucide-react";
+import { Loader2, Plus, Clock, Trash2, BookOpen, ChevronRight, ChevronLeft, Pencil, RefreshCw, ImageOff, Upload } from "lucide-react";
 import { ClassSessionNotes } from "@/components/class/ClassSessionNotes";
+import { ClassRosterDialog } from "@/components/class/ClassRosterDialog";
 import { ShareClassButton } from "@/components/class/ShareClassButton";
 import { classImagePath } from "@/lib/classArt";
 import { MAX_UPLOAD_BYTES } from "@/lib/classImageLimits";
@@ -617,8 +618,14 @@ export default function TeacherClassesPage() {
               </CardHeader>
               <CardContent className="space-y-2 text-sm text-muted-foreground">
                 <p className="flex items-center gap-2"><Clock className="h-4 w-4" />{format(new Date(cls.startTime), "PPP")} · {format(new Date(cls.startTime), "HH:mm")} – {format(new Date(cls.endTime), "HH:mm")}</p>
-                <p className="flex items-center gap-2">
-                  <Users className="h-4 w-4" />{t("students_count", { enrolled: cls.enrolledStudents.length, max: cls.maxStudents })} ·{" "}
+                <p className="flex flex-wrap items-center gap-2">
+                  <ClassRosterDialog
+                    classId={cls._id}
+                    classTitle={cls.title}
+                    label={t("students_count", { enrolled: cls.enrolledStudents.length, max: cls.maxStudents })}
+                    onChanged={fetchClasses}
+                  />
+                  ·{" "}
                   {cls.price === 0 ? (
                     <span className="font-semibold text-green-600 dark:text-green-500">{t("free_label")}</span>
                   ) : (

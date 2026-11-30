@@ -2,9 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Slot } from "@/models/Slot";
+import { isOtherTeacher } from "@/lib/pricing";
 
 export async function GET(req: NextRequest) {
   try {
+    const viewer = (await auth())?.user;
+    // The list is public; only a colleague's prices are withheld from a teacher.
+
     await connectDB();
     const { searchParams } = new URL(req.url);
     const teacherId = searchParams.get("teacherId");
@@ -13,7 +17,17 @@ export async function GET(req: NextRequest) {
     const slots = await Slot.find({ ...filter, startTime: { $gte: new Date() } })
       .sort({ startTime: 1 })
       .lean();
-    return NextResponse.json(slots.map((s) => ({ ...s, _id: s._id.toString(), teacherId: s.teacherId.toString() })));
+    return NextResponse.json(
+      slots.map((s) => {
+        const slotTeacherId = s.teacherId.toString();
+        return {
+          ...s,
+          _id: s._id.toString(),
+          teacherId: slotTeacherId,
+          price: isOtherTeacher(viewer, slotTeacherId) ? null : s.price,
+        };
+      })
+    );
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

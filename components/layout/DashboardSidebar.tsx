@@ -20,6 +20,7 @@ import {
   ClipboardList,
   TrendingUp,
   Settings,
+  Video,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -162,6 +163,7 @@ export function DashboardSidebar({ role, userName, balance, pendingTopUps }: Das
     { href: `/dashboard/admin/students`, label: t("admin_students"), icon: <GraduationCap className="h-4 w-4" /> },
     { href: `/dashboard/admin/teachers`, label: t("admin_teachers"), icon: <Users className="h-4 w-4" /> },
     { href: `/dashboard/admin/classes`, label: t("admin_classes"), icon: <BookOpen className="h-4 w-4" /> },
+    { href: `/dashboard/admin/meetings`, label: t("admin_meetings"), icon: <Video className="h-4 w-4" /> },
     { href: `/dashboard/admin/topup`, label: t("admin_topup"), icon: <Wallet className="h-4 w-4" />, badge: pendingTopUps },
   ];
 

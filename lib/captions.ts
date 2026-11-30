@@ -46,7 +46,34 @@ export interface RecordingMessage {
   active: boolean;
 }
 
-export type RoomMessage = CaptionMessage | RecordingMessage | DrawMessage;
+/**
+ * The teacher closing the room for everybody, or sending one person out of it.
+ * Receivers act on it only when it comes from the booking's teacher.
+ */
+export type ModerationMessage =
+  | { v: 1; type: "moderation"; op: "end" }
+  | { v: 1; type: "moderation"; op: "remove"; /** User id of the person sent out. */ target: string };
+
+/** Longest user id accepted in a moderation message. */
+const MAX_TARGET_LENGTH = 64;
+
+export type RoomMessage = CaptionMessage | RecordingMessage | DrawMessage | ModerationMessage;
+
+/**
+ * Whether a moderation message means this viewer has to leave the room.
+ * Only the teacher's word counts: anyone in the room can publish a message, so
+ * one from another participant is ignored. The teacher is never sent out by
+ * their own message.
+ */
+export function mustLeaveRoom(
+  msg: ModerationMessage,
+  publisherId: string,
+  teacherUid: string,
+  viewerUid: string,
+): boolean {
+  if (publisherId !== teacherUid || viewerUid === teacherUid) return false;
+  return msg.op === "end" || msg.target === viewerUid;
+}
 
 export function buildCaptionMessage(opts: {
   seq: number;
@@ -121,6 +148,17 @@ export function parseRoomMessage(raw: unknown): RoomMessage | null {
   if (msg.type === "recording") {
     if (typeof msg.active !== "boolean") return null;
     return { v: 1, type: "recording", active: msg.active };
+  }
+
+  if (msg.type === "moderation") {
+    if (msg.op === "end") return { v: 1, type: "moderation", op: "end" };
+    if (msg.op === "remove") {
+      if (typeof msg.target !== "string" || msg.target.length === 0 || msg.target.length > MAX_TARGET_LENGTH) {
+        return null;
+      }
+      return { v: 1, type: "moderation", op: "remove", target: msg.target };
+    }
+    return null;
   }
 
   if (msg.type === "draw") return parseDrawMessage(msg);

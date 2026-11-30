@@ -7,6 +7,8 @@ import { TeacherProfileCard } from "@/components/teacher/ProfileCard";
 import { Navbar } from "@/components/layout/Navbar";
 import { BookSlotSection } from "@/components/student/BookSlotSection";
 import mongoose from "mongoose";
+import { auth } from "@/lib/auth";
+import { isOtherTeacher } from "@/lib/pricing";
 
 export default async function TeacherPublicPage({ params }: { params: Promise<{ id: string; locale: string }> }) {
   const { id } = await params;
@@ -21,7 +23,11 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
 
   if (!user || !profile || user.role !== "teacher") notFound();
 
-  const slots = await Slot.find({ teacherId: id, status: "available", startTime: { $gte: new Date() } })
+  // A teacher looking at a colleague sees the profile without any prices: no
+  // hourly rate, and no bookable slots (which only a student can book anyway).
+  const hidePrices = isOtherTeacher((await auth())?.user, id);
+
+  const slots = hidePrices ? [] : await Slot.find({ teacherId: id, status: "available", startTime: { $gte: new Date() } })
     .sort({ startTime: 1 })
     .limit(20)
     .lean();
@@ -50,13 +56,13 @@ export default async function TeacherPublicPage({ params }: { params: Promise<{ 
             certifications: profile.certifications,
             bio: profile.bio,
             languages: profile.languages,
-            hourlyRate: profile.hourlyRate,
+            hourlyRate: hidePrices ? null : profile.hourlyRate,
             rating: profile.rating,
             totalReviews: profile.totalReviews,
             credentialImage: profile.credentialImage,
           }}
         />
-        <BookSlotSection slots={slotsData} teacherId={id} teacherName={user.name} />
+        {!hidePrices && <BookSlotSection slots={slotsData} teacherId={id} teacherName={user.name} />}
       </div>
     </div>
   );

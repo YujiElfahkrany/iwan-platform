@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
+import { ClassRosterDialog } from "@/components/class/ClassRosterDialog";
 import { DeleteButton } from "@/components/admin/DeleteButton";
 import { format } from "date-fns";
 import { useTranslations } from "next-intl";
@@ -91,7 +92,9 @@ export default function AdminClassesPage() {
                       <td className="py-3"><Badge variant="outline" className="text-xs">{c.subject}</Badge></td>
                       <td className="py-3 text-muted-foreground">{c.teacherName ?? "—"}</td>
                       <td className="py-3 text-muted-foreground whitespace-nowrap">{format(new Date(c.startTime), "dd/MM/yyyy")}</td>
-                      <td className="py-3">{c.enrolledStudents}/{c.maxStudents}</td>
+                      <td className="py-3">
+                        <ClassRosterDialog classId={c._id} classTitle={c.title} label={`${c.enrolledStudents}/${c.maxStudents}`} />
+                      </td>
                       <td className="py-3">{c.price} LE</td>
                       <td className="py-3">
                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[c.status] ?? ""}`}>

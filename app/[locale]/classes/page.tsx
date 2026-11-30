@@ -18,11 +18,11 @@ export default async function ClassesPage({
   const { subject } = await searchParams;
   const locale = await getLocale();
 
-  const [classes, t, ts, session] = await Promise.all([
-    listPublicClasses(subject),
+  const session = await auth();
+  const [classes, t, ts] = await Promise.all([
+    listPublicClasses(session?.user, subject),
     getTranslations("browse"),
     getTranslations("subjects"),
-    auth(),
   ]);
 
   const subjectLabel = subject ? (ts as (k: string) => string)(subject) : null;
@@ -167,7 +167,7 @@ export default async function ClassesPage({
                         </div>
 
                         <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#ded7c7]">
-                          {isSignedIn ? (
+                          {cls.price !== null ? (
                             <span className={cls.price === 0 ? "font-bold text-green-600 text-lg" : "font-bold text-[#7a2e3f] text-lg"}>
                               {cls.price === 0 ? t("free_label") : `${cls.price} LE`}
                             </span>

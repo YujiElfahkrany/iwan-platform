@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
 import mongoose from "mongoose";
+import { canJoinSession } from "@/lib/sessionAccess";
 
 export default async function SessionPage({ params }: { params: Promise<{ bookingId: string; locale: string }> }) {
   const { bookingId, locale } = await params;
@@ -21,11 +22,7 @@ export default async function SessionPage({ params }: { params: Promise<{ bookin
 
   if (!booking) redirect(`/${locale}/dashboard/${session.user.role}`);
 
-  const isOwner =
-    booking.studentId.toString() === session.user.id ||
-    booking.teacherId.toString() === session.user.id;
-
-  if (!isOwner || booking.status !== "confirmed") {
+  if (!canJoinSession(booking, session.user)) {
     redirect(`/${locale}/dashboard/${session.user.role}`);
   }
 

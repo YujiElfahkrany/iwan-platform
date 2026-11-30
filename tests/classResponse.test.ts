@@ -32,7 +32,7 @@ describe("serializeClass", () => {
   it("never exposes the Agora channel", () => {
     // Knowing the channel is enough to subscribe to a room's live captions, so
     // it must not travel with a class listing.
-    const json = JSON.stringify(serializeClass(classDoc()));
+    const json = JSON.stringify(serializeClass(classDoc(), true));
 
     expect(json).not.toContain("meetingRoomName");
     expect(json).not.toContain("iwan-class-abcd1234");
@@ -41,7 +41,7 @@ describe("serializeClass", () => {
   it("renders ids as strings so clients can compare them", () => {
     const cls = classDoc();
 
-    const result = serializeClass(cls);
+    const result = serializeClass(cls, true);
 
     expect(result._id).toBe(cls._id.toString());
     expect(result.teacherId).toBe(TEACHER_ID.toString());
@@ -49,11 +49,21 @@ describe("serializeClass", () => {
   });
 
   it("adds the price a student actually pays", () => {
-    expect(serializeClass(classDoc({ price: 200 })).studentPrice).toBe(studentClassPrice(200));
+    expect(serializeClass(classDoc({ price: 200 }), true).studentPrice).toBe(studentClassPrice(200));
+  });
+
+  it("leaves both prices out for a viewer who may not see them", () => {
+    // A teacher browsing a colleague's class: neither the teacher's price nor
+    // the student price (from which it can be worked out) may travel.
+    const result = serializeClass(classDoc({ price: 200 }), false);
+
+    expect(result.price).toBeNull();
+    expect(result.studentPrice).toBeNull();
+    expect(JSON.stringify(result)).not.toContain("200");
   });
 
   it("keeps the fields the dashboards render", () => {
-    const result = serializeClass(classDoc());
+    const result = serializeClass(classDoc(), true);
 
     expect(result).toMatchObject({
       title: "Tajweed I",

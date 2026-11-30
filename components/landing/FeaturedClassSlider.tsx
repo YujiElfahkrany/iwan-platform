@@ -20,7 +20,7 @@ function middleGap(track: HTMLElement, card: HTMLElement): number {
 
 interface Props {
   classes: PublicClass[];
-  /** Price is for signed-in visitors only, as everywhere else on the site. */
+  /** Decides where the enrol button leads. Prices arrive already filtered. */
   isSignedIn: boolean;
 }
 
@@ -282,7 +282,7 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
                         <span>{t("sessions", { n: cls.totalSessions })} · {t("assignments", { n: cls.curriculumCount })}</span>
                       </div>
                     )}
-                    {isSignedIn && (
+                    {cls.price !== null && (
                       <div className={cls.price === 0 ? "font-bold text-green-400" : "font-bold text-[#c9a961]"}>
                         {cls.price === 0 ? tb("free_label") : `${cls.price} LE`}
                       </div>

@@ -26,7 +26,7 @@ const FALLBACK_PREVIEW_IMAGE = "/banner-1.png";
  */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;
-  const [cls, t] = await Promise.all([getPublicClass(id), getTranslations({ locale, namespace: "browse" })]);
+  const [cls, t] = await Promise.all([getPublicClass(id, null), getTranslations({ locale, namespace: "browse" })]);
   if (!cls) return { title: t("class_not_found") };
 
   const image = classImagePath(cls.id, cls.imageUpdatedAt) ?? FALLBACK_PREVIEW_IMAGE;
@@ -54,11 +54,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ClassDetailPage({ params }: Props) {
   const { locale, id } = await params;
-  const [cls, t, session] = await Promise.all([
-    getPublicClass(id),
-    getTranslations("browse"),
-    auth(),
-  ]);
+  const session = await auth();
+  const [cls, t] = await Promise.all([getPublicClass(id, session?.user), getTranslations("browse")]);
   if (!cls) notFound();
 
   const isSignedIn = Boolean(session?.user);
@@ -120,7 +117,7 @@ export default async function ClassDetailPage({ params }: Props) {
                 </div>
 
                 <div className="flex items-center justify-between pt-4 border-t border-[#ded7c7]">
-                  {isSignedIn ? (
+                  {cls.price !== null ? (
                     <span className={cls.price === 0 ? "font-bold text-green-600 text-lg" : "font-bold text-[#7a2e3f] text-lg"}>
                       {cls.price === 0 ? t("free_label") : `${cls.price} LE`}
                     </span>

@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Booking } from "@/models/Booking";
 import { screenUidFor } from "@/lib/screenShare";
+import { canJoinSession } from "@/lib/sessionAccess";
 
 const TOKEN_TTL_SECONDS = 60 * 60 * 3; // 3 hours, covers any session length
 
@@ -28,10 +29,7 @@ export async function POST(req: NextRequest) {
     const booking = await Booking.findById(bookingId).lean();
     if (!booking) return NextResponse.json({ error: "Booking not found" }, { status: 404 });
 
-    const isOwner =
-      booking.studentId.toString() === session.user.id ||
-      booking.teacherId.toString() === session.user.id;
-    if (!isOwner || booking.status !== "confirmed") {
+    if (!canJoinSession(booking, session.user)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

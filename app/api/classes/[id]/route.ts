@@ -6,6 +6,7 @@ import { Class } from "@/models/Class";
 import { User } from "@/models/User";
 import { sendEmail, escapeHtml, multilingualEmail } from "@/lib/email";
 import { serializeClass } from "@/lib/classResponse";
+import { canSeeTeacherPrices } from "@/lib/pricing";
 import { diffCurriculum, syncSubmissionsWithCurriculum } from "@/lib/curriculumSync";
 import { PLATFORM_TIMEZONE } from "@/lib/datetime";
 
@@ -18,7 +19,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     const { id } = await params;
     const cls = await Class.findById(id).lean();
     if (!cls) return NextResponse.json({ error: "Not found" }, { status: 404 });
-    return NextResponse.json(serializeClass(cls));
+    return NextResponse.json(
+      serializeClass(cls, canSeeTeacherPrices(session.user, cls.teacherId.toString()))
+    );
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

@@ -14,7 +14,8 @@ const FEATURED_LIMIT = 8;
  * a class without one still appears, just further along.
  */
 export async function FeaturedClasses() {
-  const [classes, session] = await Promise.all([listPublicClasses(), auth()]);
+  const session = await auth();
+  const classes = await listPublicClasses(session?.user);
   if (classes.length === 0) return null;
 
   const featured = [...classes]

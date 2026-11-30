@@ -11,6 +11,7 @@ import {
   INTERIM_INTERVAL_MS,
   MAX_CAPTIONS,
   normalizeLang,
+  mustLeaveRoom,
   parseRoomMessage,
   pickDisplayText,
   shouldSendInterim,
@@ -224,5 +225,47 @@ describe("pickDisplayText", () => {
   it("falls back to the original when no translation exists (receiver without translator)", () => {
     const entry = { lang: "ar-SA", text: "مرحبا" };
     expect(pickDisplayText(entry, "ru")).toBe("مرحبا");
+  });
+});
+
+describe("moderation messages", () => {
+  it("round-trips the teacher ending the room and removing one person", () => {
+    const end = { v: 1, type: "moderation", op: "end" };
+    const remove = { v: 1, type: "moderation", op: "remove", target: "student-1" };
+
+    expect(parseRoomMessage(JSON.stringify(end))).toEqual(end);
+    expect(parseRoomMessage(JSON.stringify(remove))).toEqual(remove);
+  });
+
+  it.each([
+    ["unknown operation", { v: 1, type: "moderation", op: "mute" }],
+    ["remove without a target", { v: 1, type: "moderation", op: "remove" }],
+    ["empty target", { v: 1, type: "moderation", op: "remove", target: "" }],
+    ["target too long to be a user id", { v: 1, type: "moderation", op: "remove", target: "x".repeat(65) }],
+  ])("rejects %s", (_name, bad) => {
+    expect(parseRoomMessage(JSON.stringify(bad))).toBeNull();
+  });
+});
+
+describe("mustLeaveRoom", () => {
+  const end = { v: 1, type: "moderation", op: "end" } as const;
+  const removeS1 = { v: 1, type: "moderation", op: "remove", target: "s1" } as const;
+
+  it("sends everybody but the teacher out when the teacher ends the room", () => {
+    expect(mustLeaveRoom(end, "teacher", "teacher", "s1")).toBe(true);
+    expect(mustLeaveRoom(end, "teacher", "teacher", "admin-system")).toBe(true);
+    expect(mustLeaveRoom(end, "teacher", "teacher", "teacher")).toBe(false);
+  });
+
+  it("sends out only the person the teacher removed", () => {
+    expect(mustLeaveRoom(removeS1, "teacher", "teacher", "s1")).toBe(true);
+    expect(mustLeaveRoom(removeS1, "teacher", "teacher", "s2")).toBe(false);
+  });
+
+  it("ignores a message that does not come from the teacher", () => {
+    // Any participant can publish to the room, so a student could otherwise
+    // close the class or throw a classmate out.
+    expect(mustLeaveRoom(end, "s2", "teacher", "s1")).toBe(false);
+    expect(mustLeaveRoom(removeS1, "s2", "teacher", "s1")).toBe(false);
   });
 });

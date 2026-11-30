@@ -6,7 +6,10 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/mongodb";
 import { Class } from "@/models/Class";
 import { User } from "@/models/User";
-import { studentClassPrice } from "@/lib/pricing";
+import { canSeeTeacherPrices, studentClassPrice, type PriceViewer } from "@/lib/pricing";
+
+/** Who is looking; null for a signed-out visitor. */
+type Viewer = PriceViewer | null | undefined;
 
 export interface PublicClass {
   id: string;
@@ -17,8 +20,8 @@ export interface PublicClass {
   subject: string;
   startTime: string;
   endTime: string;
-  /** What a student would pay. Only shown to signed-in visitors. */
-  price: number;
+  /** What a student would pay; null when this visitor may not see it. */
+  price: number | null;
   maxStudents: number;
   enrolledCount: number;
   totalSessions: number;
@@ -61,7 +64,7 @@ interface ClassDoc {
   imageUpdatedAt?: Date;
 }
 
-function toPublicClass(cls: ClassDoc, teacherName: string): PublicClass {
+function toPublicClass(cls: ClassDoc, teacherName: string, viewer: Viewer): PublicClass {
   return {
     id: cls._id.toString(),
     teacherId: cls.teacherId.toString(),
@@ -71,7 +74,7 @@ function toPublicClass(cls: ClassDoc, teacherName: string): PublicClass {
     subject: cls.subject,
     startTime: cls.startTime.toISOString(),
     endTime: cls.endTime.toISOString(),
-    price: studentClassPrice(cls.price),
+    price: canSeeTeacherPrices(viewer, cls.teacherId.toString()) ? studentClassPrice(cls.price) : null,
     maxStudents: cls.maxStudents,
     enrolledCount: cls.enrolledStudents.length,
     totalSessions: cls.totalSessions ?? 0,
@@ -80,8 +83,11 @@ function toPublicClass(cls: ClassDoc, teacherName: string): PublicClass {
   };
 }
 
-/** Open classes, newest start first, optionally narrowed to one subject. */
-export async function listPublicClasses(subject?: string): Promise<PublicClass[]> {
+/**
+ * Open classes, newest start first, optionally narrowed to one subject.
+ * The viewer decides which prices come back, so it is not optional.
+ */
+export async function listPublicClasses(viewer: Viewer, subject?: string): Promise<PublicClass[]> {
   try {
     await connectDB();
     const filter: Record<string, unknown> = { status: "open" };
@@ -92,7 +98,7 @@ export async function listPublicClasses(subject?: string): Promise<PublicClass[]
     const teachers = await User.find({ _id: { $in: teacherIds } }).lean();
     const teacherMap = Object.fromEntries(teachers.map((t) => [t._id.toString(), t.name]));
 
-    return classes.map((c) => toPublicClass(c, teacherMap[c.teacherId.toString()] ?? ""));
+    return classes.map((c) => toPublicClass(c, teacherMap[c.teacherId.toString()] ?? "", viewer));
   } catch {
     return [];
   }
@@ -104,7 +110,7 @@ export async function listPublicClasses(subject?: string): Promise<PublicClass[]
  * shared link anyone can retype — but a database failure is left to throw, so an
  * outage shows as an error page instead of masquerading as a deleted class.
  */
-export async function getPublicClass(id: string): Promise<PublicClass | null> {
+export async function getPublicClass(id: string, viewer: Viewer): Promise<PublicClass | null> {
   if (!mongoose.isValidObjectId(id)) return null;
   await connectDB();
   const cls = await Class.findOne({
@@ -113,5 +119,5 @@ export async function getPublicClass(id: string): Promise<PublicClass | null> {
   }).lean<ClassDoc | null>();
   if (!cls) return null;
   const teacher = await User.findById(cls.teacherId, { name: 1 }).lean<{ name?: string } | null>();
-  return toPublicClass(cls, teacher?.name ?? "");
+  return toPublicClass(cls, teacher?.name ?? "", viewer);
 }

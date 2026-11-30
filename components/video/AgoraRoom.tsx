@@ -26,8 +26,10 @@ import {
   Captions as CaptionsIcon,
   Disc,
   Square,
+  UserX,
 } from "lucide-react";
-import type { CaptionMessage, PlatformLocale, RoomMessage } from "@/lib/captions";
+import { toast } from "sonner";
+import { mustLeaveRoom, type CaptionMessage, type PlatformLocale, type RoomMessage } from "@/lib/captions";
 import type { DrawMessage, Mark } from "@/lib/annotations";
 import { groupParticipants } from "@/lib/screenShare";
 import { useScreenShare } from "./useScreenShare";
@@ -67,6 +69,8 @@ const LOCAL_INSET_CONFIG: VideoPlayerConfig = { fit: "cover", mirror: true };
 // The camera preview is mirrored, which is how people expect to see themselves.
 const LOCAL_CAMERA_CONFIG: VideoPlayerConfig = { fit: "contain", mirror: true };
 const NO_STROKES: readonly Mark[] = [];
+/** How long a button that asks "are you sure?" waits for the second press. */
+const CONFIRM_WINDOW_MS = 4000;
 
 /**
  * The raw media track behind an Agora track, or null if it cannot be read.
@@ -182,6 +186,9 @@ function Room({
   // Captions need `publish` from the RTM channel, and the channel needs to hand
   // incoming captions back — this ref breaks that circle.
   const ingestRef = useRef<((publisher: string, msg: CaptionMessage) => void) | null>(null);
+  // Leaving has to stop a running recording first, and the recorder is created
+  // further down, after the message handler that needs to call this.
+  const forcedOutRef = useRef<((reason: "ended" | "removed") => void) | null>(null);
 
   const handleRoomMessage = useCallback(
     (publisherId: string, msg: RoomMessage) => {
@@ -189,6 +196,12 @@ function Room({
         // Only the teacher records, so only their signal counts — otherwise any
         // participant could clear the badge and hide that recording is running.
         if (publisherId === teacherUid) setRemoteRecording(msg.active);
+        return;
+      }
+      if (msg.type === "moderation") {
+        if (mustLeaveRoom(msg, publisherId, teacherUid, uid)) {
+          forcedOutRef.current?.(msg.op === "end" ? "ended" : "removed");
+        }
         return;
       }
       if (msg.type === "draw") {
@@ -204,7 +217,7 @@ function Room({
     [uid, teacherUid, ingestDrawing]
   );
 
-  const { publish, failed: rtmFailed } = useRtmChannel({
+  const { publish, connected: roomChannelUp, failed: rtmFailed } = useRtmChannel({
     appId,
     channel,
     uid,
@@ -301,6 +314,24 @@ function Room({
     router.push(leaveHref);
   }
 
+  // The teacher closed the room or sent us out: say why, then leave as usual.
+  useEffect(() => {
+    forcedOutRef.current = (reason) => {
+      toast.info(t(reason === "ended" ? "ended_by_teacher" : "removed_by_teacher"));
+      void leave();
+    };
+  });
+
+  // Ending and removing travel as room messages, so the teacher gets these
+  // controls only while the room channel is up: a button that silently does
+  // nothing would be worse than none.
+  const canModerate = isTeacher && roomChannelUp;
+
+  function endForEveryone() {
+    publish({ v: 1, type: "moderation", op: "end" });
+    void leave();
+  }
+
   const tileCount = participants.length + 1;
   const gridCols =
     tileCount === 1 ? "grid-cols-1" : tileCount <= 4 ? "grid-cols-2" : "grid-cols-3";
@@ -373,6 +404,16 @@ function Room({
                 person.camera && (
                   <RemoteUser user={person.camera} videoPlayerConfig={REMOTE_VIDEO_CONFIG} className="h-full w-full" />
                 )
+              )}
+              {canModerate && (
+                <ConfirmButton
+                  label={t("remove_participant")}
+                  confirmLabel={t("remove_participant_confirm")}
+                  onConfirm={() => publish({ v: 1, type: "moderation", op: "remove", target: person.id })}
+                  className="absolute bottom-2 end-2 z-20 h-8 min-w-8 bg-black/60 hover:bg-red-600"
+                >
+                  <UserX className="h-4 w-4 shrink-0" />
+                </ConfirmButton>
               )}
             </div>
           ))}
@@ -480,6 +521,18 @@ function Room({
         >
           <PhoneOff className="h-5 w-5" />
         </button>
+
+        {canModerate && (
+          <ConfirmButton
+            label={t("end_for_all")}
+            confirmLabel={t("end_for_all_confirm")}
+            onConfirm={endForEveryone}
+            showLabel
+            className="h-11 min-w-11 bg-red-800 hover:bg-red-700"
+          >
+            <PhoneOff className="h-5 w-5 shrink-0" />
+          </ConfirmButton>
+        )}
       </div>
     </div>
   );
@@ -508,6 +561,55 @@ function ControlButton({
       }`}
     >
       {children}
+    </button>
+  );
+}
+
+/**
+ * A button for something that cannot be taken back: the first press only asks
+ * (the button grows to show the question), a second press within a few seconds
+ * does it, and otherwise the button goes back to rest.
+ */
+function ConfirmButton({
+  label,
+  confirmLabel,
+  onConfirm,
+  showLabel = false,
+  className,
+  children,
+}: {
+  label: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+  /** Show the label next to the icon at rest too, not only as a tooltip. */
+  showLabel?: boolean;
+  className: string;
+  children: React.ReactNode;
+}) {
+  const [armed, setArmed] = useState(false);
+
+  useEffect(() => {
+    if (!armed) return;
+    const timer = setTimeout(() => setArmed(false), CONFIRM_WINDOW_MS);
+    return () => clearTimeout(timer);
+  }, [armed]);
+
+  const text = armed ? confirmLabel : showLabel ? label : null;
+
+  return (
+    <button
+      onClick={() => {
+        if (armed) onConfirm();
+        setArmed(!armed);
+      }}
+      aria-label={armed ? confirmLabel : label}
+      title={armed ? confirmLabel : label}
+      className={`flex items-center justify-center gap-1.5 rounded-full text-white text-xs font-semibold transition-colors ${
+        text ? "px-3" : ""
+      } ${armed ? "!bg-red-600" : ""} ${className}`}
+    >
+      {children}
+      {text && <span>{text}</span>}
     </button>
   );
 }

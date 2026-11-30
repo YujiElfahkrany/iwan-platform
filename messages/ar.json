@@ -246,7 +246,8 @@
     "admin_teachers": "المعلمون",
     "admin_classes": "الفصول",
     "admin_topup": "طلبات شحن الرصيد",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "admin_meetings": "الجلسات"
   },
   "topup": {
     "title": "شحن الرصيد",
@@ -343,7 +344,15 @@
     "status_rejected": "مرفوض",
     "approved_success": "تمت الموافقة على الحساب",
     "rejected_success": "تم رفض الحساب",
-    "approval_failed": "فشل تحديث حالة الموافقة"
+    "approval_failed": "فشل تحديث حالة الموافقة",
+    "meetings": "الجلسات",
+    "meetings_hint": "كل غرفة لها حجز مدفوع. يمكنك الانضمام إلى أي منها في أي وقت.",
+    "meeting_col": "الجلسة",
+    "meeting_start_col": "تبدأ",
+    "meeting_class": "فصل",
+    "meeting_1on1": "فردية",
+    "join_meeting": "انضمام",
+    "no_meetings": "لا توجد جلسات بعد."
   },
   "teacher": {
     "overview_title": "أهلاً بعودتك، {name}",
@@ -441,7 +450,16 @@
     "image_too_large": "اختر صورة أصغر من 4 ميجابايت",
     "image_rejected": "هذا الملف ليس صورة صالحة",
     "day_times": "الوقت في كل يوم",
-    "day_time_invalid": "يجب أن يكون وقت النهاية بعد وقت البداية في كل يوم"
+    "day_time_invalid": "يجب أن يكون وقت النهاية بعد وقت البداية في كل يوم",
+    "roster_title": "طلاب {title}",
+    "roster_empty": "لا يوجد طلاب مسجلون بعد.",
+    "roster_remove": "إزالة",
+    "roster_confirm": "إزالة الطالب",
+    "roster_removed": "تمت إزالة {name} من الفصل.",
+    "roster_removed_refund": "تمت إزالة {name} من الفصل وأُعيد إليه {amount} جنيه.",
+    "roster_remove_failed": "تعذّرت إزالة الطالب. حاول مرة أخرى.",
+    "roster_load_failed": "تعذّر تحميل الطلاب. حاول مرة أخرى.",
+    "roster_note": "الطالب الذي تتم إزالته يفقد مقعده ولا يستطيع دخول الجلسات، ويُعاد إليه ما دفعه."
   },
   "settings": {
     "title": "إعدادات الملف الشخصي",
@@ -577,7 +595,13 @@
     "draw_clear": "مسح الرسومات",
     "draw_color": "لون القلم",
     "draw_text": "نص",
-    "draw_text_hint": "اكتب ثم اضغط Enter"
+    "draw_text_hint": "اكتب ثم اضغط Enter",
+    "end_for_all": "إنهاء للجميع",
+    "end_for_all_confirm": "اضغط مرة أخرى للإنهاء للجميع",
+    "remove_participant": "إخراج من الغرفة",
+    "remove_participant_confirm": "اضغط مرة أخرى للإخراج",
+    "ended_by_teacher": "أنهى المعلم الجلسة.",
+    "removed_by_teacher": "أخرجك المعلم من الجلسة."
   },
   "notes": {
     "title": "ملاحظات الحصة",

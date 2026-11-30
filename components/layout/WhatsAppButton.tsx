@@ -3,13 +3,17 @@
 import { useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
-import { supportWhatsAppUrl } from "@/lib/support";
+import { usePathname } from "@/i18n/navigation";
+import { isClassroomPath, supportWhatsAppUrl } from "@/lib/support";
 
 export function WhatsAppButton() {
   const t = useTranslations("common");
   const { data: session } = useSession();
 
-  if (!session?.user) return null;
+  const pathname = usePathname();
+
+  // In the classroom it would sit on top of the hang-up button.
+  if (!session?.user || isClassroomPath(pathname)) return null;
 
   const label = t("need_help");
   const waUrl = supportWhatsAppUrl(session.user.gender);

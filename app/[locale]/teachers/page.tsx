@@ -7,7 +7,8 @@ import { Footer } from "@/components/landing/Footer";
 import { Link } from "@/i18n/navigation";
 import { Star, BookOpen, Clock, Users, Tag } from "lucide-react";
 import { getTranslations, getLocale } from "next-intl/server";
-import { studentClassPrice } from "@/lib/pricing";
+import { isOtherTeacher, studentClassPrice, type PriceViewer } from "@/lib/pricing";
+import { auth } from "@/lib/auth";
 import { LocalDate } from "@/components/LocalDate";
 
 const SUBJECT_MAP: Record<string, string[]> = {
@@ -26,7 +27,7 @@ function buildRegex(subject: string) {
   return new RegExp(terms.join("|"), "i");
 }
 
-async function getTeachers(subject?: string) {
+async function getTeachers(viewer: PriceViewer | undefined, subject?: string) {
   try {
     await connectDB();
     const filter: Record<string, unknown> = {};
@@ -44,7 +45,8 @@ async function getTeachers(subject?: string) {
       subjects: p.subjects,
       experienceYears: p.experienceYears,
       bio: p.bio,
-      hourlyRate: p.hourlyRate,
+      // A teacher is not shown what a colleague charges.
+      hourlyRate: isOtherTeacher(viewer, p.userId.toString()) ? null : (p.hourlyRate as number),
       rating: p.rating,
       totalReviews: p.totalReviews,
     }));
@@ -53,7 +55,7 @@ async function getTeachers(subject?: string) {
   }
 }
 
-async function getClasses(subject?: string) {
+async function getClasses(viewer: PriceViewer | undefined, subject?: string) {
   try {
     await connectDB();
     const filter: Record<string, unknown> = {
@@ -75,7 +77,7 @@ async function getClasses(subject?: string) {
       subject: c.subject,
       startTime: c.startTime.toISOString(),
       endTime: c.endTime.toISOString(),
-      price: studentClassPrice(c.price),
+      price: isOtherTeacher(viewer, c.teacherId.toString()) ? null : studentClassPrice(c.price),
       maxStudents: c.maxStudents,
       enrolledCount: c.enrolledStudents.length,
       totalSessions: c.totalSessions ?? 0,
@@ -101,9 +103,11 @@ export default async function TeachersPage({
   const { subject } = await searchParams;
   const locale = await getLocale();
 
+  const viewer = (await auth())?.user;
+
   const [teachers, classes, t, ts] = await Promise.all([
-    getTeachers(subject),
-    getClasses(subject),
+    getTeachers(viewer, subject),
+    getClasses(viewer, subject),
     getTranslations("browse"),
     getTranslations("subjects"),
   ]);
@@ -244,7 +248,7 @@ export default async function TeachersPage({
                             <Clock className="h-3.5 w-3.5" />
                             <span>{t("experience", { n: teacher.experienceYears })}</span>
                           </div>
-                          {teacher.hourlyRate > 0 && (
+                          {teacher.hourlyRate !== null && teacher.hourlyRate > 0 && (
                             <span className="text-sm font-bold text-[#7a2e3f]">
                               {teacher.hourlyRate} {t("per_hour")}
                             </span>
@@ -329,9 +333,13 @@ export default async function TeachersPage({
                           </div>
 
                           <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#ded7c7]">
-                            <span className="font-bold text-[#7a2e3f] text-lg">
-                              {cls.price} LE
-                            </span>
+                            {cls.price !== null ? (
+                              <span className="font-bold text-[#7a2e3f] text-lg">
+                                {cls.price} LE
+                              </span>
+                            ) : (
+                              <span />
+                            )}
                             <Link
                               href={`/teachers/${cls.teacherId}`}
                               className="text-sm font-semibold px-4 py-1.5 rounded-full bg-[#241e1a] text-white hover:bg-[#3a3029] transition-colors"

@@ -23,9 +23,10 @@ export interface ClassResponse {
   subject: string;
   startTime: Date;
   endTime: Date;
-  price: number;
-  /** What a student pays, which is not the teacher's price. */
-  studentPrice: number;
+  /** The teacher's own price; null when the viewer may not see it. */
+  price: number | null;
+  /** What a student pays, which is not the teacher's price; null when hidden. */
+  studentPrice: number | null;
   maxStudents: number;
   enrolledStudents: string[];
   status: IClass["status"];
@@ -37,7 +38,11 @@ export interface ClassResponse {
   imageUpdatedAt: Date | null;
 }
 
-export function serializeClass(cls: IClass): ClassResponse {
+/**
+ * @param showPrices false leaves both prices out — see canSeeTeacherPrices for
+ *   who may see them. It has no default, so no caller can forget to decide.
+ */
+export function serializeClass(cls: IClass, showPrices: boolean): ClassResponse {
   return {
     _id: cls._id.toString(),
     teacherId: cls.teacherId.toString(),
@@ -46,8 +51,8 @@ export function serializeClass(cls: IClass): ClassResponse {
     subject: cls.subject,
     startTime: cls.startTime,
     endTime: cls.endTime,
-    price: cls.price,
-    studentPrice: studentClassPrice(cls.price),
+    price: showPrices ? cls.price : null,
+    studentPrice: showPrices ? studentClassPrice(cls.price) : null,
     maxStudents: cls.maxStudents,
     enrolledStudents: cls.enrolledStudents.map((id) => id.toString()),
     status: cls.status,

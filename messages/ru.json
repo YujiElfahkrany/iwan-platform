@@ -246,7 +246,8 @@
     "admin_teachers": "Преподаватели",
     "admin_classes": "Занятия",
     "admin_topup": "Заявки на пополнение",
-    "settings": "Настройки"
+    "settings": "Настройки",
+    "admin_meetings": "Встречи"
   },
   "topup": {
     "title": "Пополнить баланс",
@@ -343,7 +344,15 @@
     "status_rejected": "Отклонено",
     "approved_success": "Аккаунт одобрен",
     "rejected_success": "Аккаунт отклонён",
-    "approval_failed": "Не удалось обновить статус одобрения"
+    "approval_failed": "Не удалось обновить статус одобрения",
+    "meetings": "Встречи",
+    "meetings_hint": "Все комнаты с оплаченной записью. К любой можно присоединиться в любое время.",
+    "meeting_col": "Встреча",
+    "meeting_start_col": "Начало",
+    "meeting_class": "Класс",
+    "meeting_1on1": "Индивидуально",
+    "join_meeting": "Войти",
+    "no_meetings": "Встреч пока нет."
   },
   "teacher": {
     "overview_title": "С возвращением, {name}",
@@ -441,7 +450,16 @@
     "image_too_large": "Выберите файл меньше 4 МБ",
     "image_rejected": "Этот файл не является подходящей картинкой",
     "day_times": "Время в каждый день",
-    "day_time_invalid": "В каждый день время окончания должно быть позже времени начала"
+    "day_time_invalid": "В каждый день время окончания должно быть позже времени начала",
+    "roster_title": "Ученики: {title}",
+    "roster_empty": "Пока никто не записан.",
+    "roster_remove": "Удалить",
+    "roster_confirm": "Удалить ученика",
+    "roster_removed": "{name} удалён из класса.",
+    "roster_removed_refund": "{name} удалён из класса, ему возвращено {amount} LE.",
+    "roster_remove_failed": "Не удалось удалить ученика. Попробуйте ещё раз.",
+    "roster_load_failed": "Не удалось загрузить список учеников. Попробуйте ещё раз.",
+    "roster_note": "Удалённый ученик теряет место, больше не может входить на занятия и получает обратно то, что заплатил."
   },
   "settings": {
     "title": "Настройки профиля",
@@ -577,7 +595,13 @@
     "draw_clear": "Стереть рисунки",
     "draw_color": "Цвет пера",
     "draw_text": "Текст",
-    "draw_text_hint": "Введите текст и нажмите Enter"
+    "draw_text_hint": "Введите текст и нажмите Enter",
+    "end_for_all": "Завершить для всех",
+    "end_for_all_confirm": "Нажмите ещё раз, чтобы завершить для всех",
+    "remove_participant": "Удалить из комнаты",
+    "remove_participant_confirm": "Нажмите ещё раз, чтобы удалить",
+    "ended_by_teacher": "Преподаватель завершил занятие.",
+    "removed_by_teacher": "Преподаватель удалил вас из занятия."
   },
   "notes": {
     "title": "Заметки к занятию",

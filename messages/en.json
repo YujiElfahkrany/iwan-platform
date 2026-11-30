@@ -246,7 +246,8 @@
     "admin_teachers": "Teachers",
     "admin_classes": "Classes",
     "admin_topup": "Top-Up Requests",
-    "settings": "Settings"
+    "settings": "Settings",
+    "admin_meetings": "Meetings"
   },
   "topup": {
     "title": "Top Up Balance",
@@ -343,7 +344,15 @@
     "status_rejected": "Rejected",
     "approved_success": "Account approved",
     "rejected_success": "Account rejected",
-    "approval_failed": "Failed to update approval status"
+    "approval_failed": "Failed to update approval status",
+    "meetings": "Meetings",
+    "meetings_hint": "Every room with a paid booking. You can join any of them at any time.",
+    "meeting_col": "Meeting",
+    "meeting_start_col": "Starts",
+    "meeting_class": "Class",
+    "meeting_1on1": "1-on-1",
+    "join_meeting": "Join",
+    "no_meetings": "No meetings yet."
   },
   "teacher": {
     "overview_title": "Welcome back, {name}",
@@ -441,7 +450,16 @@
     "image_too_large": "Pick a picture under 4 MB",
     "image_rejected": "That file is not a picture we can use",
     "day_times": "Time on each day",
-    "day_time_invalid": "On every day the end time must be after the start time"
+    "day_time_invalid": "On every day the end time must be after the start time",
+    "roster_title": "Students in {title}",
+    "roster_empty": "No students enrolled yet.",
+    "roster_remove": "Remove",
+    "roster_confirm": "Remove student",
+    "roster_removed": "{name} was removed from the class.",
+    "roster_removed_refund": "{name} was removed from the class and got {amount} LE back.",
+    "roster_remove_failed": "Could not remove the student. Please try again.",
+    "roster_load_failed": "Could not load the students. Please try again.",
+    "roster_note": "A removed student loses their place, can no longer join the sessions, and gets back what they paid."
   },
   "settings": {
     "title": "Profile Settings",
@@ -577,7 +595,13 @@
     "draw_clear": "Clear drawings",
     "draw_color": "Pen colour",
     "draw_text": "Text",
-    "draw_text_hint": "Type, then press Enter"
+    "draw_text_hint": "Type, then press Enter",
+    "end_for_all": "End for everyone",
+    "end_for_all_confirm": "Press again to end for everyone",
+    "remove_participant": "Remove from the room",
+    "remove_participant_confirm": "Press again to remove",
+    "ended_by_teacher": "The teacher ended the session.",
+    "removed_by_teacher": "The teacher removed you from the session."
   },
   "notes": {
     "title": "Session notes",

@@ -3,7 +3,8 @@ import { NextRequest, NextResponse, after } from "next/server";
 import mongoose from "mongoose";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
-import { Class } from "@/models/Class";
+import { Class, type IClass } from "@/models/Class";
+import { canSeeTeacherPrices } from "@/lib/pricing";
 import { generateRoomName } from "@/lib/video";
 import { serializeClass } from "@/lib/classResponse";
 import { ensureClassImage } from "@/lib/classImage";
@@ -12,6 +13,9 @@ export async function GET(req: NextRequest) {
   try {
     const session = await auth();
     if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    const viewer = session.user;
+    const toJson = (cls: IClass) => serializeClass(cls, canSeeTeacherPrices(viewer, cls.teacherId.toString()));
 
     await connectDB();
     const { searchParams } = new URL(req.url);
@@ -29,21 +33,21 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
       const classes = await Class.find({ teacherId: session.user.id }).sort({ startTime: -1 }).lean();
-      return NextResponse.json(classes.map(serializeClass));
+      return NextResponse.json(classes.map(toJson));
     }
 
     if (enrolled === "true") {
       const studentObjId = new mongoose.Types.ObjectId(session.user.id);
       filter.enrolledStudents = studentObjId;
       const classes = await Class.find(filter).sort({ startTime: 1 }).lean();
-      return NextResponse.json(classes.map(serializeClass));
+      return NextResponse.json(classes.map(toJson));
     }
 
     // Visibility is status-based: recurring courses stay listed after their first session starts
     const classes = await Class.find({ ...filter, status: { $in: ["open", "full"] } })
       .sort({ startTime: 1 })
       .lean();
-    return NextResponse.json(classes.map(serializeClass));
+    return NextResponse.json(classes.map(toJson));
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
