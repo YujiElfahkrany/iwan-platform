@@ -1,5 +1,7 @@
-// Students pay the teacher's rate plus a 25% platform commission
-export const CLASS_COMMISSION = 0.25;
+// The price a teacher sets for a class is the whole price: it is what every
+// page shows and what a student is charged. The platform's fee comes out of it.
+/** Part of a class price the platform keeps. */
+export const PLATFORM_FEE_SHARE = 0.2;
 
 export interface PriceViewer {
   id: string;
@@ -23,6 +25,16 @@ export function canSeeTeacherPrices(viewer: PriceViewer | null | undefined, teac
   return Boolean(viewer) && !isOtherTeacher(viewer, teacherId);
 }
 
-export function studentClassPrice(teacherRate: number): number {
-  return Math.round(teacherRate * (1 + CLASS_COMMISSION) * 100) / 100;
+function toMoney(amount: number): number {
+  return Math.round(amount * 100) / 100;
+}
+
+/** What a student pays for a class: the price the teacher set, fee included. */
+export function studentClassPrice(classPrice: number): number {
+  return toMoney(classPrice);
+}
+
+/** What the teacher keeps from one student's class price, after the platform fee. */
+export function teacherClassEarnings(classPrice: number): number {
+  return toMoney(classPrice * (1 - PLATFORM_FEE_SHARE));
 }

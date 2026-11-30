@@ -20,6 +20,7 @@ import { MAX_UPLOAD_BYTES } from "@/lib/classImageLimits";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { dayTimeFromInstants, dayTimeInstants, WEEKDAYS, type DayTime } from "@/lib/schedule";
+import { teacherClassEarnings } from "@/lib/pricing";
 
 interface ClassItem {
   _id: string;
@@ -629,7 +630,7 @@ export default function TeacherClassesPage() {
                   {cls.price === 0 ? (
                     <span className="font-semibold text-green-600 dark:text-green-500">{t("free_label")}</span>
                   ) : (
-                    <>{cls.price} LE{t("per_student")}</>
+                    <>{cls.price} LE{t("per_student")} · {t("you_receive", { amount: teacherClassEarnings(cls.price) })}</>
                   )}
                 </p>
                 {cls.totalSessions > 0 && (

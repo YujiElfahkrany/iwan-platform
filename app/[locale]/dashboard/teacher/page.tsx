@@ -16,6 +16,7 @@ import { CalendarDays, Star, Clock, Wallet, Video } from "lucide-react";
 import { format } from "date-fns";
 import { TeacherProfileCard } from "@/components/teacher/ProfileCard";
 import { getTranslations } from "next-intl/server";
+import { teacherClassEarnings } from "@/lib/pricing";
 
 export default async function TeacherOverviewPage() {
   const session = await auth();
@@ -37,7 +38,7 @@ export default async function TeacherOverviewPage() {
   ]);
 
   const earnings = completedClasses.reduce(
-    (sum, c) => sum + c.price * c.enrolledStudents.length,
+    (sum, c) => sum + teacherClassEarnings(c.price) * c.enrolledStudents.length,
     0
   );
 

@@ -18,6 +18,7 @@ import {
   X,
   Home,
   ClipboardList,
+  FileCheck,
   TrendingUp,
   Settings,
   Video,
@@ -145,6 +146,7 @@ export function DashboardSidebar({ role, userName, balance, pendingTopUps }: Das
     { href: `/dashboard/teacher/availability`, label: t("availability"), icon: <CalendarDays className="h-4 w-4" /> },
     { href: `/dashboard/teacher/classes`, label: t("my_classes"), icon: <BookOpen className="h-4 w-4" /> },
     { href: `/dashboard/teacher/assignments`, label: t("assignments"), icon: <ClipboardList className="h-4 w-4" /> },
+    { href: `/dashboard/teacher/exams`, label: t("exams"), icon: <FileCheck className="h-4 w-4" /> },
     { href: `/dashboard/teacher/bookings`, label: t("my_bookings"), icon: <Star className="h-4 w-4" /> },
     { href: `/dashboard/teacher/settings`, label: t("settings"), icon: <Settings className="h-4 w-4" /> },
   ];
@@ -154,6 +156,7 @@ export function DashboardSidebar({ role, userName, balance, pendingTopUps }: Das
     { href: `/dashboard/student/teachers`, label: t("browse_teachers"), icon: <Users className="h-4 w-4" /> },
     { href: `/dashboard/student/classes`, label: t("browse_classes"), icon: <GraduationCap className="h-4 w-4" /> },
     { href: `/dashboard/student/progress`, label: t("my_progress"), icon: <TrendingUp className="h-4 w-4" /> },
+    { href: `/dashboard/student/exams`, label: t("exams"), icon: <FileCheck className="h-4 w-4" /> },
     { href: `/dashboard/student/bookings`, label: t("my_bookings"), icon: <BookOpen className="h-4 w-4" /> },
     { href: `/dashboard/student/settings`, label: t("settings"), icon: <Settings className="h-4 w-4" /> },
   ];

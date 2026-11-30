@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canSeeTeacherPrices, isOtherTeacher } from "@/lib/pricing";
+import { canSeeTeacherPrices, isOtherTeacher, studentClassPrice, teacherClassEarnings } from "@/lib/pricing";
 
 const teacher = { id: "t1", role: "teacher" };
 
@@ -34,5 +34,27 @@ describe("canSeeTeacherPrices", () => {
   it("shows signed-out visitors no prices", () => {
     expect(canSeeTeacherPrices(null, "t1")).toBe(false);
     expect(canSeeTeacherPrices(undefined, "t1")).toBe(false);
+  });
+});
+
+describe("studentClassPrice", () => {
+  // The number a teacher types is the number a student is charged: nothing is
+  // added on top, so no page can show one price and bill another.
+  it("charges_the_student_exactly_the_class_price", () => {
+    expect(studentClassPrice(250)).toBe(250);
+  });
+
+  it("keeps_a_free_class_free", () => {
+    expect(studentClassPrice(0)).toBe(0);
+  });
+});
+
+describe("teacherClassEarnings", () => {
+  it("takes_the_platform_fee_out_of_the_class_price", () => {
+    expect(teacherClassEarnings(250)).toBe(200);
+  });
+
+  it("rounds_to_whole_piastres", () => {
+    expect(teacherClassEarnings(33.33)).toBe(26.66);
   });
 });
