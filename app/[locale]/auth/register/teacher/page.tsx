@@ -1,5 +1,6 @@
 "use client";
 
+import { rememberEmailToVerify } from "@/lib/pendingVerification";
 import { useState, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useRouter, Link } from "@/i18n/navigation";
@@ -152,7 +153,8 @@ export default function TeacherRegisterPage() {
         const err = await res.json();
         throw new Error(err.error ?? "Registration failed");
       }
-      router.push("/auth/pending");
+      rememberEmailToVerify(data.email);
+      router.push("/auth/verify-email");
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Registration failed");
     } finally {

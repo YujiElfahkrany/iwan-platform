@@ -8,6 +8,10 @@ class PendingApprovalError extends CredentialsSignin {
   code = "pending_approval";
 }
 
+class EmailUnverifiedError extends CredentialsSignin {
+  code = "email_unverified";
+}
+
 class AccountRejectedError extends CredentialsSignin {
   code = "account_rejected";
 }
@@ -30,6 +34,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!user) return null;
         const valid = await bcrypt.compare(credentials.password as string, user.passwordHash);
         if (!valid) return null;
+        // Checked first: an unproven address has not even reached the admin yet.
+        if (user.emailVerified === false) throw new EmailUnverifiedError();
         if (user.status === "pending") throw new PendingApprovalError();
         if (user.status === "rejected") throw new AccountRejectedError();
         return {

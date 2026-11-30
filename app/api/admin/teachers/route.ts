@@ -10,7 +10,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   await connectDB();
-  const teachers = await User.find({ role: "teacher" })
+  const teachers = await User.find({ role: "teacher", emailVerified: { $ne: false } })
     .select("name email status createdAt")
     .sort({ createdAt: -1 })
     .lean();

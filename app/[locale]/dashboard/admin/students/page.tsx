@@ -13,7 +13,7 @@ export default async function AdminStudentsPage() {
   const t = await getTranslations("admin");
 
   await connectDB();
-  const students = await User.find({ role: "student" })
+  const students = await User.find({ role: "student", emailVerified: { $ne: false } })
     .select("name email balance status createdAt")
     .sort({ createdAt: -1 })
     .lean();

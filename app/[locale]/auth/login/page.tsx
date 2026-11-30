@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { BookOpen, Loader2, ChevronLeft } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
+import { rememberEmailToVerify } from "@/lib/pendingVerification";
 
 export default function LoginPage() {
   const t = useTranslations("auth");
@@ -39,7 +40,11 @@ export default function LoginPage() {
     });
     if (result?.error) {
       setLoading(false);
-      if (result.code === "pending_approval") {
+      if (result.code === "email_unverified") {
+        toast.error(t("email_unverified_error"));
+        rememberEmailToVerify(String(fd.get("email") ?? ""));
+        router.push("/auth/verify-email");
+      } else if (result.code === "pending_approval") {
         toast.error(t("pending_approval_error"));
       } else if (result.code === "account_rejected") {
         toast.error(t("account_rejected_error"));

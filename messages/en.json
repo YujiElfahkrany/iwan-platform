@@ -157,7 +157,19 @@
     "password_reset_success": "Your password has been reset. You can now log in.",
     "reset_link_invalid": "This reset link is invalid or has expired. Please request a new one.",
     "reset_failed": "Failed to reset password. Please try again.",
-    "return_home": "Return to Homepage"
+    "return_home": "Return to Homepage",
+    "email_unverified_error": "Confirm your email first: enter the code we sent you",
+    "verify_title": "Confirm your email",
+    "verify_message": "We emailed you a 6-digit code. Enter it here to finish registering.",
+    "verify_code": "Code",
+    "verify_submit": "Confirm",
+    "verify_no_code": "No email?",
+    "verify_resend": "Send a new code",
+    "verify_resent": "If that address is waiting for a code, a new one is on its way. You can ask once a minute.",
+    "verify_error_wrong": "That code is not right",
+    "verify_error_expired": "That code has expired. Send a new one.",
+    "verify_error_locked": "Too many wrong tries. Send a new code.",
+    "verify_error_network": "Something went wrong. Please try again."
   },
   "student_form": {
     "step1_title": "Your Details",

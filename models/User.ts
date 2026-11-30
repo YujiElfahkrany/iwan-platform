@@ -13,6 +13,13 @@ export interface IUser {
   phone?: string;
   resetTokenHash?: string;
   resetTokenExpiry?: Date;
+  /** False until a new account proves its email address. Accounts from before
+   * verification existed have no value and count as verified. */
+  emailVerified?: boolean;
+  verifyCodeHash?: string;
+  verifyCodeExpiry?: Date;
+  verifyCodeSentAt?: Date;
+  verifyAttempts?: number;
   createdAt: Date;
 }
 
@@ -29,6 +36,11 @@ const UserSchema = new Schema<IUser>(
     phone: { type: String },
     resetTokenHash: { type: String },
     resetTokenExpiry: { type: Date },
+    emailVerified: { type: Boolean },
+    verifyCodeHash: { type: String },
+    verifyCodeExpiry: { type: Date },
+    verifyCodeSentAt: { type: Date },
+    verifyAttempts: { type: Number },
   },
   { timestamps: true }
 );
