@@ -48,7 +48,7 @@ export default function BrowseClassesPage() {
     load();
   }, []);
 
-  async function enroll(cls: ClassItem) {
+  async function enroll(cls: ClassItem, payLater = false) {
     if (!session?.user) { router.push("/auth/login"); return; }
     setEnrollingId(cls._id);
     try {
@@ -60,11 +60,18 @@ export default function BrowseClassesPage() {
           classId: cls._id,
           teacherId: cls.teacherId,
           useCredits: true,
+          payLater,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Enrollment failed");
-      toast.success(`${cls.studentPrice} LE deducted from your balance.`);
+      toast.success(
+        payLater && typeof data.balance === "number" && data.balance < 0
+          ? t("enrolled_pay_later", { owed: -data.balance })
+          : `${cls.studentPrice} LE deducted from your balance.`
+      );
+      // The balance in the menu comes from the server layout.
+      router.refresh();
       router.push("/dashboard/student/bookings");
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Enrollment failed");
@@ -126,6 +133,18 @@ export default function BrowseClassesPage() {
                     {enrollingId === cls._id && <Loader2 className="h-3.5 w-3.5 animate-spin me-1.5" />}
                     {isEnrolled ? td("enrolled_classes") : isFull ? t("full") : t("enroll")}
                   </Button>
+                  {/* Free classes have nothing to pay later. */}
+                  {cls.studentPrice > 0 && !isFull && !isEnrolled && (
+                    <Button
+                      className="w-full h-auto min-h-8 whitespace-normal"
+                      size="sm"
+                      variant="outline"
+                      disabled={enrollingId === cls._id}
+                      onClick={() => enroll(cls, true)}
+                    >
+                      {t("enroll_pay_later")}
+                    </Button>
+                  )}
                   {/* Notes are only visible to the students who attended the class. */}
                   {!!isEnrolled && <ClassSessionNotes classId={cls._id} />}
                 </CardContent>

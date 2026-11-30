@@ -102,7 +102,10 @@ export function TopUpDialog({ balance: initialBalance }: TopUpDialogProps) {
     <>
       {/* Balance card content */}
       <p className="text-3xl font-bold text-[#7a2e3f]">
-        {initialBalance.toLocaleString()} LE
+        {/* Left-to-right so a minus sign stays in front of the number in Arabic. */}
+        <span dir="ltr" className={initialBalance < 0 ? "text-red-600" : undefined}>
+          {initialBalance.toLocaleString()} LE
+        </span>
       </p>
       <Button
         size="sm"

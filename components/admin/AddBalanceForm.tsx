@@ -44,7 +44,10 @@ export function AddBalanceForm({ userId, userName, currentBalance, onSuccess }: 
 
   return (
     <form onSubmit={handleSubmit} className="flex items-center gap-2">
-      <span className="text-sm font-medium tabular-nums min-w-[80px]">{currentBalance.toLocaleString()} LE</span>
+      {/* Left-to-right so a minus sign stays in front of the number in Arabic. */}
+      <span dir="ltr" className={`text-sm font-medium tabular-nums min-w-[80px] ${currentBalance < 0 ? "text-red-600" : ""}`}>
+        {currentBalance.toLocaleString()} LE
+      </span>
       <Input
         type="number"
         min="1"

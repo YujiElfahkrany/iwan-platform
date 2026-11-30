@@ -24,6 +24,24 @@ export async function chargeStudent(userId: Id, amount: number): Promise<boolean
   return updated !== null;
 }
 
+/**
+ * Deducts `amount` whether or not the balance covers it, so the balance may go
+ * below zero: the student owes the difference and it is settled by their next
+ * top-up. Returns the balance after the charge, or null when the user does not
+ * exist (nothing is charged then).
+ */
+export async function chargeStudentOnCredit(userId: Id, amount: number): Promise<number | null> {
+  assertValidAmount(amount);
+  const updated = await User.findByIdAndUpdate(
+    userId,
+    { $inc: { balance: -amount } },
+    { returnDocument: "after" }
+  )
+    .select("balance")
+    .lean<{ balance: number } | null>();
+  return updated ? updated.balance : null;
+}
+
 /** Atomically credits `amount` back to the user's balance. */
 export async function refundStudent(userId: Id, amount: number): Promise<void> {
   assertValidAmount(amount);

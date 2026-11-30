@@ -8,7 +8,7 @@ import { User } from "@/models/User";
 import { generateRoomName } from "@/lib/video";
 import { studentClassPrice } from "@/lib/pricing";
 import { enrollStudentInClass, unenrollStudentFromClass } from "@/lib/enrollment";
-import { chargeStudent } from "@/lib/wallet";
+import { chargeStudent, chargeStudentOnCredit } from "@/lib/wallet";
 
 export async function GET(_req: NextRequest) {
   try {
@@ -43,7 +43,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     await connectDB();
-    const { type, slotId, classId, teacherId, useCredits } = await req.json();
+    const { type, slotId, classId, teacherId, useCredits, payLater } = await req.json();
+    // Paying later exists for classes only: the student is enrolled now and
+    // their balance may go below zero until they top up.
+    const onCredit = payLater === true && type === "class" && Boolean(classId);
 
     let meetingRoomName = generateRoomName("session");
     let resolvedTeacherId = teacherId;
@@ -92,7 +95,8 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      const charged = await chargeStudent(session.user.id, cost);
+      const balanceAfter = onCredit ? await chargeStudentOnCredit(session.user.id, cost) : null;
+      const charged = onCredit ? balanceAfter !== null : await chargeStudent(session.user.id, cost);
       if (!charged) {
         // Release whatever we just claimed.
         if (type === "class" && classId) {
@@ -117,7 +121,11 @@ export async function POST(req: NextRequest) {
         pricePaid: cost,
       });
 
-      return NextResponse.json({ id: booking._id.toString(), confirmed: true }, { status: 201 });
+      return NextResponse.json(
+        // The new balance is sent only after paying later, to show what is owed.
+        { id: booking._id.toString(), confirmed: true, ...(balanceAfter !== null && { balance: balanceAfter }) },
+        { status: 201 }
+      );
     }
 
     // Legacy pending booking (for any future payment flow)

@@ -2,7 +2,7 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose from "mongoose";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { User } from "@/models/User";
-import { chargeStudent, refundStudent } from "@/lib/wallet";
+import { chargeStudent, chargeStudentOnCredit, refundStudent } from "@/lib/wallet";
 
 let mongod: MongoMemoryServer;
 let userId: mongoose.Types.ObjectId;
@@ -60,6 +60,32 @@ describe("chargeStudent", () => {
   it("rejects negative or non-finite amounts", async () => {
     await expect(chargeStudent(userId, -5)).rejects.toThrow();
     await expect(chargeStudent(userId, NaN)).rejects.toThrow();
+  });
+});
+
+describe("chargeStudentOnCredit", () => {
+  it("takes the balance below zero when it does not cover the amount", async () => {
+    expect(await chargeStudentOnCredit(userId, 150)).toBe(-50);
+    expect(await balance()).toBe(-50);
+  });
+
+  it("is an ordinary deduction when the balance covers the amount", async () => {
+    expect(await chargeStudentOnCredit(userId, 60)).toBe(40);
+  });
+
+  it("lets a later top-up settle the debt", async () => {
+    await chargeStudentOnCredit(userId, 150);
+    await refundStudent(userId, 200);
+    expect(await balance()).toBe(150);
+  });
+
+  it("charges nobody and answers null for a user that does not exist", async () => {
+    expect(await chargeStudentOnCredit(new mongoose.Types.ObjectId(), 10)).toBeNull();
+  });
+
+  it("rejects negative or non-finite amounts", async () => {
+    await expect(chargeStudentOnCredit(userId, -5)).rejects.toThrow();
+    await expect(chargeStudentOnCredit(userId, NaN)).rejects.toThrow();
   });
 });
 

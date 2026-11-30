@@ -284,7 +284,9 @@
   "class_card": {
     "spots_left": "{n} مقعد متبقٍ",
     "full": "الفصل ممتلئ",
-    "enroll": "سجّل وادفع"
+    "enroll": "سجّل وادفع",
+    "enroll_pay_later": "سجّل الآن وادفع لاحقاً",
+    "enrolled_pay_later": "تم تسجيلك. عليك {owed} جنيه تُخصم من شحن رصيدك القادم."
   },
   "admin": {
     "dashboard_title": "لوحة تحكم الإدارة",

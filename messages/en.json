@@ -284,7 +284,9 @@
   "class_card": {
     "spots_left": "{n} spots left",
     "full": "Class Full",
-    "enroll": "Enroll & Pay"
+    "enroll": "Enroll & Pay",
+    "enroll_pay_later": "Enroll now, pay later",
+    "enrolled_pay_later": "You are enrolled. You owe {owed} LE; it is taken from your next top-up."
   },
   "admin": {
     "dashboard_title": "Admin Dashboard",
