@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { AddBalanceForm } from "./AddBalanceForm";
@@ -14,10 +14,27 @@ interface Student {
   balance: number;
   status: "pending" | "approved" | "rejected";
   createdAt: string;
+  /** Absent where the table is fed without the signup profile. */
+  details?: StudentDetails;
 }
+
+interface StudentDetails {
+  phone: string | null;
+  gender: "male" | "female" | null;
+  age: number | null;
+  learningLevel: "beginner" | "intermediate" | "advanced" | null;
+  subjects: string[];
+  languages: string[];
+  timezone: string | null;
+  goals: string;
+  learningHistory: string;
+}
+
+const COLUMN_COUNT = 6;
 
 export function StudentsBalanceTable({ students: initial, onRefresh }: { students: Student[]; onRefresh?: () => void }) {
   const t = useTranslations("admin");
+  const tForm = useTranslations("student_form");
   const [students, setStudents] = useState(initial);
   const [balances, setBalances] = useState<Record<string, number>>(
     Object.fromEntries(initial.map((s) => [s.id, s.balance]))
@@ -53,9 +70,10 @@ export function StudentsBalanceTable({ students: initial, onRefresh }: { student
         </thead>
         <tbody>
           {students.length === 0 ? (
-            <tr><td colSpan={6} className="py-8 text-center text-muted-foreground">{t("no_students")}</td></tr>
+            <tr><td colSpan={COLUMN_COUNT} className="py-8 text-center text-muted-foreground">{t("no_students")}</td></tr>
           ) : students.map((s) => (
-            <tr key={s.id} className="border-b last:border-0 hover:bg-muted/30">
+            <Fragment key={s.id}>
+            <tr className={`hover:bg-muted/30 ${s.details ? "" : "border-b last:border-0"}`}>
               <td className="py-3 font-medium">{s.name}</td>
               <td className="py-3 text-muted-foreground">{s.email}</td>
               <td className="py-3">{statusBadge(s.status)}</td>
@@ -77,6 +95,31 @@ export function StudentsBalanceTable({ students: initial, onRefresh }: { student
                 </div>
               </td>
             </tr>
+            {s.details && (
+              <tr className="border-b last:border-0">
+                <td colSpan={COLUMN_COUNT} className="pb-3">
+                  <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {[
+                      [tForm("phone"), s.details.phone],
+                      [t("gender"), s.details.gender ? tForm(s.details.gender) : null],
+                      [tForm("age"), s.details.age],
+                      [tForm("level"), s.details.learningLevel ? tForm(s.details.learningLevel) : null],
+                      [tForm("subjects"), s.details.subjects.join(", ")],
+                      [tForm("languages"), s.details.languages.join(", ")],
+                      [tForm("timezone"), s.details.timezone],
+                      [tForm("goals"), s.details.goals],
+                      [tForm("history"), s.details.learningHistory],
+                    ].map(([label, value]) => (
+                      <div key={String(label)} className="min-w-0">
+                        <dt className="text-xs text-muted-foreground">{label}</dt>
+                        <dd dir="auto" className="break-words whitespace-pre-wrap">{value || "–"}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </td>
+              </tr>
+            )}
+            </Fragment>
           ))}
         </tbody>
       </table>

@@ -368,7 +368,8 @@
     "meeting_class": "فصل",
     "meeting_1on1": "فردية",
     "join_meeting": "انضمام",
-    "no_meetings": "لا توجد جلسات بعد."
+    "no_meetings": "لا توجد جلسات بعد.",
+    "gender": "الجنس"
   },
   "teacher": {
     "overview_title": "أهلاً بعودتك، {name}",

@@ -368,7 +368,8 @@
     "meeting_class": "Class",
     "meeting_1on1": "1-on-1",
     "join_meeting": "Join",
-    "no_meetings": "No meetings yet."
+    "no_meetings": "No meetings yet.",
+    "gender": "Gender"
   },
   "teacher": {
     "overview_title": "Welcome back, {name}",

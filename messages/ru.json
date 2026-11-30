@@ -368,7 +368,8 @@
     "meeting_class": "Класс",
     "meeting_1on1": "Индивидуально",
     "join_meeting": "Войти",
-    "no_meetings": "Встреч пока нет."
+    "no_meetings": "Встреч пока нет.",
+    "gender": "Пол"
   },
   "teacher": {
     "overview_title": "С возвращением, {name}",
