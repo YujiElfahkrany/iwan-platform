@@ -261,7 +261,18 @@
     "admin_topup": "Заявки на пополнение",
     "settings": "Настройки",
     "admin_meetings": "Встречи",
-    "exams": "Тесты"
+    "exams": "Тесты",
+    "nav_home": "Главная",
+    "nav_classes": "Группы",
+    "nav_private_lessons": "Частные уроки",
+    "nav_schedule": "Расписание",
+    "nav_account": "Аккаунт",
+    "todo_title": "Нужно сделать",
+    "todo_exams_due": "Тестов нужно сдать: {n}",
+    "todo_balance_owed": "Ваш долг: {amount} LE. Пополните баланс.",
+    "todo_exams_to_mark": "Работ ждут оценки: {n}",
+    "todo_assignments_to_grade": "Заданий ждут проверки: {n}",
+    "todo_open": "Открыть"
   },
   "topup": {
     "title": "Пополнить баланс",
@@ -369,7 +380,8 @@
     "meeting_1on1": "Индивидуально",
     "join_meeting": "Войти",
     "no_meetings": "Встреч пока нет.",
-    "gender": "Пол"
+    "gender": "Пол",
+    "view_on_profile": "Смотреть в профиле преподавателя"
   },
   "teacher": {
     "overview_title": "С возвращением, {name}",

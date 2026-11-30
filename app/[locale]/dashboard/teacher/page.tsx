@@ -17,6 +17,8 @@ import { format } from "date-fns";
 import { TeacherProfileCard } from "@/components/teacher/ProfileCard";
 import { getTranslations } from "next-intl/server";
 import { teacherClassEarnings } from "@/lib/pricing";
+import { TodoList, type TodoItem } from "@/components/layout/TodoList";
+import { countTeacherTodo } from "@/lib/dashboardTodo";
 
 export default async function TeacherOverviewPage() {
   const session = await auth();
@@ -66,6 +68,19 @@ export default async function TeacherOverviewPage() {
     now
   );
 
+  const tDashboard = await getTranslations("dashboard");
+  const waiting = await countTeacherTodo(session.user.id);
+  const todo: TodoItem[] = [];
+  if (waiting.examsToMark > 0) {
+    todo.push({ text: tDashboard("todo_exams_to_mark", { n: waiting.examsToMark }), href: "/dashboard/teacher/exams" });
+  }
+  if (waiting.assignmentsToGrade > 0) {
+    todo.push({
+      text: tDashboard("todo_assignments_to_grade", { n: waiting.assignmentsToGrade }),
+      href: "/dashboard/teacher/assignments",
+    });
+  }
+
   const statusLabel = (s: string) => {
     if (s === "confirmed") return t("status_confirmed");
     if (s === "cancelled") return t("status_cancelled");
@@ -75,6 +90,8 @@ export default async function TeacherOverviewPage() {
   return (
     <div className="space-y-6 max-w-5xl">
       <h1 className="text-2xl font-bold">{t("overview_title", { name: session.user.name ?? "" })}</h1>
+
+      <TodoList title={tDashboard("todo_title")} openLabel={tDashboard("todo_open")} items={todo} />
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

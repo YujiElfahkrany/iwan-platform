@@ -10,22 +10,19 @@ import {
   BookOpen,
   Users,
   LogOut,
-  Star,
   GraduationCap,
   ShieldCheck,
   Wallet,
   Menu,
   X,
   Home,
-  ClipboardList,
-  FileCheck,
-  TrendingUp,
   Settings,
   Video,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { TopUpDialog } from "@/components/student/TopUpDialog";
+import { DASHBOARD_SECTIONS, locateDashboardPage, type NavSection } from "@/lib/dashboardNav";
 
 interface NavItem {
   href: string;
@@ -33,7 +30,19 @@ interface NavItem {
   icon: React.ReactNode;
   /** A count shown beside the label when it is above zero. */
   badge?: number;
+  /** Set when the caller knows better than the address whether this is the
+   *  current item: a section stays lit on any of its pages. */
+  active?: boolean;
 }
+
+const SECTION_ICONS: Record<string, React.ReactNode> = {
+  nav_home: <LayoutDashboard className="h-4 w-4" />,
+  nav_classes: <GraduationCap className="h-4 w-4" />,
+  nav_private_lessons: <Users className="h-4 w-4" />,
+  nav_schedule: <CalendarDays className="h-4 w-4" />,
+  nav_account: <Settings className="h-4 w-4" />,
+  settings: <Settings className="h-4 w-4" />,
+};
 
 interface DashboardSidebarProps {
   role: "teacher" | "student" | "admin";
@@ -86,8 +95,9 @@ function SidebarContent({
       <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
         {links.map((item) => {
           const active =
-            pathname === item.href ||
-            (item.href !== `/dashboard/${role}` && pathname.startsWith(item.href + "/"));
+            item.active ??
+            (pathname === item.href ||
+              (item.href !== `/dashboard/${role}` && pathname.startsWith(item.href + "/")));
           return (
             <Link
               key={item.href}
@@ -141,25 +151,18 @@ export function DashboardSidebar({ role, userName, balance, pendingTopUps }: Das
   const t = useTranslations("dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const teacherLinks: NavItem[] = [
-    { href: `/dashboard/teacher`, label: t("upcoming"), icon: <LayoutDashboard className="h-4 w-4" /> },
-    { href: `/dashboard/teacher/availability`, label: t("availability"), icon: <CalendarDays className="h-4 w-4" /> },
-    { href: `/dashboard/teacher/classes`, label: t("my_classes"), icon: <BookOpen className="h-4 w-4" /> },
-    { href: `/dashboard/teacher/assignments`, label: t("assignments"), icon: <ClipboardList className="h-4 w-4" /> },
-    { href: `/dashboard/teacher/exams`, label: t("exams"), icon: <FileCheck className="h-4 w-4" /> },
-    { href: `/dashboard/teacher/bookings`, label: t("my_bookings"), icon: <Star className="h-4 w-4" /> },
-    { href: `/dashboard/teacher/settings`, label: t("settings"), icon: <Settings className="h-4 w-4" /> },
-  ];
-
-  const studentLinks: NavItem[] = [
-    { href: `/dashboard/student`, label: t("upcoming"), icon: <LayoutDashboard className="h-4 w-4" /> },
-    { href: `/dashboard/student/teachers`, label: t("browse_teachers"), icon: <Users className="h-4 w-4" /> },
-    { href: `/dashboard/student/classes`, label: t("browse_classes"), icon: <GraduationCap className="h-4 w-4" /> },
-    { href: `/dashboard/student/progress`, label: t("my_progress"), icon: <TrendingUp className="h-4 w-4" /> },
-    { href: `/dashboard/student/exams`, label: t("exams"), icon: <FileCheck className="h-4 w-4" /> },
-    { href: `/dashboard/student/bookings`, label: t("my_bookings"), icon: <BookOpen className="h-4 w-4" /> },
-    { href: `/dashboard/student/settings`, label: t("settings"), icon: <Settings className="h-4 w-4" /> },
-  ];
+  const pathname = usePathname();
+  // Students and teachers get a short menu of sections; a section's other
+  // pages are reached through the tabs above the page (see DashboardTabs).
+  const sectionLinks = (sections: NavSection[]): NavItem[] => {
+    const current = locateDashboardPage(sections, pathname);
+    return sections.map((section) => ({
+      href: section.pages[0].href,
+      label: t(section.labelKey),
+      icon: SECTION_ICONS[section.labelKey],
+      active: current?.section === section,
+    }));
+  };
 
   const adminLinks: NavItem[] = [
     { href: `/dashboard/admin`, label: t("admin_overview"), icon: <ShieldCheck className="h-4 w-4" /> },
@@ -170,7 +173,7 @@ export function DashboardSidebar({ role, userName, balance, pendingTopUps }: Das
     { href: `/dashboard/admin/topup`, label: t("admin_topup"), icon: <Wallet className="h-4 w-4" />, badge: pendingTopUps },
   ];
 
-  const links = role === "admin" ? adminLinks : role === "teacher" ? teacherLinks : studentLinks;
+  const links = role === "admin" ? adminLinks : sectionLinks(DASHBOARD_SECTIONS[role]);
   const tNav = useTranslations("nav");
   const roleLabel = role === "admin" ? tNav("role_admin") : role === "teacher" ? tNav("role_teacher") : tNav("role_student");
 

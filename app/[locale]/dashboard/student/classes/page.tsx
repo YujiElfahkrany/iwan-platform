@@ -80,15 +80,21 @@ export default function BrowseClassesPage() {
     }
   }
 
-  const filtered = classes.filter((c) =>
-    !search ||
-    c.title.toLowerCase().includes(search.toLowerCase()) ||
-    c.subject.toLowerCase().includes(search.toLowerCase())
-  );
+  const userId = session?.user?.id;
+  const isMine = (c: ClassItem) => Boolean(userId) && c.enrolledStudents.includes(userId as string);
+  const filtered = classes
+    .filter((c) =>
+      !search ||
+      c.title.toLowerCase().includes(search.toLowerCase()) ||
+      c.subject.toLowerCase().includes(search.toLowerCase())
+    )
+    // The classes the student is in come first; the rest are there to join.
+    // The sort is stable, so each half keeps the order the server gave.
+    .sort((a, b) => Number(isMine(b)) - Number(isMine(a)));
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <h1 className="text-2xl font-bold">{td("browse_classes")}</h1>
+      <h1 className="text-2xl font-bold">{td("nav_classes")}</h1>
       <div className="relative">
         <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input className="ps-9" placeholder={`${td("browse_classes")}...`} value={search} onChange={(e) => setSearch(e.target.value)} />

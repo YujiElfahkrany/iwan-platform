@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { Fragment, useState, useEffect, useCallback } from "react";
+import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
@@ -16,10 +17,25 @@ interface TeacherRow {
   subjects: string[];
   hourlyRate: number | null;
   createdAt: string;
+  details: {
+    phone: string | null;
+    gender: "male" | "female" | null;
+    experienceYears: number | null;
+    qualifications: string[];
+    certifications: string[];
+    languages: string[];
+    timezone: string | null;
+    bio: string;
+    hasCredential: boolean;
+  };
 }
+
+const COLUMN_COUNT = 7;
 
 export default function AdminTeachersPage() {
   const t = useTranslations("admin");
+  const tForm = useTranslations("teacher_form");
+  const tStudentForm = useTranslations("student_form");
   const [teachers, setTeachers] = useState<TeacherRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -72,15 +88,16 @@ export default function AdminTeachersPage() {
                 </thead>
                 <tbody>
                   {teachers.length === 0 ? (
-                    <tr><td colSpan={7} className="py-8 text-center text-muted-foreground">{t("no_teachers")}</td></tr>
+                    <tr><td colSpan={COLUMN_COUNT} className="py-8 text-center text-muted-foreground">{t("no_teachers")}</td></tr>
                   ) : teachers.map((teacher) => (
-                    <tr key={teacher.id} className="border-b last:border-0 hover:bg-muted/30">
+                    <Fragment key={teacher.id}>
+                    <tr className="hover:bg-muted/30">
                       <td className="py-3 font-medium">{teacher.name}</td>
                       <td className="py-3 text-muted-foreground">{teacher.email}</td>
                       <td className="py-3">{statusBadge(teacher.status)}</td>
                       <td className="py-3">
                         <div className="flex flex-wrap gap-1">
-                          {teacher.subjects?.slice(0, 3).map((s: string) => (
+                          {teacher.subjects?.map((s: string) => (
                             <Badge key={s} variant="secondary" className="text-xs">{s}</Badge>
                           ))}
                           {!teacher.subjects?.length && <span className="text-muted-foreground">—</span>}
@@ -97,6 +114,40 @@ export default function AdminTeachersPage() {
                         </div>
                       </td>
                     </tr>
+                    <tr className="border-b last:border-0">
+                      <td colSpan={COLUMN_COUNT} className="pb-3">
+                        <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+                          {[
+                            [tStudentForm("phone"), teacher.details.phone],
+                            [t("gender"), teacher.details.gender ? tStudentForm(teacher.details.gender) : null],
+                            [tForm("experience"), teacher.details.experienceYears],
+                            [tForm("qualifications"), teacher.details.qualifications.join(", ")],
+                            [tForm("certifications"), teacher.details.certifications.join(", ")],
+                            [tForm("languages"), teacher.details.languages.join(", ")],
+                            [tForm("timezone"), teacher.details.timezone],
+                            [tForm("bio"), teacher.details.bio],
+                          ].map(([label, value]) => (
+                            <div key={String(label)} className="min-w-0">
+                              <dt className="text-xs text-muted-foreground">{label}</dt>
+                              <dd dir="auto" className="break-words whitespace-pre-wrap">{value || "–"}</dd>
+                            </div>
+                          ))}
+                          <div className="min-w-0">
+                            <dt className="text-xs text-muted-foreground">{tForm("credential_label")}</dt>
+                            <dd>
+                              {teacher.details.hasCredential ? (
+                                <Link href={`/teachers/${teacher.id}`} className="text-primary hover:underline">
+                                  {t("view_on_profile")}
+                                </Link>
+                              ) : (
+                                "–"
+                              )}
+                            </dd>
+                          </div>
+                        </dl>
+                      </td>
+                    </tr>
+                    </Fragment>
                   ))}
                 </tbody>
               </table>

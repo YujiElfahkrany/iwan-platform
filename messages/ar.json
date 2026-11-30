@@ -261,7 +261,18 @@
     "admin_topup": "طلبات شحن الرصيد",
     "settings": "الإعدادات",
     "admin_meetings": "الجلسات",
-    "exams": "الاختبارات"
+    "exams": "الاختبارات",
+    "nav_home": "الرئيسية",
+    "nav_classes": "الفصول",
+    "nav_private_lessons": "دروس خاصة",
+    "nav_schedule": "المواعيد",
+    "nav_account": "الحساب",
+    "todo_title": "مطلوب منك",
+    "todo_exams_due": "اختبارات بانتظار التسليم: {n}",
+    "todo_balance_owed": "عليك {amount} LE. اشحن رصيدك للسداد.",
+    "todo_exams_to_mark": "إجابات اختبار بانتظار التقييم: {n}",
+    "todo_assignments_to_grade": "واجبات بانتظار التقييم: {n}",
+    "todo_open": "فتح"
   },
   "topup": {
     "title": "شحن الرصيد",
@@ -369,7 +380,8 @@
     "meeting_1on1": "فردية",
     "join_meeting": "انضمام",
     "no_meetings": "لا توجد جلسات بعد.",
-    "gender": "الجنس"
+    "gender": "الجنس",
+    "view_on_profile": "عرضه في صفحة المعلم"
   },
   "teacher": {
     "overview_title": "أهلاً بعودتك، {name}",

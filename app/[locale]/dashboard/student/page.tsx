@@ -14,6 +14,8 @@ import { CalendarDays, BookOpen, Video, Wallet } from "lucide-react";
 import { format } from "date-fns";
 import { getTranslations } from "next-intl/server";
 import { TopUpDialog } from "@/components/student/TopUpDialog";
+import { TodoList, type TodoItem } from "@/components/layout/TodoList";
+import { countExamsDue } from "@/lib/dashboardTodo";
 
 export default async function StudentOverviewPage() {
   const session = await auth();
@@ -41,12 +43,19 @@ export default async function StudentOverviewPage() {
 
   const now = new Date();
 
+  const examsDue = await countExamsDue(session.user.id, now);
+  const todo: TodoItem[] = [];
+  if (examsDue > 0) todo.push({ text: t("todo_exams_due", { n: examsDue }), href: "/dashboard/student/exams" });
+  if (balance < 0) todo.push({ text: t("todo_balance_owed", { amount: -balance }), href: "/dashboard/student/bookings" });
+
   // Recordings are keyed by room, not by booking, so one query covers
   // every card on the page.
 
   return (
     <div className="space-y-6 max-w-5xl">
       <h1 className="text-2xl font-bold">{t("welcome", { name: session.user.name ?? "" })}</h1>
+
+      <TodoList title={t("todo_title")} openLabel={t("todo_open")} items={todo} />
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

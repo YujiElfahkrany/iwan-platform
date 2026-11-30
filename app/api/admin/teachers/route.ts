@@ -11,7 +11,7 @@ export async function GET() {
   }
   await connectDB();
   const teachers = await User.find({ role: "teacher", emailVerified: { $ne: false } })
-    .select("name email status createdAt")
+    .select("name email phone gender status createdAt")
     .sort({ createdAt: -1 })
     .lean();
 
@@ -32,6 +32,20 @@ export async function GET() {
         subjects: profile?.subjects ?? [],
         hourlyRate: profile?.hourlyRate ?? null,
         createdAt: new Date(t.createdAt).toLocaleDateString(),
+        // Everything the teacher gave at signup, for the admin's eyes. The
+        // credential document is left out: it is a whole file, and the
+        // teacher's profile page already links to it.
+        details: {
+          phone: t.phone ?? null,
+          gender: t.gender ?? null,
+          experienceYears: profile?.experienceYears ?? null,
+          qualifications: profile?.qualifications ?? [],
+          certifications: profile?.certifications ?? [],
+          languages: profile?.languages ?? [],
+          timezone: profile?.timezone ?? null,
+          bio: profile?.bio ?? "",
+          hasCredential: Boolean(profile?.credentialImage),
+        },
       };
     })
   );

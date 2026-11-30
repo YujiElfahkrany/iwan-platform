@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { DashboardSidebar } from "@/components/layout/DashboardSidebar";
+import { DashboardTabs } from "@/components/layout/DashboardTabs";
 
 export default async function TeacherDashboardLayout({
   children,
@@ -17,7 +18,10 @@ export default async function TeacherDashboardLayout({
   return (
     <div className="flex min-h-screen bg-site-3">
       <DashboardSidebar role="teacher" userName={session.user.name ?? ""} />
-      <main className="flex-1 bg-[#f5f1e8]/80 p-6 pt-16 md:pt-6 overflow-auto">{children}</main>
+      <main className="flex-1 bg-[#f5f1e8]/80 p-6 pt-16 md:pt-6 overflow-auto">
+        <DashboardTabs role="teacher" />
+        {children}
+      </main>
     </div>
   );
 }

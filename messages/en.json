@@ -261,7 +261,18 @@
     "admin_topup": "Top-Up Requests",
     "settings": "Settings",
     "admin_meetings": "Meetings",
-    "exams": "Exams"
+    "exams": "Exams",
+    "nav_home": "Home",
+    "nav_classes": "Classes",
+    "nav_private_lessons": "Private lessons",
+    "nav_schedule": "Schedule",
+    "nav_account": "Account",
+    "todo_title": "To do",
+    "todo_exams_due": "Exams to hand in: {n}",
+    "todo_balance_owed": "You owe {amount} LE. Top up to settle it.",
+    "todo_exams_to_mark": "Exam answers to mark: {n}",
+    "todo_assignments_to_grade": "Assignments to grade: {n}",
+    "todo_open": "Open"
   },
   "topup": {
     "title": "Top Up Balance",
@@ -369,7 +380,8 @@
     "meeting_1on1": "1-on-1",
     "join_meeting": "Join",
     "no_meetings": "No meetings yet.",
-    "gender": "Gender"
+    "gender": "Gender",
+    "view_on_profile": "See it on the teacher's profile"
   },
   "teacher": {
     "overview_title": "Welcome back, {name}",
