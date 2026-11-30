@@ -43,6 +43,7 @@ Required variables:
 | `GEMINI_API_KEY` | Google AI Studio → Get API key (AI session notes, class art briefs) |
 | `CLOUDFLARE_AI_TOKEN` | Cloudflare → My Profile → API Tokens → custom token with `Account → Workers AI → Edit` (class pictures). Enable Workers AI once under Dashboard → AI; the account id is reused from `R2_ACCOUNT_ID`. |
 | `CRON_SECRET` | Run: `openssl rand -base64 32` (shared by all cron routes) |
+| `ADMIN_PASSWORD` | Password of the built-in admin (login name `admin`). At least 12 characters; admin sign-in is off while it is unset. Run: `openssl rand -base64 24` |
 
 ### Session recording (Cloudflare R2)
 

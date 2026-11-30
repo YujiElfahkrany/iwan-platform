@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/mongodb";
 import { User } from "@/models/User";
+import { ADMIN_LOGIN, isAdminLogin } from "@/lib/adminLogin";
 
 class PendingApprovalError extends CredentialsSignin {
   code = "pending_approval";
@@ -25,9 +26,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
-        // Hardcoded admin account
-        if (credentials.email === "admin" && credentials.password === "admin") {
-          return { id: "admin-system", email: "admin", name: "Admin", role: "admin", image: null };
+        const login = String(credentials.email);
+        const password = String(credentials.password);
+        if (login === ADMIN_LOGIN) {
+          if (!isAdminLogin(login, password, process.env.ADMIN_PASSWORD)) return null;
+          return { id: "admin-system", email: ADMIN_LOGIN, name: "Admin", role: "admin", image: null };
         }
         await connectDB();
         const user = await User.findOne({ email: credentials.email });
