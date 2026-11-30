@@ -4,6 +4,8 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Class } from "@/models/Class";
 import { SessionTranscript } from "@/models/SessionTranscript";
+import { SessionScreenshot } from "@/models/SessionScreenshot";
+import { canReadClassNotes, mergeSessionDays } from "@/lib/sessionScreenshots";
 import { routing } from "@/i18n/routing";
 import { MAX_NOTED_SESSIONS, type NoteStatus, type SessionNote } from "@/lib/sessionNotes";
 
@@ -24,7 +26,8 @@ function readViewerLocale(raw: string | null): ViewerLocale {
 }
 
 /**
- * Session notes of one group class, already reduced to the viewer's language.
+ * Session notes of one group class, already reduced to the viewer's language,
+ * together with the screen pictures taken on each day.
  * The stored document holds all three translations plus (until the notes are
  * generated) the raw speech of every participant — none of that leaves here.
  */
@@ -42,11 +45,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const cls = await Class.findById(id).lean();
     if (!cls) return NextResponse.json({ error: "Class not found" }, { status: 404 });
 
-    const isTeacher = cls.teacherId.toString() === session.user.id;
-    const isEnrolled = cls.enrolledStudents.some(
-      (studentId: mongoose.Types.ObjectId) => studentId.toString() === session.user.id
-    );
-    if (!isTeacher && !isEnrolled) {
+    if (!canReadClassNotes(cls, session.user.id)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -62,12 +61,26 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       .limit(MAX_NOTED_SESSIONS)
       .lean()) as NotedSession[];
 
+    // Pictures taken of the teacher's screen, oldest first within a day. Only
+    // ids leave here; the picture is fetched through its own guarded route.
+    const screenshots = (await SessionScreenshot.find({ classId: cls._id })
+      .select("dateKey takenByName")
+      .sort({ createdAt: 1 })
+      .lean()) as { _id: mongoose.Types.ObjectId; dateKey: string; takenByName: string }[];
+
     return NextResponse.json({
-      sessions: sessions.map((s) => ({
-        dateKey: s.dateKey,
-        status: s.noteStatus,
-        note: s.note?.[locale] ?? null,
-      })),
+      sessions: mergeSessionDays(
+        sessions.map((s) => ({
+          dateKey: s.dateKey,
+          status: s.noteStatus,
+          note: s.note?.[locale] ?? null,
+        })),
+        screenshots.map((shot) => ({
+          id: shot._id.toString(),
+          dateKey: shot.dateKey,
+          takenByName: shot.takenByName,
+        })),
+      ),
     });
   } catch (err) {
     console.error(err);

@@ -7,6 +7,7 @@ import { Footer } from "@/components/landing/Footer";
 import { Link } from "@/i18n/navigation";
 import { Star, BookOpen, Clock, Users, Tag } from "lucide-react";
 import { getTranslations, getLocale } from "next-intl/server";
+import { EnrolLink } from "@/components/class/EnrolLink";
 import { isOtherTeacher, studentClassPrice, type PriceViewer } from "@/lib/pricing";
 import { auth } from "@/lib/auth";
 import { LocalDate } from "@/components/LocalDate";
@@ -59,7 +60,7 @@ async function getClasses(viewer: PriceViewer | undefined, subject?: string) {
   try {
     await connectDB();
     const filter: Record<string, unknown> = {
-      status: "open",
+      status: { $in: ["open", "full"] },
     };
     if (subject) filter.subject = { $regex: buildRegex(subject) };
 
@@ -80,6 +81,7 @@ async function getClasses(viewer: PriceViewer | undefined, subject?: string) {
       price: isOtherTeacher(viewer, c.teacherId.toString()) ? null : studentClassPrice(c.price),
       maxStudents: c.maxStudents,
       enrolledCount: c.enrolledStudents.length,
+      isFull: c.status === "full",
       totalSessions: c.totalSessions ?? 0,
       curriculumCount: c.curriculum?.length ?? 0,
     }));
@@ -340,12 +342,14 @@ export default async function TeachersPage({
                             ) : (
                               <span />
                             )}
-                            <Link
+                            <EnrolLink
                               href={`/teachers/${cls.teacherId}`}
-                              className="text-sm font-semibold px-4 py-1.5 rounded-full bg-[#241e1a] text-white hover:bg-[#3a3029] transition-colors"
-                            >
-                              {t("book_now")}
-                            </Link>
+                              isFull={cls.isFull}
+                              label={t("book_now")}
+                              fullLabel={t("class_full")}
+                              className="text-sm font-semibold px-4 py-1.5 rounded-full"
+                              activeClassName="bg-[#241e1a] text-white hover:bg-[#3a3029]"
+                            />
                           </div>
                         </div>
                       </div>

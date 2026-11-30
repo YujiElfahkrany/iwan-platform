@@ -1,10 +1,10 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { EnrolLink } from "@/components/class/EnrolLink";
 import { Dialog, DialogPortal, DialogOverlay, DialogClose } from "@/components/ui/dialog";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { BookOpen, Clock, GraduationCap, Tag, X } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { LocalDate } from "@/components/LocalDate";
 import { ShareClassButton } from "@/components/class/ShareClassButton";
 import { classImagePath } from "@/lib/classArt";
@@ -100,12 +100,14 @@ export function FeaturedClassModal({ cls, isSignedIn, onClose }: Props) {
                 ) : (
                   <span />
                 )}
-                <Link
+                <EnrolLink
                   href={bookHref}
-                  className="text-sm font-semibold px-5 py-2 rounded-full bg-[#241e1a] text-white hover:bg-[#3a3029] transition-colors"
-                >
-                  {t("enrol")}
-                </Link>
+                  isFull={cls.isFull}
+                  label={t("enrol")}
+                  fullLabel={tb("class_full")}
+                  className="text-sm font-semibold px-5 py-2 rounded-full"
+                  activeClassName="bg-[#241e1a] text-white hover:bg-[#3a3029]"
+                />
               </div>
             </div>
           </DialogPrimitive.Popup>

@@ -53,6 +53,7 @@
     "no_classes": "No classes available yet",
     "check_back": "Check back soon",
     "spots_left": "{n} spots left",
+    "class_full": "Class full",
     "duration": "Duration: {d}",
     "students_enrolled": "{enrolled}/{max} students — {teacher}",
     "taught_by": "Teacher: {teacher}",
@@ -563,6 +564,10 @@
     "unavailable": "Captions are unavailable right now."
   },
   "session": {
+    "screenshot": "Save screenshot to class notes",
+    "screenshot_needs_share": "Screenshots work while the teacher shares their screen",
+    "screenshot_saved": "Screenshot saved to the class notes",
+    "screenshot_failed": "The screenshot could not be saved",
     "recording_badge": "Recording",
     "record_start": "Start recording",
     "record_stop": "Stop recording",
@@ -606,6 +611,9 @@
     "removed_by_teacher": "The teacher removed you from the session."
   },
   "notes": {
+    "screenshot_by": "Screenshot by {name}",
+    "screenshot_delete": "Delete screenshot",
+    "screenshot_delete_failed": "The screenshot could not be deleted",
     "title": "Session notes",
     "none": "No session notes yet. They appear after a class with captions turned on.",
     "pending": "Notes are being prepared…",

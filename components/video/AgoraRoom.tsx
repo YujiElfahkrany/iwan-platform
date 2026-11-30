@@ -27,6 +27,8 @@ import {
   Disc,
   Square,
   UserX,
+  Camera,
+  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { mustLeaveRoom, type CaptionMessage, type PlatformLocale, type RoomMessage } from "@/lib/captions";
@@ -35,6 +37,7 @@ import { groupParticipants } from "@/lib/screenShare";
 import { useScreenShare } from "./useScreenShare";
 import { useAnnotations } from "./useAnnotations";
 import { ScreenTile } from "./ScreenTile";
+import { captureScreenFrame } from "./captureScreenFrame";
 import { useRtmChannel } from "./useRtmChannel";
 import { useCaptions } from "./useCaptions";
 import { CaptionsOverlay } from "./CaptionsOverlay";
@@ -298,6 +301,34 @@ function Room({
 
   const isRecording = recorder.state === "recording" || recorder.state === "stopping";
 
+  // --- Screenshot into the class notes -----------------------------------
+  // Only the teacher's shared screen can be kept, so the button works only
+  // while that screen is up: our own share for the teacher, theirs for others.
+  const teacherScreen = isTeacher
+    ? screenTrack
+    : (participants.find((person) => person.id === teacherUid)?.screen?.videoTrack ?? null);
+  const [savingScreenshot, setSavingScreenshot] = useState(false);
+
+  async function takeScreenshot() {
+    const track = safeMediaTrack(teacherScreen);
+    if (!track || savingScreenshot) return;
+    setSavingScreenshot(true);
+    try {
+      const picture = await captureScreenFrame(track, strokesRef.current[teacherUid] ?? NO_STROKES);
+      const form = new FormData();
+      form.set("bookingId", bookingId);
+      form.set("file", picture, "screenshot.jpg");
+      const res = await fetch("/api/session-screenshots", { method: "POST", body: form });
+      if (!res.ok) throw new Error(`Screenshot upload failed: ${res.status}`);
+      toast.success(t("screenshot_saved"));
+    } catch (err) {
+      console.error(err);
+      toast.error(t("screenshot_failed"));
+    } finally {
+      setSavingScreenshot(false);
+    }
+  }
+
   // Tell the room whenever our recording starts or stops.
   const publishedRecording = useRef<boolean | null>(null);
   useEffect(() => {
@@ -477,6 +508,18 @@ function Room({
           <MonitorUp className="h-5 w-5" />
         </ControlButton>
 
+        {/* Notes exist for group classes only, so the button does too */}
+        {isClass && (
+          <ControlButton
+            active
+            disabled={!teacherScreen || savingScreenshot}
+            onClick={() => void takeScreenshot()}
+            label={teacherScreen ? t("screenshot") : t("screenshot_needs_share")}
+          >
+            {savingScreenshot ? <Loader2 className="h-5 w-5 animate-spin" /> : <Camera className="h-5 w-5" />}
+          </ControlButton>
+        )}
+
         {/* Captions: one button opens the settings panel above the row */}
         <div>
           <ControlButton
@@ -540,11 +583,13 @@ function Room({
 
 function ControlButton({
   active,
+  disabled = false,
   onClick,
   label,
   children,
 }: {
   active: boolean;
+  disabled?: boolean;
   onClick: () => void;
   label: string;
   children: React.ReactNode;
@@ -552,9 +597,10 @@ function ControlButton({
   return (
     <button
       onClick={onClick}
+      disabled={disabled}
       aria-label={label}
       title={label}
-      className={`h-11 w-11 flex items-center justify-center rounded-full transition-colors ${
+      className={`h-11 w-11 flex items-center justify-center rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
         active
           ? "bg-white/10 hover:bg-white/20 text-white"
           : "bg-white text-slate-900 hover:bg-white/80"

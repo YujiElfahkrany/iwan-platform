@@ -652,7 +652,7 @@ export default function TeacherClassesPage() {
                 <div className="h-1.5 rounded-full bg-muted overflow-hidden">
                   <div className="h-full bg-primary rounded-full" style={{ width: `${(cls.enrolledStudents.length / cls.maxStudents) * 100}%` }} />
                 </div>
-                <ClassSessionNotes classId={cls._id} />
+                <ClassSessionNotes classId={cls._id} canDeleteScreenshots />
               </CardContent>
             </Card>
           ))}

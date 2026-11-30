@@ -24,6 +24,8 @@ export interface PublicClass {
   price: number | null;
   maxStudents: number;
   enrolledCount: number;
+  /** Every seat is taken: still shown, but not open to enrol. */
+  isFull: boolean;
   totalSessions: number;
   curriculumCount: number;
   imageUpdatedAt: string | null;
@@ -39,6 +41,9 @@ const SUBJECT_MAP: Record<string, string[]> = {
   arabic: ["عرب", "arabic"],
   tafseer: ["تفسير", "tafseer"],
 };
+
+/** Running classes; finished and cancelled ones are not shown to visitors. */
+const PUBLIC_STATUSES = ["open", "full"];
 
 export const SUBJECT_KEYS = Object.keys(SUBJECT_MAP);
 
@@ -59,6 +64,7 @@ interface ClassDoc {
   price: number;
   maxStudents: number;
   enrolledStudents: unknown[];
+  status: string;
   totalSessions?: number;
   curriculum?: unknown[];
   imageUpdatedAt?: Date;
@@ -77,6 +83,7 @@ function toPublicClass(cls: ClassDoc, teacherName: string, viewer: Viewer): Publ
     price: canSeeTeacherPrices(viewer, cls.teacherId.toString()) ? studentClassPrice(cls.price) : null,
     maxStudents: cls.maxStudents,
     enrolledCount: cls.enrolledStudents.length,
+    isFull: cls.status === "full",
     totalSessions: cls.totalSessions ?? 0,
     curriculumCount: cls.curriculum?.length ?? 0,
     imageUpdatedAt: cls.imageUpdatedAt ? cls.imageUpdatedAt.toISOString() : null,
@@ -84,13 +91,15 @@ function toPublicClass(cls: ClassDoc, teacherName: string, viewer: Viewer): Publ
 }
 
 /**
- * Open classes, newest start first, optionally narrowed to one subject.
+ * Classes a visitor can browse, earliest start first, optionally narrowed to
+ * one subject. Full ones are included so a class does not vanish from the site
+ * the moment its last seat goes.
  * The viewer decides which prices come back, so it is not optional.
  */
 export async function listPublicClasses(viewer: Viewer, subject?: string): Promise<PublicClass[]> {
   try {
     await connectDB();
-    const filter: Record<string, unknown> = { status: "open" };
+    const filter: Record<string, unknown> = { status: { $in: PUBLIC_STATUSES } };
     if (subject) filter.subject = { $regex: buildRegex(subject) };
 
     const classes = await Class.find(filter).sort({ startTime: 1 }).limit(50).lean<ClassDoc[]>();
@@ -115,7 +124,7 @@ export async function getPublicClass(id: string, viewer: Viewer): Promise<Public
   await connectDB();
   const cls = await Class.findOne({
     _id: id,
-    status: { $in: ["open", "full"] },
+    status: { $in: PUBLIC_STATUSES },
   }).lean<ClassDoc | null>();
   if (!cls) return null;
   const teacher = await User.findById(cls.teacherId, { name: 1 }).lean<{ name?: string } | null>();

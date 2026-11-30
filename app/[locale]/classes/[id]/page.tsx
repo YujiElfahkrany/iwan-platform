@@ -9,6 +9,7 @@ import { LocalDate } from "@/components/LocalDate";
 import { ShareClassButton } from "@/components/class/ShareClassButton";
 import { auth } from "@/lib/auth";
 import { classImagePath } from "@/lib/classArt";
+import { EnrolLink } from "@/components/class/EnrolLink";
 import { getPublicClass } from "@/lib/publicClasses";
 import { formatDuration } from "@/lib/schedule";
 
@@ -124,12 +125,14 @@ export default async function ClassDetailPage({ params }: Props) {
                   ) : (
                     <span />
                   )}
-                  <Link
+                  <EnrolLink
                     href={bookHref}
-                    className="text-sm font-semibold px-5 py-2 rounded-full bg-[#241e1a] text-white hover:bg-[#3a3029] transition-colors"
-                  >
-                    {t("book_now")}
-                  </Link>
+                    isFull={cls.isFull}
+                    label={t("book_now")}
+                    fullLabel={t("class_full")}
+                    className="text-sm font-semibold px-5 py-2 rounded-full"
+                    activeClassName="bg-[#241e1a] text-white hover:bg-[#3a3029]"
+                  />
                 </div>
               </div>
             </div>

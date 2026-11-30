@@ -53,6 +53,7 @@
     "no_classes": "لا توجد فصول متاحة حالياً",
     "check_back": "تحقق مجدداً قريباً",
     "spots_left": "{n} مقعد متاح",
+    "class_full": "الفصل ممتلئ",
     "duration": "المدة: {d}",
     "students_enrolled": "{enrolled}/{max} طالب — {teacher}",
     "taught_by": "المعلم: {teacher}",
@@ -563,6 +564,10 @@
     "unavailable": "الترجمة النصية غير متوفرة حاليًا."
   },
   "session": {
+    "screenshot": "حفظ لقطة شاشة في ملاحظات الفصل",
+    "screenshot_needs_share": "لقطات الشاشة متاحة أثناء مشاركة المعلم لشاشته",
+    "screenshot_saved": "تم حفظ لقطة الشاشة في ملاحظات الفصل",
+    "screenshot_failed": "تعذّر حفظ لقطة الشاشة",
     "recording_badge": "جاري التسجيل",
     "record_start": "بدء التسجيل",
     "record_stop": "إيقاف التسجيل",
@@ -606,6 +611,9 @@
     "removed_by_teacher": "أخرجك المعلم من الجلسة."
   },
   "notes": {
+    "screenshot_by": "لقطة شاشة بواسطة {name}",
+    "screenshot_delete": "حذف لقطة الشاشة",
+    "screenshot_delete_failed": "تعذّر حذف لقطة الشاشة",
     "title": "ملاحظات الحصة",
     "none": "لا توجد ملاحظات بعد. تظهر بعد حصة تم فيها تشغيل الترجمة النصية.",
     "pending": "جارٍ تحضير الملاحظات…",

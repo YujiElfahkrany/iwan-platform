@@ -5,6 +5,7 @@ import { Users, Clock, BookOpen, Tag } from "lucide-react";
 import { getTranslations, getLocale } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { LocalDate } from "@/components/LocalDate";
+import { EnrolLink } from "@/components/class/EnrolLink";
 import { ShareClassButton } from "@/components/class/ShareClassButton";
 import { classImagePath } from "@/lib/classArt";
 import { SUBJECT_KEYS, listPublicClasses } from "@/lib/publicClasses";
@@ -174,12 +175,14 @@ export default async function ClassesPage({
                           ) : (
                             <span />
                           )}
-                          <Link
+                          <EnrolLink
                             href={bookHref}
-                            className="text-sm font-semibold px-4 py-1.5 rounded-full bg-[#241e1a] text-white hover:bg-[#3a3029] transition-colors"
-                          >
-                            {t("book_now")}
-                          </Link>
+                            isFull={cls.isFull}
+                            label={t("book_now")}
+                            fullLabel={t("class_full")}
+                            className="text-sm font-semibold px-4 py-1.5 rounded-full"
+                            activeClassName="bg-[#241e1a] text-white hover:bg-[#3a3029]"
+                          />
                         </div>
                       </div>
                     </div>

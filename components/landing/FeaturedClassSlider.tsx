@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { EnrolLink } from "@/components/class/EnrolLink";
 import { BookOpen, ChevronLeft, ChevronRight, Clock, GraduationCap, RotateCcw } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { LocalDate } from "@/components/LocalDate";
@@ -289,12 +290,14 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
                     )}
                   </div>
                   <div className="flex items-center gap-2 mt-4">
-                    <Link
+                    <EnrolLink
                       href={isSignedIn ? "/dashboard/student/classes" : "/auth/login"}
-                      className="flex-1 text-center text-sm font-semibold px-4 py-2 rounded-full bg-[#c9a961] text-[#241e1a] hover:bg-[#e0c27a] transition-colors"
-                    >
-                      {t("enrol")}
-                    </Link>
+                      isFull={cls.isFull}
+                      label={t("enrol")}
+                      fullLabel={tb("class_full")}
+                      className="flex-1 text-center text-sm font-semibold px-4 py-2 rounded-full"
+                      activeClassName="bg-[#c9a961] text-[#241e1a] hover:bg-[#e0c27a]"
+                    />
                     <button
                       type="button"
                       onClick={() => setFlipped(null)}
