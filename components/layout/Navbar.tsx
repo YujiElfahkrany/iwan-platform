@@ -15,6 +15,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { HelpLink } from "@/components/layout/HelpLink";
 
 // Language names are always shown in their own language, so they live here
 // rather than in the translation catalogs.
@@ -80,6 +81,8 @@ export function Navbar() {
           ))}
         </div>
 
+        <HelpLink className="hidden items-center gap-1.5 text-sm text-ink-soft transition-colors hover:text-burgundy md:flex" />
+
         {languageMenu}
 
         {/* Portals for visitors, dashboard and account menu once signed in */}
@@ -138,6 +141,10 @@ export function Navbar() {
                   <Link href={`/dashboard/${session.user.role}`} className="font-heading text-lg text-burgundy" onClick={() => setOpen(false)}>
                     {t("dashboard")}
                   </Link>
+                  <HelpLink
+                    className="flex items-center gap-2 font-heading text-lg text-ink-soft hover:text-burgundy"
+                    onClick={() => setOpen(false)}
+                  />
                   <button onClick={() => signOut({ callbackUrl: `/${locale}` })} className="text-start font-heading text-lg text-red-600">
                     {t("logout")}
                   </button>

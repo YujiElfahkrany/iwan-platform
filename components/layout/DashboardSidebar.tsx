@@ -22,6 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { TopUpDialog } from "@/components/student/TopUpDialog";
+import { HelpLink } from "@/components/layout/HelpLink";
 import { DASHBOARD_SECTIONS, locateDashboardPage, type NavSection } from "@/lib/dashboardNav";
 
 interface NavItem {
@@ -133,6 +134,10 @@ function SidebarContent({
         </div>
       )}
       <div className="p-4 border-t border-sidebar-border space-y-1">
+        <HelpLink
+          onClick={onLinkClick}
+          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors w-full"
+        />
         {homeLink}
         <Button
           variant="ghost"

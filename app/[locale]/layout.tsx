@@ -5,7 +5,6 @@ import { routing } from "@/i18n/routing";
 import { SessionProvider } from "@/components/session-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Suspense } from "react";
-import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 
 export default async function LocaleLayout({
@@ -31,7 +30,6 @@ export default async function LocaleLayout({
           <NavigationProgress />
         </Suspense>
         {children}
-        <WhatsAppButton />
         <Toaster richColors position={dir === "rtl" ? "top-left" : "top-right"} />
       </SessionProvider>
     </NextIntlClientProvider>
