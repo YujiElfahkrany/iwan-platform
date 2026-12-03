@@ -45,7 +45,7 @@ import { CaptionsMenu, readStoredSpokenLocale } from "./CaptionsMenu";
 import { useSessionRecorder, type CompositeSources } from "./useSessionRecorder";
 import RecordingIndicator from "./RecordingIndicator";
 import { useTranscriptSaver } from "./useTranscriptSaver";
-import { useRoomNames } from "./useRoomNames";
+import { useRoomPeople } from "./useRoomPeople";
 import { ConfirmButton } from "./ConfirmButton";
 import { TileFrame, type TileModeration } from "./TileFrame";
 
@@ -166,11 +166,12 @@ function Room({
   const remoteUsers = useRemoteUsers();
   // One entry per person: their camera and, while they share, their screen.
   const participants = groupParticipants(remoteUsers, uid);
-  const names = useRoomNames(
+  const people = useRoomPeople(
     bookingId,
     participants.map((person) => person.id),
   );
-  const nameOf = (id: string) => names[id] ?? t("participant");
+  const nameOf = (id: string) => people[id]?.name ?? t("participant");
+  const avatarOf = (id: string) => people[id]?.avatar ?? null;
   // Each viewer pins one tile on their own screen; nothing goes to the room.
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const togglePin = (id: string) => setPinnedId((current) => (current === id ? null : id));
@@ -409,6 +410,10 @@ function Room({
           <TileFrame
             key={uid}
             name={`${displayName} (${t("you")})${screenOn ? ` — ${t("sharing_screen")}` : ""}`}
+            avatarName={displayName}
+            avatar={avatarOf(uid)}
+            // A shared screen fills the tile, so the photo is only for a bare camera tile.
+            cameraOff={!screenOn && (!cameraOn || hasCamera === false || Boolean(cameraError))}
             micOff={!micOn}
             pinned={layout.pinned === uid}
             onTogglePin={() => togglePin(uid)}
@@ -451,6 +456,9 @@ function Room({
             <TileFrame
               key={person.id}
               name={`${nameOf(person.id)}${person.screen ? ` — ${t("sharing_screen")}` : ""}`}
+              avatarName={nameOf(person.id)}
+              avatar={avatarOf(person.id)}
+              cameraOff={!person.screen && person.camera?.hasVideo !== true}
               micOff={person.camera?.hasAudio !== true}
               pinned={layout.pinned === person.id}
               onTogglePin={() => togglePin(person.id)}

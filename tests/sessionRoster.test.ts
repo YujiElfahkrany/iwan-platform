@@ -1,18 +1,19 @@
-// Names shown on the video tiles (lib/sessionRoster.ts). A mistake here shows
-// the wrong person's name, or names from another class.
+// Names and photos shown on the video tiles (lib/sessionRoster.ts). A mistake
+// here shows the wrong person, or people from another class.
 import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose from "mongoose";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { Booking } from "@/models/Booking";
 import { User } from "@/models/User";
-import { listRoomNames } from "@/lib/sessionRoster";
+import { listRoomPeople } from "@/lib/sessionRoster";
 
 let mongod: MongoMemoryServer;
 const ROOM = "iwan-class-room1";
 
-async function makeUser(name: string, role = "student") {
+async function makeUser(name: string, role = "student", avatar?: string) {
   const user = await User.create({
     name,
+    avatar,
     email: `${name.toLowerCase()}@example.com`,
     passwordHash: "x",
     role,
@@ -47,20 +48,20 @@ beforeEach(async () => {
   await User.deleteMany({});
 });
 
-describe("listRoomNames", () => {
-  it("names the teacher and every confirmed student of the room", async () => {
+describe("listRoomPeople", () => {
+  it("names the teacher and every confirmed student of the room, with photos", async () => {
     const teacher = await makeUser("Huda", "teacher");
-    const amal = await makeUser("Amal");
+    const amal = await makeUser("Amal", "student", "data:image/jpeg;base64,AAA");
     const omar = await makeUser("Omar");
     await makeBooking(amal, teacher);
     await makeBooking(omar, teacher);
 
-    const names = await listRoomNames(ROOM);
+    const people = await listRoomPeople(ROOM);
 
-    expect(names).toEqual({
-      [teacher.toString()]: "Huda",
-      [amal.toString()]: "Amal",
-      [omar.toString()]: "Omar",
+    expect(people).toEqual({
+      [teacher.toString()]: { name: "Huda", avatar: null },
+      [amal.toString()]: { name: "Amal", avatar: "data:image/jpeg;base64,AAA" },
+      [omar.toString()]: { name: "Omar", avatar: null },
     });
   });
 
@@ -71,7 +72,7 @@ describe("listRoomNames", () => {
     const gone = await makeUser("Gone");
     await makeBooking(gone, teacher, { status: "cancelled" });
 
-    expect(await listRoomNames(ROOM)).toEqual({});
+    expect(await listRoomPeople(ROOM)).toEqual({});
   });
 
   it("leaves out people from another room", async () => {
@@ -79,6 +80,6 @@ describe("listRoomNames", () => {
     const other = await makeUser("Other");
     await makeBooking(other, teacher, { meetingRoomName: "iwan-class-room2" });
 
-    expect(await listRoomNames(ROOM)).toEqual({});
+    expect(await listRoomPeople(ROOM)).toEqual({});
   });
 });

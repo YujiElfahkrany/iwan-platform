@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { MicOff, Pin, PinOff, UserX, VideoOff } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ConfirmButton } from "./ConfirmButton";
 
 /** What the teacher can do to one student's tile. */
@@ -18,11 +19,15 @@ const SMALL_BUTTON =
   "h-8 min-w-8 flex items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80 disabled:opacity-40 disabled:cursor-not-allowed";
 
 /**
- * One person's tile: their video, their name, whether their microphone is
- * off, a pin button for everybody, and the teacher's controls on a student.
+ * One person's tile: their video (or their photo while the camera is off),
+ * their name, whether their microphone is off, a pin button for everybody,
+ * and the teacher's controls on a student.
  */
 export function TileFrame({
   name,
+  avatarName,
+  avatar,
+  cameraOff,
   micOff,
   pinned,
   onTogglePin,
@@ -31,6 +36,10 @@ export function TileFrame({
   children,
 }: {
   name: string;
+  /** The bare name, for the photo's first-letter fallback. */
+  avatarName: string;
+  avatar: string | null;
+  cameraOff: boolean;
   micOff: boolean;
   pinned: boolean;
   onTogglePin: () => void;
@@ -43,6 +52,18 @@ export function TileFrame({
   return (
     <div className={`relative rounded-xl overflow-hidden bg-[#221d17] ${className}`}>
       {children}
+      {/* Covers the black video while the camera is off; the players stay
+          mounted underneath because they also play the person's sound. */}
+      {cameraOff && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#221d17]">
+          <Avatar className="size-[min(40%,8rem)] after:hidden">
+            {avatar && <AvatarImage src={avatar} alt="" />}
+            <AvatarFallback className="bg-burgundy text-paper text-[clamp(1rem,4vw,2.5rem)]">
+              {avatarName.trim().charAt(0).toUpperCase() || "?"}
+            </AvatarFallback>
+          </Avatar>
+        </div>
+      )}
       <span className="absolute bottom-2 start-2 z-20 flex max-w-[calc(100%-1rem)] items-center gap-1 px-2 py-0.5 rounded bg-black/50 text-white text-xs">
         {micOff && <MicOff className="h-3 w-3 shrink-0 text-red-400" aria-label={t("mic_off_label")} />}
         <span className="truncate">{name}</span>

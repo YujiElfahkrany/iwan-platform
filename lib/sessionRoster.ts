@@ -1,16 +1,23 @@
-// Who is who in a session room: the names everybody in the room sees on the
-// video tiles and in the recording. A class has many bookings sharing one
+// Who is who in a session room: the names and photos everybody in the room
+// sees on the video tiles (the photo while a camera is off), and the names in
+// the recording. A class has many bookings sharing one
 // room, so the room's people are the students of its confirmed bookings plus
 // the teacher.
 import mongoose from "mongoose";
 import { Booking } from "@/models/Booking";
 import { User } from "@/models/User";
 
-/** User id → display name. Names only: a classmate's e-mail or phone number
- *  is none of the room's business. */
-export type RoomNames = Record<string, string>;
+/** What the room shows of one person. Name and photo only: a classmate's
+ *  e-mail or phone number is none of the room's business. */
+export interface RoomPerson {
+  name: string;
+  avatar: string | null;
+}
 
-export async function listRoomNames(meetingRoomName: string): Promise<RoomNames> {
+/** User id → that person. */
+export type RoomPeople = Record<string, RoomPerson>;
+
+export async function listRoomPeople(meetingRoomName: string): Promise<RoomPeople> {
   const bookings = await Booking.find({ meetingRoomName, status: "confirmed" })
     .select("studentId teacherId")
     .lean<{ studentId: mongoose.Types.ObjectId; teacherId: mongoose.Types.ObjectId }[]>();
@@ -21,7 +28,9 @@ export async function listRoomNames(meetingRoomName: string): Promise<RoomNames>
   }
   if (ids.size === 0) return {};
   const users = await User.find({ _id: { $in: [...ids] } })
-    .select("name")
-    .lean<{ _id: mongoose.Types.ObjectId; name: string }[]>();
-  return Object.fromEntries(users.map((user) => [user._id.toString(), user.name]));
+    .select("name avatar")
+    .lean<{ _id: mongoose.Types.ObjectId; name: string; avatar?: string }[]>();
+  return Object.fromEntries(
+    users.map((user) => [user._id.toString(), { name: user.name, avatar: user.avatar || null }]),
+  );
 }
