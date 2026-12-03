@@ -635,7 +635,15 @@
     "remove_participant": "Remove from the room",
     "remove_participant_confirm": "Press again to remove",
     "ended_by_teacher": "The teacher ended the session.",
-    "removed_by_teacher": "The teacher removed you from the session."
+    "removed_by_teacher": "The teacher removed you from the session.",
+    "participant": "Participant",
+    "pin": "Pin to the main view",
+    "unpin": "Unpin",
+    "mic_off_label": "Microphone off",
+    "mute_participant": "Turn off their microphone",
+    "camera_off_participant": "Turn off their camera",
+    "muted_by_teacher": "The teacher turned off your microphone. You can turn it back on.",
+    "camera_off_by_teacher": "The teacher turned off your camera. You can turn it back on."
   },
   "notes": {
     "screenshot_by": "Screenshot by {name}",

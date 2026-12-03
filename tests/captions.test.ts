@@ -5,6 +5,7 @@
 // covered by the manual QA checklist in the feature doc instead.
 import { describe, expect, it } from "vitest";
 import {
+  deviceToTurnOff,
   applyCaption,
   buildCaptionMessage,
   CAPTION_TTL_MS,
@@ -237,10 +238,19 @@ describe("moderation messages", () => {
     expect(parseRoomMessage(JSON.stringify(remove))).toEqual(remove);
   });
 
+  it("round-trips the teacher turning off one person's microphone or camera", () => {
+    const mute = { v: 1, type: "moderation", op: "mute-mic", target: "student-1" };
+    const cameraOff = { v: 1, type: "moderation", op: "camera-off", target: "student-1" };
+
+    expect(parseRoomMessage(JSON.stringify(mute))).toEqual(mute);
+    expect(parseRoomMessage(JSON.stringify(cameraOff))).toEqual(cameraOff);
+  });
+
   it.each([
     ["unknown operation", { v: 1, type: "moderation", op: "mute" }],
     ["remove without a target", { v: 1, type: "moderation", op: "remove" }],
     ["empty target", { v: 1, type: "moderation", op: "remove", target: "" }],
+    ["mute without a target", { v: 1, type: "moderation", op: "mute-mic" }],
     ["target too long to be a user id", { v: 1, type: "moderation", op: "remove", target: "x".repeat(65) }],
   ])("rejects %s", (_name, bad) => {
     expect(parseRoomMessage(JSON.stringify(bad))).toBeNull();
@@ -257,6 +267,12 @@ describe("mustLeaveRoom", () => {
     expect(mustLeaveRoom(end, "teacher", "teacher", "teacher")).toBe(false);
   });
 
+  // A mute aimed at someone must never send them out of the room.
+  it("does not send anyone out for a mute or camera-off", () => {
+    const muteS1 = { v: 1, type: "moderation", op: "mute-mic", target: "s1" } as const;
+    expect(mustLeaveRoom(muteS1, "teacher", "teacher", "s1")).toBe(false);
+  });
+
   it("sends out only the person the teacher removed", () => {
     expect(mustLeaveRoom(removeS1, "teacher", "teacher", "s1")).toBe(true);
     expect(mustLeaveRoom(removeS1, "teacher", "teacher", "s2")).toBe(false);
@@ -267,5 +283,33 @@ describe("mustLeaveRoom", () => {
     // close the class or throw a classmate out.
     expect(mustLeaveRoom(end, "s2", "teacher", "s1")).toBe(false);
     expect(mustLeaveRoom(removeS1, "s2", "teacher", "s1")).toBe(false);
+  });
+});
+
+describe("deviceToTurnOff", () => {
+  const muteS1 = { v: 1, type: "moderation", op: "mute-mic", target: "s1" } as const;
+  const cameraOffS1 = { v: 1, type: "moderation", op: "camera-off", target: "s1" } as const;
+  const removeS1 = { v: 1, type: "moderation", op: "remove", target: "s1" } as const;
+
+  it("turns off the device the teacher named, on the named person only", () => {
+    expect(deviceToTurnOff(muteS1, "teacher", "teacher", "s1")).toBe("mic");
+    expect(deviceToTurnOff(cameraOffS1, "teacher", "teacher", "s1")).toBe("camera");
+    expect(deviceToTurnOff(muteS1, "teacher", "teacher", "s2")).toBeNull();
+  });
+
+  it("ignores a message that does not come from the teacher", () => {
+    // Otherwise any student could silence a classmate.
+    expect(deviceToTurnOff(muteS1, "s2", "teacher", "s1")).toBeNull();
+  });
+
+  it("never acts on the teacher", () => {
+    const muteTeacher = { ...muteS1, target: "teacher" };
+    expect(deviceToTurnOff(muteTeacher, "teacher", "teacher", "teacher")).toBeNull();
+  });
+
+  // Removing is handled by mustLeaveRoom; here it must not also mute.
+  it("leaves devices alone for remove and end", () => {
+    expect(deviceToTurnOff(removeS1, "teacher", "teacher", "s1")).toBeNull();
+    expect(deviceToTurnOff({ v: 1, type: "moderation", op: "end" }, "teacher", "teacher", "s1")).toBeNull();
   });
 });

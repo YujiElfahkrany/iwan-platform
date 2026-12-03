@@ -635,7 +635,15 @@
     "remove_participant": "إخراج من الغرفة",
     "remove_participant_confirm": "اضغط مرة أخرى للإخراج",
     "ended_by_teacher": "أنهى المعلم الجلسة.",
-    "removed_by_teacher": "أخرجك المعلم من الجلسة."
+    "removed_by_teacher": "أخرجك المعلم من الجلسة.",
+    "participant": "مشارك",
+    "pin": "تثبيت في العرض الرئيسي",
+    "unpin": "إلغاء التثبيت",
+    "mic_off_label": "الميكروفون مغلق",
+    "mute_participant": "إغلاق الميكروفون الخاص به",
+    "camera_off_participant": "إغلاق الكاميرا الخاصة به",
+    "muted_by_teacher": "أغلق المعلم الميكروفون الخاص بك. يمكنك تشغيله مرة أخرى.",
+    "camera_off_by_teacher": "أغلق المعلم الكاميرا الخاصة بك. يمكنك تشغيلها مرة أخرى."
   },
   "notes": {
     "screenshot_by": "لقطة شاشة بواسطة {name}",

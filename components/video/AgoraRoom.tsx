@@ -26,14 +26,14 @@ import {
   Captions as CaptionsIcon,
   Disc,
   Square,
-  UserX,
   Camera,
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { mustLeaveRoom, type CaptionMessage, type PlatformLocale, type RoomMessage } from "@/lib/captions";
+import { deviceToTurnOff, mustLeaveRoom, type CaptionMessage, type PlatformLocale, type RoomMessage } from "@/lib/captions";
 import type { DrawMessage, Mark } from "@/lib/annotations";
 import { groupParticipants } from "@/lib/screenShare";
+import { arrangeTiles, gridColumns } from "@/lib/roomLayout";
 import { useScreenShare } from "./useScreenShare";
 import { useAnnotations } from "./useAnnotations";
 import { ScreenTile } from "./ScreenTile";
@@ -45,6 +45,9 @@ import { CaptionsMenu, readStoredSpokenLocale } from "./CaptionsMenu";
 import { useSessionRecorder, type CompositeSources } from "./useSessionRecorder";
 import RecordingIndicator from "./RecordingIndicator";
 import { useTranscriptSaver } from "./useTranscriptSaver";
+import { useRoomNames } from "./useRoomNames";
+import { ConfirmButton } from "./ConfirmButton";
+import { TileFrame, type TileModeration } from "./TileFrame";
 
 export interface AgoraRoomProps {
   appId: string;
@@ -72,8 +75,6 @@ const LOCAL_INSET_CONFIG: VideoPlayerConfig = { fit: "cover", mirror: true };
 // The camera preview is mirrored, which is how people expect to see themselves.
 const LOCAL_CAMERA_CONFIG: VideoPlayerConfig = { fit: "contain", mirror: true };
 const NO_STROKES: readonly Mark[] = [];
-/** How long a button that asks "are you sure?" waits for the second press. */
-const CONFIRM_WINDOW_MS = 4000;
 
 /**
  * The raw media track behind an Agora track, or null if it cannot be read.
@@ -165,6 +166,14 @@ function Room({
   const remoteUsers = useRemoteUsers();
   // One entry per person: their camera and, while they share, their screen.
   const participants = groupParticipants(remoteUsers, uid);
+  const names = useRoomNames(
+    bookingId,
+    participants.map((person) => person.id),
+  );
+  const nameOf = (id: string) => names[id] ?? t("participant");
+  // Each viewer pins one tile on their own screen; nothing goes to the room.
+  const [pinnedId, setPinnedId] = useState<string | null>(null);
+  const togglePin = (id: string) => setPinnedId((current) => (current === id ? null : id));
 
   // --- Pen drawings on shared screens ------------------------------------
   const annotations = useAnnotations(uid);
@@ -204,6 +213,15 @@ function Room({
       if (msg.type === "moderation") {
         if (mustLeaveRoom(msg, publisherId, teacherUid, uid)) {
           forcedOutRef.current?.(msg.op === "end" ? "ended" : "removed");
+          return;
+        }
+        const device = deviceToTurnOff(msg, publisherId, teacherUid, uid);
+        if (device === "mic") {
+          setMicOn(false);
+          toast.info(t("muted_by_teacher"));
+        } else if (device === "camera") {
+          setCameraOn(false);
+          toast.info(t("camera_off_by_teacher"));
         }
         return;
       }
@@ -217,7 +235,7 @@ function Room({
       if (publisherId === uid) return;
       ingestRef.current?.(publisherId, msg);
     },
-    [uid, teacherUid, ingestDrawing]
+    [uid, teacherUid, ingestDrawing, t]
   );
 
   const { publish, connected: roomChannelUp, failed: rtmFailed } = useRtmChannel({
@@ -283,11 +301,11 @@ function Room({
           person.screen
             ? {
                 track: safeMediaTrack(person.screen.videoTrack),
-                label: person.id,
+                label: `${nameOf(person.id)} — ${t("sharing_screen")}`,
                 inset: safeMediaTrack(person.camera?.videoTrack),
                 getStrokes: () => strokesRef.current[person.id] ?? NO_STROKES,
               }
-            : { track: safeMediaTrack(person.camera?.videoTrack), label: person.id },
+            : { track: safeMediaTrack(person.camera?.videoTrack), label: nameOf(person.id) },
         ),
       ],
       audio: [
@@ -363,16 +381,40 @@ function Room({
     void leave();
   }
 
-  const tileCount = participants.length + 1;
-  const gridCols =
-    tileCount === 1 ? "grid-cols-1" : tileCount <= 4 ? "grid-cols-2" : "grid-cols-3";
+  function moderationFor(person: (typeof participants)[number]): TileModeration | null {
+    if (!canModerate) return null;
+    return {
+      micOn: person.camera?.hasAudio === true,
+      cameraOn: person.camera?.hasVideo === true,
+      onMuteMic: () => publish({ v: 1, type: "moderation", op: "mute-mic", target: person.id }),
+      onCameraOff: () => publish({ v: 1, type: "moderation", op: "camera-off", target: person.id }),
+      onRemove: () => publish({ v: 1, type: "moderation", op: "remove", target: person.id }),
+    };
+  }
+
+  const layout = arrangeTiles([uid, ...participants.map((person) => person.id)], pinnedId);
+  const columns = gridColumns(layout.others.length);
+  // One container for both views, so switching never remounts the players.
+  const containerClass = layout.pinned
+    ? "h-full flex flex-wrap content-start gap-2 overflow-y-auto"
+    : `h-full grid ${columns === 1 ? "grid-cols-1" : columns === 2 ? "grid-cols-2" : "grid-cols-3"} auto-rows-fr gap-2`;
+  const tileClass = (id: string) =>
+    !layout.pinned ? "" : id === layout.pinned ? "order-first basis-full h-[calc(100%-7.5rem)]" : "h-28 w-40 shrink-0";
 
   return (
     <div className="h-full flex flex-col gap-2">
       {/* Video area — the relative parent that captions and the badge sit over */}
       <div className="relative flex-1 min-h-0">
-        <div className={`h-full grid ${gridCols} auto-rows-fr gap-2`}>
-          <div className="relative rounded-xl overflow-hidden bg-[#221d17]">
+        <div className={containerClass}>
+          <TileFrame
+            key={uid}
+            name={`${displayName} (${t("you")})${screenOn ? ` — ${t("sharing_screen")}` : ""}`}
+            micOff={!micOn}
+            pinned={layout.pinned === uid}
+            onTogglePin={() => togglePin(uid)}
+            moderation={null}
+            className={tileClass(uid)}
+          >
             {screenTrack ? (
               <ScreenTile
                 owner={uid}
@@ -404,12 +446,17 @@ function Room({
             )}
             {/* Not rendered — applies mic mute (disabled) without playing our own audio */}
             <LocalAudioTrack track={localMicrophoneTrack} play={false} disabled={!micOn} />
-            <span className="absolute bottom-2 start-2 z-20 max-w-[calc(100%-1rem)] truncate px-2 py-0.5 rounded bg-black/50 text-white text-xs">
-              {displayName} ({t("you")}){screenOn ? ` — ${t("sharing_screen")}` : ""}
-            </span>
-          </div>
+          </TileFrame>
           {participants.map((person) => (
-            <div key={person.id} className="relative rounded-xl overflow-hidden bg-[#221d17]">
+            <TileFrame
+              key={person.id}
+              name={`${nameOf(person.id)}${person.screen ? ` — ${t("sharing_screen")}` : ""}`}
+              micOff={person.camera?.hasAudio !== true}
+              pinned={layout.pinned === person.id}
+              onTogglePin={() => togglePin(person.id)}
+              moderation={moderationFor(person)}
+              className={tileClass(person.id)}
+            >
               {person.screen ? (
                 <ScreenTile
                   owner={person.id}
@@ -436,17 +483,7 @@ function Room({
                   <RemoteUser user={person.camera} videoPlayerConfig={REMOTE_VIDEO_CONFIG} className="h-full w-full" />
                 )
               )}
-              {canModerate && (
-                <ConfirmButton
-                  label={t("remove_participant")}
-                  confirmLabel={t("remove_participant_confirm")}
-                  onConfirm={() => publish({ v: 1, type: "moderation", op: "remove", target: person.id })}
-                  className="absolute bottom-2 end-2 z-20 h-8 min-w-8 bg-black/60 hover:bg-red-600"
-                >
-                  <UserX className="h-4 w-4 shrink-0" />
-                </ConfirmButton>
-              )}
-            </div>
+            </TileFrame>
           ))}
         </div>
 
@@ -607,55 +644,6 @@ function ControlButton({
       }`}
     >
       {children}
-    </button>
-  );
-}
-
-/**
- * A button for something that cannot be taken back: the first press only asks
- * (the button grows to show the question), a second press within a few seconds
- * does it, and otherwise the button goes back to rest.
- */
-function ConfirmButton({
-  label,
-  confirmLabel,
-  onConfirm,
-  showLabel = false,
-  className,
-  children,
-}: {
-  label: string;
-  confirmLabel: string;
-  onConfirm: () => void;
-  /** Show the label next to the icon at rest too, not only as a tooltip. */
-  showLabel?: boolean;
-  className: string;
-  children: React.ReactNode;
-}) {
-  const [armed, setArmed] = useState(false);
-
-  useEffect(() => {
-    if (!armed) return;
-    const timer = setTimeout(() => setArmed(false), CONFIRM_WINDOW_MS);
-    return () => clearTimeout(timer);
-  }, [armed]);
-
-  const text = armed ? confirmLabel : showLabel ? label : null;
-
-  return (
-    <button
-      onClick={() => {
-        if (armed) onConfirm();
-        setArmed(!armed);
-      }}
-      aria-label={armed ? confirmLabel : label}
-      title={armed ? confirmLabel : label}
-      className={`flex items-center justify-center gap-1.5 rounded-full text-white text-xs font-semibold transition-colors ${
-        text ? "px-3" : ""
-      } ${armed ? "!bg-red-600" : ""} ${className}`}
-    >
-      {children}
-      {text && <span>{text}</span>}
     </button>
   );
 }

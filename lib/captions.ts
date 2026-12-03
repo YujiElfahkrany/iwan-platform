@@ -46,13 +46,18 @@ export interface RecordingMessage {
   active: boolean;
 }
 
+/** Teacher commands aimed at one person: send them out, or turn off their
+ *  microphone or camera. */
+export const TARGETED_MODERATION_OPS = ["remove", "mute-mic", "camera-off"] as const;
+export type TargetedModerationOp = (typeof TARGETED_MODERATION_OPS)[number];
+
 /**
- * The teacher closing the room for everybody, or sending one person out of it.
+ * The teacher closing the room for everybody, or acting on one person.
  * Receivers act on it only when it comes from the booking's teacher.
  */
 export type ModerationMessage =
   | { v: 1; type: "moderation"; op: "end" }
-  | { v: 1; type: "moderation"; op: "remove"; /** User id of the person sent out. */ target: string };
+  | { v: 1; type: "moderation"; op: TargetedModerationOp; /** User id of the person acted on. */ target: string };
 
 /** Longest user id accepted in a moderation message. */
 const MAX_TARGET_LENGTH = 64;
@@ -72,7 +77,26 @@ export function mustLeaveRoom(
   viewerUid: string,
 ): boolean {
   if (publisherId !== teacherUid || viewerUid === teacherUid) return false;
-  return msg.op === "end" || msg.target === viewerUid;
+  return msg.op === "end" || (msg.op === "remove" && msg.target === viewerUid);
+}
+
+/**
+ * Which of this viewer's devices a moderation message turns off, if any.
+ * Same trust rule as leaving: only the teacher's word counts, and never on
+ * the teacher themselves. The command only turns devices off; turning them
+ * back on stays the viewer's own choice.
+ */
+export function deviceToTurnOff(
+  msg: ModerationMessage,
+  publisherId: string,
+  teacherUid: string,
+  viewerUid: string,
+): "mic" | "camera" | null {
+  if (publisherId !== teacherUid || viewerUid === teacherUid) return null;
+  if (msg.op === "end" || msg.target !== viewerUid) return null;
+  if (msg.op === "mute-mic") return "mic";
+  if (msg.op === "camera-off") return "camera";
+  return null;
 }
 
 export function buildCaptionMessage(opts: {
@@ -152,13 +176,12 @@ export function parseRoomMessage(raw: unknown): RoomMessage | null {
 
   if (msg.type === "moderation") {
     if (msg.op === "end") return { v: 1, type: "moderation", op: "end" };
-    if (msg.op === "remove") {
-      if (typeof msg.target !== "string" || msg.target.length === 0 || msg.target.length > MAX_TARGET_LENGTH) {
-        return null;
-      }
-      return { v: 1, type: "moderation", op: "remove", target: msg.target };
+    const op = TARGETED_MODERATION_OPS.find((known) => known === msg.op);
+    if (!op) return null;
+    if (typeof msg.target !== "string" || msg.target.length === 0 || msg.target.length > MAX_TARGET_LENGTH) {
+      return null;
     }
-    return null;
+    return { v: 1, type: "moderation", op, target: msg.target };
   }
 
   if (msg.type === "draw") return parseDrawMessage(msg);
