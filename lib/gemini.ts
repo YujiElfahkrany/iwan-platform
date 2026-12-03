@@ -3,6 +3,7 @@
 // the answer live in lib/sessionNotes.ts, the batching in lib/sessionNotesSweep.ts.
 // Keep it thin: this file is not unit-testable without a real API key.
 import { PLATFORM_LOCALES } from "@/lib/captions";
+import { countUsage } from "@/lib/usageCounter";
 
 /**
  * Free tier for this model: 10 requests/minute, 250 requests/day.
@@ -43,6 +44,8 @@ export async function generateSessionNotes(prompt: string): Promise<unknown> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("Gemini is not configured: set GEMINI_API_KEY");
 
+  // Every request counts against the daily cap, answered or not.
+  await countUsage("gemini");
   const res = await fetch(ENDPOINT, {
     method: "POST",
     headers: {
@@ -86,6 +89,8 @@ export async function generateArtBrief(prompt: string): Promise<unknown> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("Gemini is not configured: set GEMINI_API_KEY");
 
+  // Every request counts against the daily cap, answered or not.
+  await countUsage("gemini");
   const res = await fetch(ENDPOINT, {
     method: "POST",
     headers: {

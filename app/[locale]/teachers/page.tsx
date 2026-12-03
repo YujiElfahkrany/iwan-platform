@@ -11,6 +11,7 @@ import { EnrolLink } from "@/components/class/EnrolLink";
 import { isOtherTeacher, studentClassPrice, type PriceViewer } from "@/lib/pricing";
 import { auth } from "@/lib/auth";
 import { LocalDate } from "@/components/LocalDate";
+import { Price } from "@/components/money/ViewerCurrency";
 
 const SUBJECT_MAP: Record<string, string[]> = {
   quran:   ["القرآن", "quran"],
@@ -252,7 +253,7 @@ export default async function TeachersPage({
                           </div>
                           {teacher.hourlyRate !== null && teacher.hourlyRate > 0 && (
                             <span className="text-sm font-bold text-[#7a2e3f]">
-                              {teacher.hourlyRate} {t("per_hour")}
+                              <Price pounds={teacher.hourlyRate} />{t("per_hour_suffix")}
                             </span>
                           )}
                         </div>
@@ -336,9 +337,7 @@ export default async function TeachersPage({
 
                           <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#ded7c7]">
                             {cls.price !== null ? (
-                              <span className="font-bold text-[#7a2e3f] text-lg">
-                                {cls.price} LE
-                              </span>
+                              <Price pounds={cls.price} className="font-bold text-[#7a2e3f] text-lg" />
                             ) : (
                               <span />
                             )}

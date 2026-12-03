@@ -8,6 +8,8 @@ import { User } from "@/models/User";
 import { sendEmail, escapeHtml, multilingualEmail } from "@/lib/email";
 import { formatSessionDate, PLATFORM_TIMEZONE } from "@/lib/datetime";
 import { classSessionOnDay } from "@/lib/schedule";
+import { readLimits } from "@/lib/limits/readers";
+import { runLimitCheck } from "@/lib/limits/alerts";
 
 // Vercel Cron: runs daily at 08:00 UTC
 export async function GET(req: NextRequest) {
@@ -153,5 +155,22 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ reminders_sent: sent, class_reminder_emails: classEmails });
+  const limits = await checkLimits(appUrl);
+  return NextResponse.json({ reminders_sent: sent, class_reminder_emails: classEmails, limits });
+}
+
+/**
+ * Warns the admin about free-tier limits near their cap. Runs after the
+ * reminders and reports its own failure, so neither can stop the other. The
+ * warning goes to the platform's own mailbox, the one the admin reads.
+ */
+async function checkLimits(appUrl: string): Promise<{ reported: string[] } | { error: string }> {
+  try {
+    const adminEmail = process.env.GMAIL_USER;
+    if (!adminEmail) throw new Error("GMAIL_USER is not set, so there is no admin mailbox to warn");
+    return await runLimitCheck(new Date(), { read: readLimits, send: sendEmail, adminEmail, appUrl });
+  } catch (err) {
+    console.error("limits check failed:", err);
+    return { error: err instanceof Error ? err.message : String(err) };
+  }
 }

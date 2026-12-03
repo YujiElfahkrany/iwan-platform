@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Loader2, Plus, Clock, Trash2, BookOpen, ChevronRight, ChevronLeft, Pencil, RefreshCw, ImageOff, Upload } from "lucide-react";
-import { ClassSessionNotes } from "@/components/class/ClassSessionNotes";
+import { SessionNotes } from "@/components/class/SessionNotes";
 import { ClassRosterDialog } from "@/components/class/ClassRosterDialog";
 import { ShareClassButton } from "@/components/class/ShareClassButton";
 import { classImagePath } from "@/lib/classArt";
@@ -21,6 +21,8 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { dayTimeFromInstants, dayTimeInstants, WEEKDAYS, type DayTime } from "@/lib/schedule";
 import { teacherClassEarnings } from "@/lib/pricing";
+import { LocalDate } from "@/components/LocalDate";
+import { Price } from "@/components/money/ViewerCurrency";
 
 interface ClassItem {
   _id: string;
@@ -618,7 +620,7 @@ export default function TeacherClassesPage() {
                 <Badge variant="outline" className="w-fit">{cls.subject}</Badge>
               </CardHeader>
               <CardContent className="space-y-2 text-sm text-muted-foreground">
-                <p className="flex items-center gap-2"><Clock className="h-4 w-4" />{format(new Date(cls.startTime), "PPP")} · {format(new Date(cls.startTime), "HH:mm")} – {format(new Date(cls.endTime), "HH:mm")}</p>
+                <p className="flex items-center gap-2"><Clock className="h-4 w-4" /><LocalDate iso={cls.startTime} end={cls.endTime} /></p>
                 <p className="flex flex-wrap items-center gap-2">
                   <ClassRosterDialog
                     classId={cls._id}
@@ -630,7 +632,7 @@ export default function TeacherClassesPage() {
                   {cls.price === 0 ? (
                     <span className="font-semibold text-green-600 dark:text-green-500">{t("free_label")}</span>
                   ) : (
-                    <>{cls.price} LE{t("per_student")} · {t("you_receive", { amount: teacherClassEarnings(cls.price) })}</>
+                    <><Price pounds={cls.price} />{t("per_student")} · {t("you_receive", { amount: teacherClassEarnings(cls.price) })}</>
                   )}
                 </p>
                 {cls.totalSessions > 0 && (
@@ -644,7 +646,7 @@ export default function TeacherClassesPage() {
                       return (
                         <Badge key={d} variant="outline" className="text-xs">
                           {t(`day_${d}`)}
-                          {span && <span dir="ltr">&nbsp;{format(span.start, "HH:mm")}–{format(span.end, "HH:mm")}</span>}
+                          {span && <>&nbsp;<LocalDate iso={span.start} end={span.end} variant="time" /></>}
                         </Badge>
                       );
                     })}
@@ -653,7 +655,7 @@ export default function TeacherClassesPage() {
                 <div className="h-1.5 rounded-full bg-muted overflow-hidden">
                   <div className="h-full bg-primary rounded-full" style={{ width: `${(cls.enrolledStudents.length / cls.maxStudents) * 100}%` }} />
                 </div>
-                <ClassSessionNotes classId={cls._id} canDeleteScreenshots />
+                <SessionNotes source={{ classId: cls._id }} canDeleteScreenshots />
               </CardContent>
             </Card>
           ))}

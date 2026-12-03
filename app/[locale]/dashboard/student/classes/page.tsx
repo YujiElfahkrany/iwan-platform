@@ -9,9 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Loader2, Users, Clock, Search } from "lucide-react";
-import { ClassSessionNotes } from "@/components/class/ClassSessionNotes";
-import { format } from "date-fns";
+import { SessionNotes } from "@/components/class/SessionNotes";
 import { toast } from "sonner";
+import { LocalDate } from "@/components/LocalDate";
+import { Price } from "@/components/money/ViewerCurrency";
 
 interface ClassItem {
   _id: string;
@@ -117,14 +118,14 @@ export default function BrowseClassesPage() {
                 <CardHeader className="pb-2">
                   <div className="flex items-start justify-between gap-2">
                     <CardTitle className="text-base leading-tight">{cls.title}</CardTitle>
-                    <p className="text-primary font-bold shrink-0">{cls.studentPrice} LE</p>
+                    <p className="text-primary font-bold shrink-0"><Price pounds={cls.studentPrice} /></p>
                   </div>
                   <Badge variant="outline" className="w-fit">{cls.subject}</Badge>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {cls.description && <p className="text-sm text-muted-foreground line-clamp-2">{cls.description}</p>}
                   <div className="text-xs text-muted-foreground space-y-1">
-                    <p className="flex items-center gap-2"><Clock className="h-3.5 w-3.5" />{format(new Date(cls.startTime), "PPp")} – {format(new Date(cls.endTime), "HH:mm")}</p>
+                    <p className="flex items-center gap-2"><Clock className="h-3.5 w-3.5" /><LocalDate iso={cls.startTime} end={cls.endTime} /></p>
                     <p className="flex items-center gap-2"><Users className="h-3.5 w-3.5" />{isFull ? t("full") : t("spots_left", { n: spotsLeft })}</p>
                   </div>
                   <div className="h-1.5 rounded-full bg-muted overflow-hidden">
@@ -152,7 +153,7 @@ export default function BrowseClassesPage() {
                     </Button>
                   )}
                   {/* Notes are only visible to the students who attended the class. */}
-                  {!!isEnrolled && <ClassSessionNotes classId={cls._id} />}
+                  {!!isEnrolled && <SessionNotes source={{ classId: cls._id }} />}
                 </CardContent>
               </Card>
             );

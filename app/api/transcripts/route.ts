@@ -34,13 +34,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    if (booking.type !== "class") {
-      return NextResponse.json(
-        { error: "Transcripts are only stored for class sessions" },
-        { status: 400 }
-      );
-    }
-
     // Every decision that depends on time uses this one server reading, so a
     // client cannot pick which day its lines land on or how soon the transcript
     // looks finished. Line timestamps are only kept for ordering within the day.
@@ -60,6 +53,8 @@ export async function POST(req: NextRequest) {
         // $max keeps the quiet-period clock monotonic when batches from
         // different speakers arrive out of order.
         $max: { lastLineAt: now },
+        // A 1-on-1 lesson has its own room and no class: its channel alone
+        // identifies it.
         $setOnInsert: { classId: booking.classId, noteStatus: "pending", noteAttempts: 0 },
       },
       { upsert: true }

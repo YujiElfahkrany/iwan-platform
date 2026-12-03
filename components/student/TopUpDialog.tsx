@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { resizeImageToBase64 } from "@/lib/image";
+import { CardPaymentConverter } from "./CardPaymentConverter";
 
 // Long side of the uploaded receipt: enough to read every line of a transfer
 // screenshot, and a few hundred KB as a JPEG.
@@ -141,6 +142,8 @@ export function TopUpDialog({ balance: initialBalance }: TopUpDialogProps) {
                   {t("instapay_number")}
                 </span>
               </div>
+
+              <CardPaymentConverter walletAmount={amount} />
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">

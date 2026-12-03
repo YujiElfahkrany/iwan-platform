@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, Plus, Trash2, CalendarDays } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { LocalDate } from "@/components/LocalDate";
+import { Price } from "@/components/money/ViewerCurrency";
 
 interface Slot {
   _id: string;
@@ -119,7 +121,7 @@ export default function AvailabilityPage() {
                   <div>
                     <p className="font-medium text-sm">{format(new Date(slot.startTime), "EEE, MMM d yyyy")}</p>
                     <p className="text-xs text-muted-foreground">
-                      {format(new Date(slot.startTime), "HH:mm")} — {format(new Date(slot.endTime), "HH:mm")} · {slot.durationMinutes} min · ${slot.price}
+                      <LocalDate iso={slot.startTime} end={slot.endTime} variant="time" /> · {slot.durationMinutes} min · <Price pounds={slot.price} />
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

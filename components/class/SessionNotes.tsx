@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown, FileText, Loader2, Users, X } from "lucide-react";
 import { toast } from "sonner";
+import { notesAnchor, type NotesSource } from "@/lib/notesLink";
+import { NoteReview } from "./NoteReview";
 
 interface SessionNoteItem {
   dateKey: string;
@@ -15,6 +17,9 @@ interface SessionNoteItem {
   screenshots: { id: string; takenByName: string }[];
   /** Names of the students who came, alphabetical. */
   attendees: string[];
+  /** Teacher only: the notes to approve, and whether they still wait for it. */
+  noteId?: string;
+  awaitingReview?: boolean;
 }
 
 /** Same locale → BCP 47 mapping the platform uses elsewhere for dates. */
@@ -36,42 +41,64 @@ function formatDateKey(dateKey: string, locale: string): string {
   );
 }
 
+function subscribeToHash(onChange: () => void): () => void {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
 /**
- * Collapsible list of AI session notes for one group class, with the screen
- * pictures taken in each session. The notes are model-generated from what
- * participants said, so the text is rendered as plain React nodes only — never
- * as HTML.
+ * Collapsible list of AI session notes for one group class or 1-on-1 lesson,
+ * with the screen pictures taken in each class session. The notes are
+ * model-generated from what participants said, so the text is rendered as
+ * plain React nodes only — never as HTML.
  */
-export function ClassSessionNotes({
-  classId,
+export function SessionNotes({
+  source,
   canDeleteScreenshots = false,
 }: {
-  classId: string;
+  source: NotesSource;
   /** The class's teacher may take pictures back out of the notes. */
   canDeleteScreenshots?: boolean;
 }) {
+  const classId = "classId" in source ? source.classId : null;
+  const notesUrl =
+    "classId" in source ? `/api/classes/${source.classId}/notes` : `/api/bookings/${source.bookingId}/notes`;
+  const anchor = notesAnchor(source);
   const t = useTranslations("notes");
   const locale = useLocale();
-  const [open, setOpen] = useState(false);
+  // An email's link lands on this card's anchor: it then starts open. Read
+  // from the address bar on the client only, so the server render (closed)
+  // never disagrees with the first client render.
+  const linked = useSyncExternalStore(
+    subscribeToHash,
+    () => window.location.hash === `#${anchor}`,
+    () => false
+  );
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const open = toggled ?? linked;
   const [sessions, setSessions] = useState<SessionNoteItem[] | null>(null);
-  const [loading, setLoading] = useState(false);
   const [failedToLoad, setFailedToLoad] = useState(false);
+  // Fetched the first time the card is open (a class list renders many of
+  // these cards), and again when reopened after a failed attempt.
+  const loading = open && sessions === null && !failedToLoad;
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setFailedToLoad(false);
-    try {
-      const res = await fetch(`/api/classes/${classId}/notes?locale=${locale}`);
-      if (!res.ok) throw new Error(`Session notes request failed: ${res.status}`);
-      const data = await res.json();
-      setSessions(data.sessions);
-    } catch (err) {
-      console.error(err);
-      setFailedToLoad(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [classId, locale]);
+  useEffect(() => {
+    if (!loading) return;
+    let cancelled = false;
+    fetch(`${notesUrl}?locale=${locale}`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`Session notes request failed: ${res.status}`);
+        const data = await res.json();
+        if (!cancelled) setSessions(data.sessions);
+      })
+      .catch((err) => {
+        console.error(err);
+        if (!cancelled) setFailedToLoad(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [loading, notesUrl, locale]);
 
   async function deleteScreenshot(dateKey: string, id: string) {
     try {
@@ -89,15 +116,19 @@ export function ClassSessionNotes({
     }
   }
 
-  // Fetched on first expand only: a class list renders many of these cards.
+  // A linked card scrolls into view by itself (it is already open).
+  useEffect(() => {
+    if (linked) document.getElementById(anchor)?.scrollIntoView({ block: "start" });
+  }, [linked, anchor]);
+
   function toggle() {
     const next = !open;
-    setOpen(next);
-    if (next && sessions === null && !loading) load();
+    setToggled(next);
+    if (next) setFailedToLoad(false);
   }
 
   return (
-    <div className="border-t pt-3">
+    <div id={anchor} className="scroll-mt-20 border-t pt-3">
       <button
         type="button"
         onClick={toggle}
@@ -139,7 +170,20 @@ export function ClassSessionNotes({
                     </span>
                   </p>
                 )}
-                {s.status === "done" && s.note ? (
+                {s.awaitingReview && s.noteId && s.note ? (
+                  <NoteReview
+                    noteId={s.noteId}
+                    draft={s.note}
+                    onApproved={(text) =>
+                      setSessions(
+                        (current) =>
+                          current?.map((day) =>
+                            day.dateKey === s.dateKey ? { ...day, note: text, awaitingReview: false } : day
+                          ) ?? null
+                      )
+                    }
+                  />
+                ) : s.status === "done" && s.note ? (
                   <div
                     dir="auto"
                     className="mt-1.5 space-y-1.5 break-words text-sm leading-relaxed text-foreground"
@@ -156,7 +200,7 @@ export function ClassSessionNotes({
                     {s.status === "pending" ? t("pending") : t("failed")}
                   </p>
                 ) : null}
-                {s.screenshots.length > 0 && (
+                {classId && s.screenshots.length > 0 && (
                   <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {s.screenshots.map((shot) => {
                       const src = `/api/classes/${classId}/screenshots/${shot.id}`;

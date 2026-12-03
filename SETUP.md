@@ -36,6 +36,8 @@ Required variables:
 | `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` (dev) or your Vercel URL |
 | `NEXT_PUBLIC_AGORA_APP_ID` | Agora Console → Project → App ID |
 | `AGORA_APP_CERTIFICATE` | Agora Console → Project → Primary Certificate |
+| `AGORA_CUSTOMER_ID` | Agora Console → Developer Toolkit → RESTful API → Add a secret (local only: `scripts/live-lessons.mjs`, the pre-push live-lesson check) |
+| `AGORA_CUSTOMER_SECRET` | Same place as the Customer ID; shown once, download it (local only) |
 | `R2_ACCOUNT_ID` | Cloudflare Dashboard → R2 → Account ID (session recording) |
 | `R2_ACCESS_KEY_ID` | Cloudflare → R2 → Manage API Tokens → Object Read & Write |
 | `R2_SECRET_ACCESS_KEY` | Shown once when the R2 API token is created |
@@ -192,3 +194,12 @@ Visit: http://localhost:3000
 - `messages/en.json` / `messages/ar.json` — All UI strings
 - `i18n/routing.ts` — Locale config
 - `middleware.ts` — Auth guards + locale routing
+
+## Local test database
+
+`.env.local` points at the production database. To try changes without touching it:
+
+1. `npm run db:up` starts MongoDB in Docker (data kept in the `iwan-local-db` volume).
+2. Create `.env.development.local` with `MONGODB_URI=mongodb://127.0.0.1:27017/iwan-dev`. `next dev` reads it before `.env.local`; builds and deploys do not.
+3. Seed scripts default to `.env.local` (production): run them as `ENV_FILE=.env.development.local scripts/seed.sh`.
+4. `npm run db:down` stops it.

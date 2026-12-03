@@ -19,6 +19,14 @@ export interface ISessionTranscript {
   note?: SessionNote;
   noteGeneratedAt?: Date;
   noteAttempts: number;
+  /**
+   * "awaiting" until the teacher approves the notes, which is when students
+   * can read them. Notes written before the review step existed have no value
+   * and stay readable as they always were.
+   */
+  reviewStatus?: "awaiting" | "approved";
+  approvedAt?: Date;
+  approvedBy?: mongoose.Types.ObjectId;
 }
 
 const TranscriptLineSchema = new Schema<TranscriptLine>(
@@ -51,6 +59,9 @@ const SessionTranscriptSchema = new Schema<ISessionTranscript>(
     note: { type: SessionNoteSchema },
     noteGeneratedAt: { type: Date },
     noteAttempts: { type: Number, default: 0 },
+    reviewStatus: { type: String, enum: ["awaiting", "approved"] },
+    approvedAt: { type: Date },
+    approvedBy: { type: Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true }
 );

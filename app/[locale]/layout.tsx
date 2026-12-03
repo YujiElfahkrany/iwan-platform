@@ -6,6 +6,7 @@ import { SessionProvider } from "@/components/session-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Suspense } from "react";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
+import { ViewerCurrencyProvider } from "@/components/money/ViewerCurrency";
 
 export default async function LocaleLayout({
   children,
@@ -29,7 +30,7 @@ export default async function LocaleLayout({
         <Suspense fallback={null}>
           <NavigationProgress />
         </Suspense>
-        {children}
+        <ViewerCurrencyProvider>{children}</ViewerCurrencyProvider>
         <Toaster richColors position={dir === "rtl" ? "top-left" : "top-right"} />
       </SessionProvider>
     </NextIntlClientProvider>

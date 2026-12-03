@@ -19,6 +19,8 @@ import { getTranslations } from "next-intl/server";
 import { teacherClassEarnings } from "@/lib/pricing";
 import { TodoList, type TodoItem } from "@/components/layout/TodoList";
 import { countTeacherTodo } from "@/lib/dashboardTodo";
+import { LocalDate } from "@/components/LocalDate";
+import { Price } from "@/components/money/ViewerCurrency";
 
 export default async function TeacherOverviewPage() {
   const session = await auth();
@@ -126,7 +128,7 @@ export default async function TeacherOverviewPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("earnings_held")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-[#7a2e3f]">{earnings} LE</p>
+            <p className="text-3xl font-bold text-[#7a2e3f]"><Price pounds={earnings} /></p>
           </CardContent>
         </Card>
       </div>
@@ -175,9 +177,8 @@ export default async function TeacherOverviewPage() {
                         <p className="text-sm font-medium">{studentMap[b.studentId.toString()] ?? "—"}</p>
                         <p className="text-xs text-muted-foreground">
                           {cls ? cls.title : t("one_on_one")}
-                          {sessionTime
-                            ? ` · ${format(sessionTime, "PPp")}`
-                            : ` · ${format(new Date(b.createdAt), "PPP")}`}
+                          {" · "}
+                          {sessionTime ? <LocalDate iso={sessionTime} /> : format(new Date(b.createdAt), "PPP")}
                         </p>
                       </div>
                     </div>

@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { CalendarDays, Clock, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { LocalDate } from "@/components/LocalDate";
+import { Price } from "@/components/money/ViewerCurrency";
 
 interface Slot {
   _id: string;
@@ -80,11 +82,11 @@ export function BookSlotSection({ slots, teacherId }: BookSlotSectionProps) {
                   <p className="font-medium text-sm">{format(new Date(slot.startTime), "EEEE, MMMM d")}</p>
                   <p className="text-xs text-muted-foreground flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5" />
-                    {format(new Date(slot.startTime), "HH:mm")} – {format(new Date(slot.endTime), "HH:mm")} ({slot.durationMinutes} min)
+                    <LocalDate iso={slot.startTime} end={slot.endTime} variant="time" /> ({slot.durationMinutes} min)
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Badge variant="outline" className="font-semibold">{slot.price} LE</Badge>
+                  <Badge variant="outline" className="font-semibold"><Price pounds={slot.price} /></Badge>
                   <Button
                     size="sm"
                     onClick={() => handleBook(slot)}

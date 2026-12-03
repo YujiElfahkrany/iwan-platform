@@ -11,6 +11,7 @@ import { FeaturedClassModal } from "./FeaturedClassModal";
 import { classImagePath } from "@/lib/classArt";
 import { classIndexAt, middleCopyOf, rebasePosition, trackLength } from "@/lib/carousel";
 import type { PublicClass } from "@/lib/publicClasses";
+import { Price } from "@/components/money/ViewerCurrency";
 
 /** How far a card's middle is from the middle of the track, in pixels. */
 function middleGap(track: HTMLElement, card: HTMLElement): number {
@@ -285,7 +286,7 @@ export function FeaturedClassSlider({ classes, isSignedIn }: Props) {
                     )}
                     {cls.price !== null && (
                       <div className={cls.price === 0 ? "font-bold text-green-400" : "font-bold text-[#c9a961]"}>
-                        {cls.price === 0 ? tb("free_label") : `${cls.price} LE`}
+                        {cls.price === 0 ? tb("free_label") : <Price pounds={cls.price} />}
                       </div>
                     )}
                   </div>

@@ -24,9 +24,8 @@ interface WireLine {
 
 /**
  * Collects the local speaker's final captions and posts them as the session
- * transcript that AI notes are generated from. Only group classes keep a
- * transcript, so `enabled` is false for one-to-one lessons and the lines are
- * simply dropped.
+ * transcript that AI notes are generated from. `enabled` is false while the
+ * speaker has transcription turned off, and the lines are then dropped.
  */
 export function useTranscriptSaver(opts: { bookingId: string; enabled: boolean }) {
   const { bookingId, enabled } = opts;

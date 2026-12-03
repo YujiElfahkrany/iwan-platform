@@ -8,6 +8,7 @@ import { ClassRosterDialog } from "@/components/class/ClassRosterDialog";
 import { DeleteButton } from "@/components/admin/DeleteButton";
 import { format } from "date-fns";
 import { useTranslations } from "next-intl";
+import { Price } from "@/components/money/ViewerCurrency";
 
 interface ClassRow {
   _id: string;
@@ -95,7 +96,7 @@ export default function AdminClassesPage() {
                       <td className="py-3">
                         <ClassRosterDialog classId={c._id} classTitle={c.title} label={`${c.enrolledStudents}/${c.maxStudents}`} />
                       </td>
-                      <td className="py-3">{c.price} LE</td>
+                      <td className="py-3"><Price pounds={c.price} /></td>
                       <td className="py-3">
                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[c.status] ?? ""}`}>
                           {statusLabel(c.status)}

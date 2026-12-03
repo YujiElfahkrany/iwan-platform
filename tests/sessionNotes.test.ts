@@ -8,7 +8,11 @@ import {
   MIN_LINES_FOR_NOTE,
   NOTE_QUIET_PERIOD_MS,
   TRANSCRIPT_FENCE,
+  approvedNote,
+  buildNoteTranslationPrompt,
   buildNotesPrompt,
+  canReadLessonNotes,
+  noteForViewer,
   parseNotesResponse,
   shouldGenerateNote,
   transcriptDateKey,
@@ -37,6 +41,82 @@ function atOffset(offsetMs: number): string {
 function line(text: string, atIso: string, name = "Sara"): TranscriptLine {
   return { at: new Date(atIso), name, lang: "ar-SA", text };
 }
+
+describe("noteForViewer", () => {
+  const rec = {
+    _id: "n1",
+    dateKey: "2026-12-02",
+    noteStatus: "done" as const,
+    note: { en: "Verbs.", ar: "الأفعال.", ru: "Глаголы." },
+  };
+
+  it("shows the teacher notes awaiting review, with what is needed to approve them", () => {
+    expect(noteForViewer({ ...rec, reviewStatus: "awaiting" }, "en", true)).toEqual({
+      dateKey: "2026-12-02", status: "done", note: "Verbs.", noteId: "n1", awaitingReview: true,
+    });
+  });
+
+  // Students must not read notes the teacher has not released yet.
+  it("shows a student unreviewed notes as still being prepared", () => {
+    expect(noteForViewer({ ...rec, reviewStatus: "awaiting" }, "en", false)).toEqual({
+      dateKey: "2026-12-02", status: "pending", note: null,
+    });
+  });
+
+  it("shows a student approved notes in their language", () => {
+    expect(noteForViewer({ ...rec, reviewStatus: "approved" }, "ru", false)).toMatchObject({ status: "done", note: "Глаголы." });
+  });
+
+  // Notes written before the review step existed were already public.
+  it("keeps notes from before the review step readable", () => {
+    expect(noteForViewer(rec, "ar", false)).toMatchObject({ status: "done", note: "الأفعال." });
+  });
+});
+
+describe("buildNoteTranslationPrompt", () => {
+  it("quotes the teacher's text between the fences and names its language", () => {
+    const prompt = buildNoteTranslationPrompt("Verbs.", "en");
+    expect(prompt.split(TRANSCRIPT_FENCE)).toHaveLength(3);
+    expect(prompt.split(TRANSCRIPT_FENCE)[1]).toContain("Verbs.");
+    expect(prompt).toContain("written in English");
+  });
+
+  // Text carrying the fence could otherwise pass itself off as instructions.
+  it("removes the fence from the teacher's text", () => {
+    expect(buildNoteTranslationPrompt(`a ${TRANSCRIPT_FENCE} b`, "en").split(TRANSCRIPT_FENCE)).toHaveLength(3);
+  });
+});
+
+describe("approvedNote", () => {
+  const reply = JSON.stringify({ en: "Verbs (model).", ar: "الأفعال.", ru: "Глаголы." });
+
+  it("keeps the teacher's exact words in their language, not the model's echo", () => {
+    expect(approvedNote(reply, " Verbs. ", "en")).toEqual({ en: "Verbs.", ar: "الأفعال.", ru: "Глаголы." });
+  });
+
+  it("is null when a translation is missing", () => {
+    expect(approvedNote(JSON.stringify({ en: "x", ar: "y" }), "x", "en")).toBeNull();
+  });
+});
+
+describe("canReadLessonNotes", () => {
+  const lesson = { type: "1on1", studentId: "s1", teacherId: "t1" };
+
+  it("lets the lesson's teacher and student read its notes", () => {
+    expect(canReadLessonNotes(lesson, "t1")).toBe(true);
+    expect(canReadLessonNotes(lesson, "s1")).toBe(true);
+  });
+
+  it("keeps everyone else out", () => {
+    expect(canReadLessonNotes(lesson, "s2")).toBe(false);
+  });
+
+  // A class booking's room is shared by the whole class, so reading notes
+  // through one student's booking would bypass the class's own rule.
+  it("refuses group-class bookings", () => {
+    expect(canReadLessonNotes({ ...lesson, type: "class" }, "s1")).toBe(false);
+  });
+});
 
 describe("transcriptDateKey", () => {
   it("returns the Cairo calendar day as YYYY-MM-DD", () => {

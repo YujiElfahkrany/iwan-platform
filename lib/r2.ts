@@ -10,6 +10,7 @@ import {
   GetObjectCommand,
   PutObjectCommand,
   HeadObjectCommand,
+  ListObjectsV2Command,
   ListPartsCommand,
   S3Client,
   UploadPartCommand,
@@ -250,6 +251,19 @@ export async function objectExists(key: string): Promise<boolean> {
     // "missing" would make the sweep mark good recordings as failed.
     throw err;
   }
+}
+
+/** Total size of every object in the bucket, in bytes, for the limits check. */
+export async function bucketBytes(): Promise<number> {
+  const { client, bucket } = r2();
+  let total = 0;
+  let token: string | undefined;
+  do {
+    const page = await client.send(new ListObjectsV2Command({ Bucket: bucket, ContinuationToken: token }));
+    for (const obj of page.Contents ?? []) total += obj.Size ?? 0;
+    token = page.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (token);
+  return total;
 }
 
 /** Adapter handed to sweepRecordings. */

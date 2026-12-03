@@ -8,6 +8,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, GraduationCap, BookOpen, CalendarDays, Wallet } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
+import { loadPlatformFeeReport } from "@/lib/platformFee";
+import { PLATFORM_FEE_SHARE } from "@/lib/pricing";
+import { readLimits } from "@/lib/limits/readers";
+import { LimitsCard } from "@/components/admin/LimitsCard";
 
 export default async function AdminOverviewPage() {
   const session = await auth();
@@ -16,13 +20,18 @@ export default async function AdminOverviewPage() {
   const t = await getTranslations("admin");
 
   await connectDB();
-  const [students, teachers, classes, bookings, pendingTopUps] = await Promise.all([
+  const [students, teachers, classes, bookings, pendingTopUps, fee, limits] = await Promise.all([
     User.countDocuments({ role: "student" }),
     User.countDocuments({ role: "teacher" }),
     Class.countDocuments(),
     Booking.countDocuments({ status: "confirmed" }),
     TopUpRequest.countDocuments({ status: "pending" }),
+    loadPlatformFeeReport(),
+    readLimits(),
   ]);
+  const money = (amount: number) => `${amount.toLocaleString("en-US", { maximumFractionDigits: 2 })} LE`;
+  const th = "text-start py-2 pe-3 font-medium";
+  const td = "py-2 pe-3 whitespace-nowrap";
 
   const stats = [
     { label: t("students"), value: students, icon: <GraduationCap className="h-5 w-5 text-blue-500" />, href: "/dashboard/admin/students", color: "bg-blue-50 dark:bg-blue-950" },
@@ -50,6 +59,52 @@ export default async function AdminOverviewPage() {
           </Link>
         ))}
       </div>
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="flex flex-wrap items-baseline justify-between gap-2">
+            <span>{t("fee_title", { share: PLATFORM_FEE_SHARE * 100 })}</span>
+            <span className="text-2xl font-bold">{money(fee.total)}</span>
+          </CardTitle>
+          <p className="text-sm text-muted-foreground break-words">{t("fee_hint")}</p>
+        </CardHeader>
+        <CardContent>
+          {fee.rows.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("fee_none")}</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b text-muted-foreground">
+                    <th className={th}>{t("title_col")}</th>
+                    <th className={th}>{t("price_col")}</th>
+                    <th className={th}>{t("fee_per_session")}</th>
+                    <th className={th}>{t("students_col")}</th>
+                    <th className={th}>{t("fee_held")}</th>
+                    <th className={th}>{t("fee_earned")}</th>
+                    <th className={th}>{t("fee_amount")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {fee.rows.map((r) => (
+                    <tr key={r.id} className="border-b last:border-0">
+                      <td className="py-2 pe-3 font-medium max-w-[200px] truncate" dir="auto">{r.title}</td>
+                      <td className={td}>{money(r.price)}</td>
+                      <td className={td}>{money(r.perSession)}</td>
+                      <td className={td}>{r.students}</td>
+                      <td className={td}>{r.held} / {r.totalSessions}</td>
+                      <td className={td}>{money(r.earned)}</td>
+                      <td className={`${td} font-medium`}>{money(r.fee)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <LimitsCard readings={limits} />
 
       <Card>
         <CardHeader><CardTitle>{t("quick_actions")}</CardTitle></CardHeader>

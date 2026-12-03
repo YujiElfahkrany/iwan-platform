@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { DeleteButton } from "@/components/admin/DeleteButton";
 import { ApprovalActions } from "@/components/admin/ApprovalActions";
 import { useTranslations } from "next-intl";
+import { Price } from "@/components/money/ViewerCurrency";
 
 interface TeacherRow {
   id: string;
@@ -103,7 +104,7 @@ export default function AdminTeachersPage() {
                           {!teacher.subjects?.length && <span className="text-muted-foreground">—</span>}
                         </div>
                       </td>
-                      <td className="py-3">{teacher.hourlyRate ? `${teacher.hourlyRate} LE` : "—"}</td>
+                      <td className="py-3">{teacher.hourlyRate ? <Price pounds={teacher.hourlyRate} /> : "—"}</td>
                       <td className="py-3 text-muted-foreground">{teacher.createdAt}</td>
                       <td className="py-3">
                         <div className="flex items-center gap-1.5">

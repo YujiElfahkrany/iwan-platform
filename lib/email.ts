@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { countUsage } from "@/lib/usageCounter";
 
 const transporter = nodemailer.createTransport({
   host: "smtp.gmail.com",
@@ -60,6 +61,14 @@ export function multilingualEmail(parts: {
   };
 }
 
-export async function sendEmail(opts: { to: string; subject: string; html: string }) {
+export interface EmailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType: string;
+}
+
+export async function sendEmail(opts: { to: string; subject: string; html: string; attachments?: EmailAttachment[] }) {
   await transporter.sendMail({ from: FROM_EMAIL, ...opts });
+  // Gmail caps sends per day and does not report the count: keep our own.
+  await countUsage("gmail");
 }

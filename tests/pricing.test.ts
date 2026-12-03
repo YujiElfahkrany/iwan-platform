@@ -51,10 +51,10 @@ describe("studentClassPrice", () => {
 
 describe("teacherClassEarnings", () => {
   it("takes_the_platform_fee_out_of_the_class_price", () => {
-    expect(teacherClassEarnings(250)).toBe(200);
+    expect(teacherClassEarnings(250)).toBe(187.5);
   });
 
   it("rounds_to_whole_piastres", () => {
-    expect(teacherClassEarnings(33.33)).toBe(26.66);
+    expect(teacherClassEarnings(33.33)).toBe(25);
   });
 });

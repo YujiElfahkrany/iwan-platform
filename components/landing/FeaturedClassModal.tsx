@@ -10,6 +10,7 @@ import { ShareClassButton } from "@/components/class/ShareClassButton";
 import { classImagePath } from "@/lib/classArt";
 import { formatDuration } from "@/lib/schedule";
 import type { PublicClass } from "@/lib/publicClasses";
+import { Price } from "@/components/money/ViewerCurrency";
 
 interface Props {
   cls: PublicClass | null;
@@ -95,7 +96,7 @@ export function FeaturedClassModal({ cls, isSignedIn, onClose }: Props) {
               <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#ded7c7]">
                 {cls.price !== null ? (
                   <span className={cls.price === 0 ? "font-bold text-green-600 text-lg" : "font-bold text-[#7a2e3f] text-lg"}>
-                    {cls.price === 0 ? tb("free_label") : `${cls.price} LE`}
+                    {cls.price === 0 ? tb("free_label") : <Price pounds={cls.price} />}
                   </span>
                 ) : (
                   <span />

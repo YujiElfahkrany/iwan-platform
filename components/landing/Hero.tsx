@@ -11,7 +11,8 @@ const FEATURES = [
   { title: "feat3_title", desc: "feat3_desc" },
 ] as const;
 
-export function Hero() {
+/** `live`: a lesson is running on the platform right now; the badge shows only then. */
+export function Hero({ live }: { live: boolean }) {
   const t = useTranslations("hero");
   const { studentHref, teacherHref } = usePortalHrefs();
 
@@ -44,10 +45,15 @@ export function Hero() {
               className="mb-5 h-auto w-[clamp(80px,8.5vw,116px)] drop-shadow-[0_0_22px_rgba(255,236,200,0.38)]"
               unoptimized
             />
-            <span className="mb-4 flex items-center gap-2.5 font-heading text-[0.85rem] tracking-wide text-[#e6dccb]">
-              <i className="block size-[7px] shrink-0 rounded-full bg-gilt shadow-[0_0_0_4px_rgba(168,134,58,0.26)]" />
-              {t("live_now")}
-            </span>
+            {live && (
+              <span className="mb-4 flex items-center gap-2.5 font-heading text-[0.85rem] tracking-wide text-[#e6dccb]">
+                <span className="relative flex size-[7px] shrink-0" aria-hidden="true">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-gilt opacity-75 motion-reduce:animate-none" />
+                  <i className="relative block size-[7px] rounded-full bg-gilt shadow-[0_0_0_4px_rgba(168,134,58,0.26)]" />
+                </span>
+                {t("live_now")}
+              </span>
+            )}
             <h1 className="mb-5 text-[clamp(36px,5.8vw,70px)] leading-[1.12] font-semibold rtl:leading-[1.4] text-[#fff9ee] [text-shadow:0_2px_24px_rgba(0,0,0,0.4)]">
               {t("title")}
             </h1>

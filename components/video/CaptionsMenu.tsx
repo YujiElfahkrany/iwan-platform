@@ -52,8 +52,6 @@ export interface CaptionsMenuProps {
   translatorStatus: TranslatorStatus;
   /** Signaling is down, so no captions can be exchanged this session. */
   rtmFailed: boolean;
-  /** Final captions are stored for AI session notes — disclosed in the consent. */
-  transcriptSaved: boolean;
 }
 
 export function CaptionsMenu({
@@ -69,7 +67,6 @@ export function CaptionsMenu({
   sttDenied,
   translatorStatus,
   rtmFailed,
-  transcriptSaved,
 }: CaptionsMenuProps) {
   const t = useTranslations("captions");
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -123,8 +120,7 @@ export function CaptionsMenu({
           disabled={!sttSupported || sttDenied}
         />
         <p className="text-xs leading-relaxed text-white/50 break-words">
-          {t("consent")}
-          {transcriptSaved ? ` ${t("consent_notes")}` : ""}
+          {t("consent")} {t("consent_notes")}
         </p>
         {!sttSupported && (
           <p className="text-xs leading-relaxed text-amber-400 break-words">{t("stt_unsupported")}</p>

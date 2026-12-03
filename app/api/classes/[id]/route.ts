@@ -139,6 +139,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         `<li>«${escapeHtml(c.assignmentTitle)}» (после занятия ${c.sessionNumber})</li>`;
       const safeTitle = escapeHtml(cls.title);
       const safeSubject = escapeHtml(cls.subject);
+      // Each language block links to the class page in that language.
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? req.nextUrl.origin;
+      const classLink = (locale: string, text: string) =>
+        `<p><a href="${appUrl}/${locale}/classes/${cls._id.toString()}">${text}</a></p>`;
       const assignmentsSectionAr = assignmentsSection(assignmentItemAr, "واجبات جديدة:", "واجبات تم حذفها:");
       const assignmentsSectionEn = assignmentsSection(assignmentItemEn, "New assignments:", "Removed assignments:");
       const assignmentsSectionRu = assignmentsSection(assignmentItemRu, "Новые задания:", "Удалённые задания:");
@@ -158,7 +162,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
             <li><strong>إجمالي الجلسات:</strong> ${cls.totalSessions}</li>
           </ul>
           ${assignmentsSectionAr}
-          <p>سجّل الدخول إلى لوحة التحكم لعرض التفاصيل كاملة.</p>
+          ${classLink("ar", "اعرض الفصل")}
         `,
         },
         en: {
@@ -174,7 +178,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
             <li><strong>Total sessions:</strong> ${cls.totalSessions}</li>
           </ul>
           ${assignmentsSectionEn}
-          <p>Log in to your dashboard to see the full details.</p>
+          ${classLink("en", "View the class")}
         `,
         },
         ru: {
@@ -190,7 +194,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
             <li><strong>Всего занятий:</strong> ${cls.totalSessions}</li>
           </ul>
           ${assignmentsSectionRu}
-          <p>Войдите в панель управления, чтобы увидеть все детали.</p>
+          ${classLink("ru", "Открыть класс")}
         `,
         },
       });

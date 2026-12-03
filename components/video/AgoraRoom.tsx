@@ -28,6 +28,7 @@ import {
   Square,
   Camera,
   Loader2,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { deviceToTurnOff, mustLeaveRoom, type CaptionMessage, type PlatformLocale, type RoomMessage } from "@/lib/captions";
@@ -45,6 +46,7 @@ import { CaptionsMenu, readStoredSpokenLocale } from "./CaptionsMenu";
 import { useSessionRecorder, type CompositeSources } from "./useSessionRecorder";
 import RecordingIndicator from "./RecordingIndicator";
 import { useTranscriptSaver } from "./useTranscriptSaver";
+import { usePresenceHeartbeat } from "./usePresenceHeartbeat";
 import { useRoomPeople } from "./useRoomPeople";
 import { ConfirmButton } from "./ConfirmButton";
 import { TileFrame, type TileModeration } from "./TileFrame";
@@ -154,6 +156,7 @@ function Room({
 
   useJoin({ appid: appId, channel, token, uid });
   const isConnected = useIsConnected();
+  usePresenceHeartbeat(bookingId, isConnected);
 
   const { localMicrophoneTrack, error: micError } = useLocalMicrophoneTrack(micOn && hasMic === true);
   const { localCameraTrack, error: cameraError } = useLocalCameraTrack(cameraOn && hasCamera === true);
@@ -186,8 +189,12 @@ function Room({
   }, [annotations.strokes]);
 
   // --- Captions -----------------------------------------------------------
-  const [showCaptions, setShowCaptions] = useState(true);
-  const [transcribing, setTranscribing] = useState(false);
+  // Speech is transcribed from the start so every lesson gets its AI notes;
+  // the captions themselves stay off the screen until someone turns them on.
+  // The notice below tells everyone, and the captions menu turns it off.
+  const [showCaptions, setShowCaptions] = useState(false);
+  const [transcribing, setTranscribing] = useState(true);
+  const [transcribeNoticeOpen, setTranscribeNoticeOpen] = useState(true);
   const [captionsMenuOpen, setCaptionsMenuOpen] = useState(false);
   const [spokenLocale, setSpokenLocale] = useState<PlatformLocale>(() =>
     readStoredSpokenLocale(viewerLocale)
@@ -266,9 +273,8 @@ function Room({
   } = useScreenShare({ appId, channel, bookingId, onStarted: clearOwnDrawings });
   const screenOn = screenTrack !== null;
 
-  // Only group classes keep a transcript, and only for people who opted into
-  // having their speech transcribed.
-  const { recordLine } = useTranscriptSaver({ bookingId, enabled: isClass && transcribing });
+  // Everyone who has not turned transcription off adds to the lesson's transcript.
+  const { recordLine } = useTranscriptSaver({ bookingId, enabled: transcribing });
 
   const { captions, ingest, sttSupported, sttDenied, translatorStatus } = useCaptions({
     publish,
@@ -503,6 +509,21 @@ function Room({
         {showCaptions && <CaptionsOverlay captions={captions} viewerLocale={viewerLocale} />}
       </div>
 
+      {transcribing && transcribeNoticeOpen && (
+        <div className="mx-auto flex max-w-xl items-start gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm text-white/80">
+          <CaptionsIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p className="min-w-0 flex-1 break-words leading-relaxed">{tCaptions("notice")}</p>
+          <button
+            type="button"
+            onClick={() => setTranscribeNoticeOpen(false)}
+            aria-label={tCaptions("notice_dismiss")}
+            title={tCaptions("notice_dismiss")}
+            className="shrink-0 rounded p-0.5 text-white/60 hover:text-white"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
       {!isConnected && (
         <p className="text-center text-white/50 text-sm">{t("connecting")}</p>
       )}
@@ -587,7 +608,6 @@ function Room({
             sttDenied={sttDenied}
             translatorStatus={translatorStatus}
             rtmFailed={rtmFailed}
-            transcriptSaved={isClass}
           />
         </div>
 

@@ -37,6 +37,10 @@ export interface NoteOfDay {
   dateKey: string;
   status: NoteStatus;
   note: string | null;
+  /** Only for the teacher, who reviews the notes: which notes to approve. */
+  noteId?: string;
+  /** Only for the teacher: the notes are not yet released to students. */
+  awaitingReview?: boolean;
 }
 
 export interface ScreenshotOfDay {
@@ -58,6 +62,8 @@ export interface SessionDay {
   screenshots: { id: string; takenByName: string }[];
   /** Names of the students who came, alphabetical. */
   attendees: string[];
+  noteId?: string;
+  awaitingReview?: boolean;
 }
 
 /**
@@ -79,9 +85,7 @@ export function mergeSessionDays(
     }
     return day;
   };
-  for (const n of notes) {
-    Object.assign(dayFor(n.dateKey), { status: n.status, note: n.note });
-  }
+  for (const { dateKey, ...note } of notes) Object.assign(dayFor(dateKey), note);
   for (const shot of screenshots) {
     dayFor(shot.dateKey).screenshots.push({ id: shot.id, takenByName: shot.takenByName });
   }

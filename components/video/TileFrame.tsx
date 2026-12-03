@@ -56,7 +56,10 @@ export function TileFrame({
           mounted underneath because they also play the person's sound. */}
       {cameraOff && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#221d17]">
-          <Avatar className="size-[min(40%,8rem)] after:hidden">
+          {/* Sized by height with a square ratio: a percentage size would take
+              its width from the tile's width and come out oval. The paper
+              circle sits behind the transparent profile icons. */}
+          <Avatar className="aspect-square h-[min(50%,8rem)] w-auto bg-paper ring-2 ring-gilt/80 ring-offset-4 ring-offset-[#221d17] after:hidden">
             {avatar && <AvatarImage src={avatar} alt="" />}
             <AvatarFallback className="bg-burgundy text-paper text-[clamp(1rem,4vw,2.5rem)]">
               {avatarName.trim().charAt(0).toUpperCase() || "?"}

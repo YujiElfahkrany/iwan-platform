@@ -10,6 +10,7 @@ import { ShareClassButton } from "@/components/class/ShareClassButton";
 import { classImagePath } from "@/lib/classArt";
 import { SUBJECT_KEYS, listPublicClasses } from "@/lib/publicClasses";
 import { formatDuration } from "@/lib/schedule";
+import { Price } from "@/components/money/ViewerCurrency";
 
 export default async function ClassesPage({
   searchParams,
@@ -170,7 +171,7 @@ export default async function ClassesPage({
                         <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#ded7c7]">
                           {cls.price !== null ? (
                             <span className={cls.price === 0 ? "font-bold text-green-600 text-lg" : "font-bold text-[#7a2e3f] text-lg"}>
-                              {cls.price === 0 ? t("free_label") : `${cls.price} LE`}
+                              {cls.price === 0 ? t("free_label") : <Price pounds={cls.price} />}
                             </span>
                           ) : (
                             <span />

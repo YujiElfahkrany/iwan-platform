@@ -36,9 +36,15 @@ function makeTranscript(overrides: Partial<ISessionTranscript> = {}) {
   });
 }
 
-/** In-memory model fake: replies per call, or throws for the listed channels. */
-function makeFakeGenerator(behaviour: { reply?: unknown; throwFor?: string[] } = {}) {
+/**
+ * In-memory fakes of the model call and the notes email: replies per call (or
+ * throws for the listed channels) and remembers which sessions were announced.
+ */
+function makeFakeGenerator(
+  behaviour: { reply?: unknown; throwFor?: string[]; notifyFails?: boolean } = {}
+) {
   const prompts: string[] = [];
+  const notified: { channel: string; dateKey: string }[] = [];
   const deps = {
     async generate(prompt: string) {
       prompts.push(prompt);
@@ -48,8 +54,12 @@ function makeFakeGenerator(behaviour: { reply?: unknown; throwFor?: string[] } =
       // undefined is not a meaningful reply here, so default to valid notes.
       return behaviour.reply === undefined ? JSON.stringify(NOTE) : behaviour.reply;
     },
+    async notify(session: { channel: string; dateKey: string }) {
+      if (behaviour.notifyFails) throw new Error("smtp down");
+      notified.push(session);
+    },
   };
-  return { deps, prompts };
+  return { deps, prompts, notified };
 }
 
 beforeAll(async () => {
@@ -81,17 +91,47 @@ describe("sweepSessionNotes", () => {
     expect(prompts[0]).toContain("Today we cover verbs"); // the transcript reached the model
   });
 
-  it("discards the verbatim transcript once its notes are stored", async () => {
-    // The summary is what participants read, so the raw speech is not kept:
-    // it bounds collection growth and limits how much of a lesson is retained.
+  it("announces the notes to the lesson's participants once they are stored", async () => {
+    const rec = await makeTranscript();
+    const { deps, notified } = makeFakeGenerator();
+
+    await sweepSessionNotes(deps, now);
+
+    expect(notified).toEqual([{ channel: rec.channel, dateKey: rec.dateKey }]);
+  });
+
+  it("announces nothing when the notes could not be written", async () => {
+    await makeTranscript();
+    const { deps, notified } = makeFakeGenerator({ reply: "not json" });
+
+    await sweepSessionNotes(deps, now);
+
+    expect(notified).toEqual([]);
+  });
+
+  // The notes exist; a mail outage must not mark them failed or make the
+  // next run summarize (and announce) the same lesson again.
+  it("keeps the notes done when the email fails", async () => {
+    const rec = await makeTranscript();
+    const { deps } = makeFakeGenerator({ notifyFails: true });
+
+    const result = await sweepSessionNotes(deps, now);
+
+    expect(result.generated).toBe(1);
+    expect((await SessionTranscript.findById(rec._id).lean())?.noteStatus).toBe("done");
+  });
+
+  // The transcript is the lesson's record and stays; students only see the
+  // notes once the teacher has reviewed them.
+  it("keeps the transcript and holds the notes for the teacher's review", async () => {
     const rec = await makeTranscript();
     const { deps } = makeFakeGenerator();
 
     await sweepSessionNotes(deps, now);
 
     const updated = await SessionTranscript.findById(rec._id).lean();
-    expect(updated?.lines).toEqual([]);
-    expect(updated?.note).toMatchObject(NOTE);
+    expect(updated?.lines).toHaveLength(3);
+    expect(updated?.reviewStatus).toBe("awaiting");
   });
 
   it("keeps the transcript when notes could not be generated yet", async () => {

@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/classes": ["./public/logo.png"],
     "/api/classes/[id]/image": ["./public/logo.png"],
+    // The approved-notes PDF is set in these fonts, read off disk the same way.
+    "/api/session-notes/[id]/approve": ["./assets/fonts/*.ttf"],
   },
 };
 

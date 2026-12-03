@@ -1,4 +1,4 @@
-// Cron sweep: turns each finished group-class transcript into trilingual notes.
+// Cron sweep: turns each finished lesson transcript into trilingual notes.
 // The model call is injected so the sweep is testable against an in-memory fake
 // without mocking (repo convention).
 import { SessionTranscript, ISessionTranscript } from "@/models/SessionTranscript";
@@ -24,6 +24,8 @@ export const MAX_NOTES_PER_RUN = 8;
 
 export interface SessionNotesDeps {
   generate(prompt: string): Promise<unknown>;
+  /** Tells the lesson's participants that its notes are ready. */
+  notify(session: { channel: string; dateKey: string }): Promise<void>;
 }
 
 export interface SessionNotesSweepResult {
@@ -71,14 +73,20 @@ export async function sweepSessionNotes(
       const raw = await deps.generate(buildNotesPrompt(rec.lines));
       const note = parseNotesResponse(raw);
       if (note) {
-        // The raw lines are dropped once the summary exists: the notes are the
-        // artifact people read, and keeping verbatim speech would grow the
-        // collection without bound and retain more of the lesson than needed.
+        // The transcript itself is kept as the lesson's record. The notes wait
+        // for the teacher's review before students can read them.
         await SessionTranscript.updateOne(
           { _id: rec._id },
-          { $set: { note, noteStatus: "done", noteGeneratedAt: now, lines: [] } }
+          { $set: { note, noteStatus: "done", noteGeneratedAt: now, reviewStatus: "awaiting" } }
         );
         generated += 1;
+        // The notes are saved either way; a failed email must not mark them
+        // as failed or make the next run summarize the lesson again.
+        try {
+          await deps.notify({ channel: rec.channel, dateKey: rec.dateKey });
+        } catch (err) {
+          console.error(`notes email failed for ${rec._id.toString()}`, err);
+        }
         continue;
       }
       console.error(`session notes unparseable for ${rec._id.toString()}`);

@@ -12,6 +12,7 @@ import { classImagePath } from "@/lib/classArt";
 import { EnrolLink } from "@/components/class/EnrolLink";
 import { getPublicClass } from "@/lib/publicClasses";
 import { formatDuration } from "@/lib/schedule";
+import { Price } from "@/components/money/ViewerCurrency";
 
 interface Props {
   params: Promise<{ locale: string; id: string }>;
@@ -120,7 +121,7 @@ export default async function ClassDetailPage({ params }: Props) {
                 <div className="flex items-center justify-between pt-4 border-t border-[#ded7c7]">
                   {cls.price !== null ? (
                     <span className={cls.price === 0 ? "font-bold text-green-600 text-lg" : "font-bold text-[#7a2e3f] text-lg"}>
-                      {cls.price === 0 ? t("free_label") : `${cls.price} LE`}
+                      {cls.price === 0 ? t("free_label") : <Price pounds={cls.price} />}
                     </span>
                   ) : (
                     <span />

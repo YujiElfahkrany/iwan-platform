@@ -16,6 +16,7 @@ import { getTranslations } from "next-intl/server";
 import { TopUpDialog } from "@/components/student/TopUpDialog";
 import { TodoList, type TodoItem } from "@/components/layout/TodoList";
 import { countExamsDue } from "@/lib/dashboardTodo";
+import { LocalDate } from "@/components/LocalDate";
 
 export default async function StudentOverviewPage() {
   const session = await auth();
@@ -139,7 +140,7 @@ export default async function StudentOverviewPage() {
                       <div className="min-w-0">
                         <p className="font-medium text-sm">{b.type === "1on1" ? t("one_on_one") : t("group_class")}</p>
                         <p className="text-xs text-muted-foreground">
-                          {(b.classId && classMap[b.classId.toString()]?.title) ?? t("booking_ref", { id: b._id.toString().slice(-6) })} · {sessionTime ? format(sessionTime, "PPp") : format(new Date(b.createdAt), "PPP")}
+                          {(b.classId && classMap[b.classId.toString()]?.title) ?? t("booking_ref", { id: b._id.toString().slice(-6) })} · {sessionTime ? <LocalDate iso={sessionTime} /> : format(new Date(b.createdAt), "PPP")}
                         </p>
                       </div>
                     </div>

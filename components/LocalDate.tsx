@@ -1,22 +1,51 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { formatSessionDate, PLATFORM_TIMEZONE } from "@/lib/datetime";
+import { useLocale } from "next-intl";
+import { PLATFORM_TIMEZONE, zonedTimeText } from "@/lib/datetime";
 
 const subscribe = () => () => {};
+const viewerZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+const platformZone = () => PLATFORM_TIMEZONE;
 
 /**
- * Renders a session time in the viewer's browser timezone.
- * The server snapshot uses the platform timezone so SSR output is
- * deterministic; after hydration React swaps in the browser-timezone
- * value, matching what the dashboard pages show.
+ * A lesson time as the platform states it, named ("10:00 Egypt Time"), with
+ * the viewer's own clock in brackets when theirs reads differently
+ * ("(08:00 United Kingdom Time)"). The server renders the Egypt time alone, so
+ * its output does not depend on where the server runs; the bracket appears
+ * once the browser knows its own timezone.
+ *
+ * `end` turns it into a span ("10:00–11:00"); variant "time" leaves the date
+ * out, for a time listed under a date that is already shown.
  */
-export function LocalDate({ iso, locale }: { iso: string; locale: string }) {
-  const text = useSyncExternalStore(
-    subscribe,
-    () => formatSessionDate(iso, locale, Intl.DateTimeFormat().resolvedOptions().timeZone),
-    () => formatSessionDate(iso, locale, PLATFORM_TIMEZONE)
-  );
+export function LocalDate({
+  iso,
+  end,
+  locale: localeProp,
+  variant = "datetime",
+}: {
+  iso: string | Date;
+  end?: string | Date | null;
+  /** Defaults to the page's language. */
+  locale?: string;
+  variant?: "datetime" | "time";
+}) {
+  const pageLocale = useLocale();
+  const locale = localeProp ?? pageLocale;
+  const timeZone = useSyncExternalStore(subscribe, viewerZone, platformZone);
+  const start = new Date(iso);
+  const { main, local } = zonedTimeText({
+    start,
+    end: end ? new Date(end) : null,
+    locale,
+    viewerTimeZone: timeZone,
+    variant,
+  });
 
-  return <time dateTime={iso}>{text}</time>;
+  return (
+    <time dateTime={start.toISOString()}>
+      {main}
+      {local && <span className="opacity-70"> ({local})</span>}
+    </time>
+  );
 }

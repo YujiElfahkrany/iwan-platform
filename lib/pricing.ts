@@ -1,7 +1,7 @@
 // The price a teacher sets for a class is the whole price: it is what every
 // page shows and what a student is charged. The platform's fee comes out of it.
 /** Part of a class price the platform keeps. */
-export const PLATFORM_FEE_SHARE = 0.2;
+export const PLATFORM_FEE_SHARE = 0.25;
 
 export interface PriceViewer {
   id: string;
