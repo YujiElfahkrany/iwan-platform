@@ -5,6 +5,7 @@ import { connectDB } from "@/lib/mongodb";
 import { Class } from "@/models/Class";
 import { SessionTranscript } from "@/models/SessionTranscript";
 import { SessionScreenshot } from "@/models/SessionScreenshot";
+import { SessionAttendance } from "@/models/SessionAttendance";
 import { canReadClassNotes, mergeSessionDays } from "@/lib/sessionScreenshots";
 import { routing } from "@/i18n/routing";
 import { MAX_NOTED_SESSIONS, type NoteStatus, type SessionNote } from "@/lib/sessionNotes";
@@ -27,7 +28,7 @@ function readViewerLocale(raw: string | null): ViewerLocale {
 
 /**
  * Session notes of one group class, already reduced to the viewer's language,
- * together with the screen pictures taken on each day.
+ * together with the screen pictures taken and the students who came each day.
  * The stored document holds all three translations plus (until the notes are
  * generated) the raw speech of every participant — none of that leaves here.
  */
@@ -68,6 +69,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       .sort({ createdAt: 1 })
       .lean()) as { _id: mongoose.Types.ObjectId; dateKey: string; takenByName: string }[];
 
+    // Names only: who came is all the notes need to say.
+    const attendance = (await SessionAttendance.find({ classId: cls._id })
+      .select("dateKey name")
+      .lean()) as { dateKey: string; name: string }[];
+
     return NextResponse.json({
       sessions: mergeSessionDays(
         sessions.map((s) => ({
@@ -80,6 +86,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
           dateKey: shot.dateKey,
           takenByName: shot.takenByName,
         })),
+        attendance.map((person) => ({ dateKey: person.dateKey, name: person.name })),
       ),
     });
   } catch (err) {

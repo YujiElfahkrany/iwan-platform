@@ -6,6 +6,7 @@ import { connectDB } from "@/lib/mongodb";
 import { Booking } from "@/models/Booking";
 import { screenUidFor } from "@/lib/screenShare";
 import { canJoinSession } from "@/lib/sessionAccess";
+import { recordAttendance } from "@/lib/sessionAttendance";
 
 const TOKEN_TTL_SECONDS = 60 * 60 * 3; // 3 hours, covers any session length
 
@@ -49,6 +50,16 @@ export async function POST(req: NextRequest) {
     );
 
     if (screen === true) return NextResponse.json({ appId, channel, token, uid });
+
+    // Entering the room (not a screen share, which is the same person again)
+    // is what puts a student on the day's attendance in the class notes.
+    // A failed write is logged, not returned: a missing attendance line is a
+    // smaller harm than a student who cannot get into their class.
+    try {
+      await recordAttendance(booking, session.user.id, new Date());
+    } catch (err) {
+      console.error("attendance: could not record a join", err);
+    }
 
     // Separate RTM token: captions are broadcast over the RTM signalling
     // channel, which does not accept the RTC token.

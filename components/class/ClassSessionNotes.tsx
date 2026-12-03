@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, FileText, Loader2, X } from "lucide-react";
+import { ChevronDown, FileText, Loader2, Users, X } from "lucide-react";
 import { toast } from "sonner";
 
 interface SessionNoteItem {
@@ -13,6 +13,8 @@ interface SessionNoteItem {
   note: string | null;
   /** Pictures of the teacher's shared screen taken that day. */
   screenshots: { id: string; takenByName: string }[];
+  /** Names of the students who came, alphabetical. */
+  attendees: string[];
 }
 
 /** Same locale → BCP 47 mapping the platform uses elsewhere for dates. */
@@ -126,6 +128,17 @@ export function ClassSessionNotes({
                 <p className="break-words text-xs font-medium leading-relaxed text-muted-foreground">
                   {t("generated_on", { date: formatDateKey(s.dateKey, locale) })}
                 </p>
+                {s.attendees.length > 0 && (
+                  <p className="mt-1.5 flex items-start gap-1.5 break-words text-xs leading-relaxed text-foreground">
+                    <Users className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <span className="min-w-0">
+                      {t("attended", {
+                        count: s.attendees.length,
+                        names: new Intl.ListFormat(locale, { type: "conjunction" }).format(s.attendees),
+                      })}
+                    </span>
+                  </p>
+                )}
                 {s.status === "done" && s.note ? (
                   <div
                     dir="auto"

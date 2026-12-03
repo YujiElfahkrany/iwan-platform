@@ -39,6 +39,7 @@ describe("mergeSessionDays", () => {
     const days = mergeSessionDays(
       [{ dateKey: "2026-11-30", status: "done", note: "Covered noon rules" }],
       [{ id: "s1", dateKey: "2026-11-30", takenByName: "Ala" }],
+      [],
     );
 
     expect(days).toEqual([
@@ -47,16 +48,17 @@ describe("mergeSessionDays", () => {
         status: "done",
         note: "Covered noon rules",
         screenshots: [{ id: "s1", takenByName: "Ala" }],
+        attendees: [],
       },
     ]);
   });
 
   // Captions may be off for a whole session; its pictures must still show.
   it("shows_a_day_that_has_pictures_but_no_note", () => {
-    const days = mergeSessionDays([], [{ id: "s1", dateKey: "2026-11-30", takenByName: "Ala" }]);
+    const days = mergeSessionDays([], [{ id: "s1", dateKey: "2026-11-30", takenByName: "Ala" }], []);
 
     expect(days).toEqual([
-      { dateKey: "2026-11-30", status: null, note: null, screenshots: [{ id: "s1", takenByName: "Ala" }] },
+      { dateKey: "2026-11-30", status: null, note: null, screenshots: [{ id: "s1", takenByName: "Ala" }], attendees: [] },
     ]);
   });
 
@@ -67,6 +69,7 @@ describe("mergeSessionDays", () => {
         { id: "s1", dateKey: "2026-11-30", takenByName: "Ala" },
         { id: "s2", dateKey: "2026-10-15", takenByName: "Ala" },
       ],
+      [],
     );
 
     expect(days.map((d) => d.dateKey)).toEqual(["2026-11-30", "2026-11-01", "2026-10-15"]);
@@ -79,6 +82,7 @@ describe("mergeSessionDays", () => {
         { id: "first", dateKey: "2026-11-30", takenByName: "Ala" },
         { id: "second", dateKey: "2026-11-30", takenByName: "Omar" },
       ],
+      [],
     );
 
     expect(days[0].screenshots.map((s) => s.id)).toEqual(["first", "second"]);
@@ -92,9 +96,34 @@ describe("mergeSessionDays", () => {
       takenByName: "Ala",
     }));
 
-    const days = mergeSessionDays([], shots);
+    const days = mergeSessionDays([], shots, []);
 
     expect(days).toHaveLength(MAX_NOTED_SESSIONS);
     expect(days[0].dateKey).toBe(shots[shots.length - 1].dateKey);
+  });
+
+  // Attendance alone makes a day: a class with no captions and no pictures
+  // still happened, and the teacher wants to see who came.
+  it("shows_a_day_that_has_only_attendance", () => {
+    const days = mergeSessionDays([], [], [{ dateKey: "2026-12-03", name: "Omar" }]);
+
+    expect(days).toEqual([
+      { dateKey: "2026-12-03", status: null, note: null, screenshots: [], attendees: ["Omar"] },
+    ]);
+  });
+
+  it("lists_a_days_attendees_alphabetically_with_that_days_note", () => {
+    const days = mergeSessionDays(
+      [{ dateKey: "2026-12-03", status: "done", note: "Covered madd" }],
+      [],
+      [
+        { dateKey: "2026-12-03", name: "Omar" },
+        { dateKey: "2026-12-03", name: "Amal" },
+        { dateKey: "2026-12-01", name: "Zaid" },
+      ],
+    );
+
+    expect(days[0]).toMatchObject({ note: "Covered madd", attendees: ["Amal", "Omar"] });
+    expect(days[1].attendees).toEqual(["Zaid"]);
   });
 });

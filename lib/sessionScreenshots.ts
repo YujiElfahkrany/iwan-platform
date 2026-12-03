@@ -45,35 +45,48 @@ export interface ScreenshotOfDay {
   takenByName: string;
 }
 
+export interface AttendeeOfDay {
+  dateKey: string;
+  name: string;
+}
+
 export interface SessionDay {
   dateKey: string;
   /** null when the day has pictures but nobody had captions on. */
   status: NoteStatus | null;
   note: string | null;
   screenshots: { id: string; takenByName: string }[];
+  /** Names of the students who came, alphabetical. */
+  attendees: string[];
 }
 
 /**
- * One entry per session day, newest first, holding that day's written note and
- * its pictures. A day shows up when it has either, since a class can take
- * pictures without captions and the other way round.
+ * One entry per session day, newest first, holding that day's written note,
+ * its pictures and who came. A day shows up when it has any of them, since a
+ * class can run without captions or pictures.
  */
 export function mergeSessionDays(
   notes: readonly NoteOfDay[],
   screenshots: readonly ScreenshotOfDay[],
+  attendance: readonly AttendeeOfDay[],
 ): SessionDay[] {
   const days = new Map<string, SessionDay>();
+  const dayFor = (dateKey: string): SessionDay => {
+    let day = days.get(dateKey);
+    if (!day) {
+      day = { dateKey, status: null, note: null, screenshots: [], attendees: [] };
+      days.set(dateKey, day);
+    }
+    return day;
+  };
   for (const n of notes) {
-    days.set(n.dateKey, { dateKey: n.dateKey, status: n.status, note: n.note, screenshots: [] });
+    Object.assign(dayFor(n.dateKey), { status: n.status, note: n.note });
   }
   for (const shot of screenshots) {
-    let day = days.get(shot.dateKey);
-    if (!day) {
-      day = { dateKey: shot.dateKey, status: null, note: null, screenshots: [] };
-      days.set(shot.dateKey, day);
-    }
-    day.screenshots.push({ id: shot.id, takenByName: shot.takenByName });
+    dayFor(shot.dateKey).screenshots.push({ id: shot.id, takenByName: shot.takenByName });
   }
+  for (const person of attendance) dayFor(person.dateKey).attendees.push(person.name);
+  for (const day of days.values()) day.attendees.sort((a, b) => a.localeCompare(b));
   // dateKey is YYYY-MM-DD, so comparing the text compares the dates.
   return [...days.values()]
     .sort((a, b) => (a.dateKey < b.dateKey ? 1 : a.dateKey > b.dateKey ? -1 : 0))

@@ -654,7 +654,8 @@
     "pending": "Notes are being prepared…",
     "failed": "Notes could not be generated for this session.",
     "generated_on": "Notes for {date}",
-    "load_error": "Notes could not be loaded. Please try again."
+    "load_error": "Notes could not be loaded. Please try again.",
+    "attended": "Attended ({count}): {names}"
   },
   "featured": {
     "title": "Featured classes",
