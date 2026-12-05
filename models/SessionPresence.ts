@@ -9,13 +9,12 @@ export type PresenceInterval = Stretch;
  */
 export interface ISessionPresence {
   _id: mongoose.Types.ObjectId;
-  /** The Agora channel (the booking's meeting room); a group class's bookings share it. */
+  /** The Agora channel (the booking's meeting room); its class's bookings share it. */
   channel: string;
   /** Calendar day of the session in the platform timezone (YYYY-MM-DD). */
   dateKey: string;
-  type: "1on1" | "class";
-  /** Set for group classes only. */
-  classId?: mongoose.Types.ObjectId;
+  type: "class";
+  classId: mongoose.Types.ObjectId;
   /** The booking this person entered through. */
   bookingId: mongoose.Types.ObjectId;
   teacherId: mongoose.Types.ObjectId;
@@ -37,8 +36,8 @@ const IntervalSchema = new Schema<PresenceInterval>(
 const SessionPresenceSchema = new Schema<ISessionPresence>({
   channel: { type: String, required: true },
   dateKey: { type: String, required: true },
-  type: { type: String, enum: ["1on1", "class"], required: true },
-  classId: { type: Schema.Types.ObjectId, ref: "Class" },
+  type: { type: String, enum: ["class"], required: true },
+  classId: { type: Schema.Types.ObjectId, ref: "Class", required: true },
   bookingId: { type: Schema.Types.ObjectId, ref: "Booking", required: true },
   teacherId: { type: Schema.Types.ObjectId, ref: "User", required: true },
   userId: { type: Schema.Types.ObjectId, ref: "User", required: true },

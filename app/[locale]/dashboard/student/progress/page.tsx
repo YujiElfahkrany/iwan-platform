@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Loader2, CheckCircle, Clock, XCircle, Upload, BookOpen } from "lucide-react";
+import { Loader2, BookOpen } from "lucide-react";
 import { toast } from "sonner";
+import { WorkRow, uploadHandIn } from "@/components/work/WorkRow";
+import { StudentHomeworkList } from "@/components/homework/StudentHomeworkList";
 
 interface CurriculumItem {
   sessionNumber: number;
@@ -17,7 +18,8 @@ interface CurriculumItem {
 
 interface Submission {
   _id: string;
-  sessionNumber: number;
+  /** Absent for set homework, which is listed on its own. */
+  sessionNumber?: number;
   status: "pending" | "approved" | "rejected";
   mark?: number;
   feedback?: string;
@@ -113,74 +115,6 @@ function Legend({ label, color, count }: { label: string; color: string; count: 
   );
 }
 
-function AssignmentRow({
-  classId,
-  item,
-  sub,
-  isUploading,
-  onUpload,
-  t,
-  statusIcon,
-}: {
-  classId: string;
-  item: CurriculumItem;
-  sub: Submission | undefined;
-  isUploading: boolean;
-  onUpload: (classId: string, sessionNumber: number, file: File) => void;
-  t: ReturnType<typeof useTranslations>;
-  statusIcon: (status: string | undefined) => React.ReactNode;
-}) {
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  return (
-    <div className="flex items-center gap-3 py-2.5 border-b last:border-0">
-      {statusIcon(sub?.status)}
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium truncate">{item.assignmentTitle}</p>
-        <p className="text-xs text-muted-foreground">
-          {t("after_session", { n: item.sessionNumber })} · {t("worth", { n: item.maxMarks })}
-          {item.description && ` · ${item.description}`}
-        </p>
-        {sub?.feedback && (
-          <p className="text-xs text-muted-foreground italic mt-0.5">"{sub.feedback}"</p>
-        )}
-      </div>
-      <div className="flex items-center gap-2 shrink-0">
-        {sub?.status === "approved" && sub.mark !== undefined && (
-          <span className="text-sm font-bold text-green-700">{sub.mark}/{item.maxMarks}</span>
-        )}
-        {sub?.status === "pending" && (
-          <Badge variant="secondary" className="text-xs">{t("status_pending")}</Badge>
-        )}
-        {(sub?.status === "rejected" || !sub) && (
-          <>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={isUploading}
-              onClick={() => fileRef.current?.click()}
-            >
-              {isUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5 me-1" />}
-              {sub?.status === "rejected" ? t("resubmit_btn") : t("upload_btn")}
-            </Button>
-            <input
-              ref={fileRef}
-              type="file"
-              className="hidden"
-              accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) onUpload(classId, item.sessionNumber, file);
-                if (fileRef.current) fileRef.current.value = "";
-              }}
-            />
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
 export default function StudentProgressPage() {
   const t = useTranslations("progress");
   const [progresses, setProgresses] = useState<ClassProgress[]>([]);
@@ -204,7 +138,9 @@ export default function StudentProgressPage() {
       const results = await Promise.all(
         withCurriculum.map(async (cls) => {
           const subsRes = await fetch(`/api/assignments?classId=${cls._id}`);
-          const submissions: Submission[] = subsRes.ok ? await subsRes.json() : [];
+          const all: Submission[] = subsRes.ok ? await subsRes.json() : [];
+          // Set homework is listed on its own; the class card counts its curriculum only.
+          const submissions = all.filter((s) => s.sessionNumber !== undefined);
           return { cls, submissions };
         })
       );
@@ -221,13 +157,7 @@ export default function StudentProgressPage() {
     const key = `${classId}-${sessionNumber}`;
     setUploading(key);
     try {
-      const form = new FormData();
-      form.append("classId", classId);
-      form.append("sessionNumber", String(sessionNumber));
-      form.append("file", file);
-      const res = await fetch("/api/assignments", { method: "POST", body: form });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      await uploadHandIn({ classId, sessionNumber: String(sessionNumber) }, file);
       toast.success(t("submitted_toast"));
       load();
     } catch (err: unknown) {
@@ -237,16 +167,11 @@ export default function StudentProgressPage() {
     }
   }
 
-  function statusIcon(status: string | undefined) {
-    if (status === "approved") return <CheckCircle className="h-4 w-4 text-green-600" />;
-    if (status === "rejected") return <XCircle className="h-4 w-4 text-red-500" />;
-    if (status === "pending") return <Clock className="h-4 w-4 text-amber-500" />;
-    return <div className="h-4 w-4 rounded-full border-2 border-muted-foreground/30" />;
-  }
-
   return (
     <div className="space-y-6 max-w-3xl">
       <h1 className="text-2xl font-bold">{t("page_title")}</h1>
+
+      <StudentHomeworkList />
 
       {loading ? (
         <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
@@ -321,15 +246,19 @@ export default function StudentProgressPage() {
                         const isUploading = uploading === key;
 
                         return (
-                          <AssignmentRow
+                          <WorkRow
                             key={`${key}-${idx}`}
-                            classId={cls._id}
-                            item={item}
-                            sub={sub}
+                            title={item.assignmentTitle}
+                            details={
+                              <>
+                                {t("after_session", { n: item.sessionNumber })} · {t("worth", { n: item.maxMarks })}
+                                {item.description && ` · ${item.description}`}
+                              </>
+                            }
+                            maxMarks={item.maxMarks}
+                            handIn={sub}
                             isUploading={isUploading}
-                            onUpload={submit}
-                            t={t}
-                            statusIcon={statusIcon}
+                            onUpload={(file) => submit(cls._id, item.sessionNumber, file)}
                           />
                         );
                       })}

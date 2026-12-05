@@ -6,7 +6,7 @@ import { sweepSessionNotes } from "@/lib/sessionNotesSweep";
 import { emailNotesReady } from "@/lib/sessionNotesEmail";
 import { sendEmail } from "@/lib/email";
 
-// Runs periodically: summarizes each lesson transcript (group class or 1-on-1) that has been quiet
+// Runs periodically: summarizes each class lesson transcript that has been quiet
 // long enough for the session to be over, in all platform languages.
 export async function GET(req: NextRequest) {
   if (!isAuthorizedCronRequest(req)) {

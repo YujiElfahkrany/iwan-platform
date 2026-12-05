@@ -4,9 +4,10 @@ import { Class } from "@/models/Class";
 import { Booking } from "@/models/Booking";
 import { TeacherProfile } from "@/models/TeacherProfile";
 import { StudentProfile } from "@/models/StudentProfile";
+import { Homework } from "@/models/Homework";
 import { AssignmentSubmission } from "@/models/AssignmentSubmission";
-import { Slot } from "@/models/Slot";
 import { TopUpRequest } from "@/models/TopUpRequest";
+import { FinancialAidApplication } from "@/models/FinancialAidApplication";
 import { removeStudentFromClasses } from "@/lib/enrollment";
 
 type Id = string | mongoose.Types.ObjectId;
@@ -20,6 +21,7 @@ export async function deleteClassCascade(classId: Id): Promise<void> {
   await Promise.all([
     Class.deleteOne({ _id: id }),
     AssignmentSubmission.deleteMany({ classId: id }),
+    Homework.deleteMany({ classId: id }),
     Booking.deleteMany({ classId: id }),
   ]);
 }
@@ -35,6 +37,7 @@ async function deleteTeacherClasses(teacherId: mongoose.Types.ObjectId): Promise
   await Promise.all([
     Class.deleteMany({ teacherId }),
     AssignmentSubmission.deleteMany({ classId: { $in: classIds } }),
+    Homework.deleteMany({ classId: { $in: classIds } }),
     Booking.deleteMany({ classId: { $in: classIds } }),
   ]);
 }
@@ -43,7 +46,7 @@ async function deleteTeacherClasses(teacherId: mongoose.Types.ObjectId): Promise
  * Deletes a user and their role-appropriate related data.
  *
  * - all roles: the user document and their top-up requests.
- * - teacher: profile, bookings keyed by teacherId, their slots, and every
+ * - teacher: profile, bookings keyed by teacherId, and every
  *   class they own (with that class's submissions and bookings).
  * - student: profile, bookings keyed by studentId, their submissions,
  *   and removal from class rosters (via lib/enrollment).
@@ -62,7 +65,6 @@ export async function deleteUserCascade(user: {
     await Promise.all([
       TeacherProfile.deleteOne({ userId: id }),
       Booking.deleteMany({ teacherId: id }),
-      Slot.deleteMany({ teacherId: id }),
       deleteTeacherClasses(id),
     ]);
   }
@@ -72,6 +74,8 @@ export async function deleteUserCascade(user: {
       StudentProfile.deleteOne({ userId: id }),
       Booking.deleteMany({ studentId: id }),
       AssignmentSubmission.deleteMany({ studentId: id }),
+      // The documents themselves expire from storage on their own.
+      FinancialAidApplication.deleteMany({ studentId: id }),
       removeStudentFromClasses(id),
     ]);
   }

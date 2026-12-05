@@ -60,10 +60,11 @@ export interface AgoraRoomProps {
   bookingId: string;
   displayName: string;
   leaveHref: string;
+  /** Where the teacher goes after ending the class for everyone. */
+  endHref: string;
   isTeacher: boolean;
   /** The booking's teacher id — only their recording signal is trusted. */
   teacherUid: string;
-  isClass: boolean;
 }
 
 // "contain" shows the whole frame (letterboxed) instead of the SDK default
@@ -119,9 +120,9 @@ function Room({
   bookingId,
   displayName,
   leaveHref,
+  endHref,
   isTeacher,
   teacherUid,
-  isClass,
 }: AgoraRoomProps) {
   const router = useRouter();
   const t = useTranslations("session");
@@ -364,10 +365,10 @@ function Room({
     publish({ v: 1, type: "recording", active });
   }, [isTeacher, recorder.state, publish]);
 
-  async function leave() {
+  async function leave(href: string = leaveHref) {
     // Finish the upload before navigating away, so the last part isn't lost.
     if (isRecording) await recorder.stop();
-    router.push(leaveHref);
+    router.push(href);
   }
 
   // The teacher closed the room or sent us out: say why, then leave as usual.
@@ -385,7 +386,7 @@ function Room({
 
   function endForEveryone() {
     publish({ v: 1, type: "moderation", op: "end" });
-    void leave();
+    void leave(endHref);
   }
 
   function moderationFor(person: (typeof participants)[number]): TileModeration | null {
@@ -574,17 +575,14 @@ function Room({
           <MonitorUp className="h-5 w-5" />
         </ControlButton>
 
-        {/* Notes exist for group classes only, so the button does too */}
-        {isClass && (
-          <ControlButton
-            active
-            disabled={!teacherScreen || savingScreenshot}
-            onClick={() => void takeScreenshot()}
-            label={teacherScreen ? t("screenshot") : t("screenshot_needs_share")}
-          >
-            {savingScreenshot ? <Loader2 className="h-5 w-5 animate-spin" /> : <Camera className="h-5 w-5" />}
-          </ControlButton>
-        )}
+        <ControlButton
+          active
+          disabled={!teacherScreen || savingScreenshot}
+          onClick={() => void takeScreenshot()}
+          label={teacherScreen ? t("screenshot") : t("screenshot_needs_share")}
+        >
+          {savingScreenshot ? <Loader2 className="h-5 w-5 animate-spin" /> : <Camera className="h-5 w-5" />}
+        </ControlButton>
 
         {/* Captions: one button opens the settings panel above the row */}
         <div>

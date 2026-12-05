@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
@@ -38,16 +39,18 @@ export default function BrowseClassesPage() {
   const [loading, setLoading] = useState(true);
   const [enrollingId, setEnrollingId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  // From a private class's invite link: the list then includes that class.
+  const invite = useSearchParams().get("invite");
 
   useEffect(() => {
     async function load() {
       setLoading(true);
-      const res = await fetch("/api/classes");
+      const res = await fetch(invite ? `/api/classes?invite=${encodeURIComponent(invite)}` : "/api/classes");
       setClasses(await res.json());
       setLoading(false);
     }
     load();
-  }, []);
+  }, [invite]);
 
   async function enroll(cls: ClassItem, payLater = false) {
     if (!session?.user) { router.push("/auth/login"); return; }
@@ -62,15 +65,12 @@ export default function BrowseClassesPage() {
           teacherId: cls.teacherId,
           useCredits: true,
           payLater,
+          inviteCode: invite,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Enrollment failed");
-      toast.success(
-        payLater && typeof data.balance === "number" && data.balance < 0
-          ? t("enrolled_pay_later", { owed: -data.balance })
-          : `${cls.studentPrice} LE deducted from your balance.`
-      );
+      toast.success(t("enrolled_per_session", { amount: data.sessionPrice }));
       // The balance in the menu comes from the server layout.
       router.refresh();
       router.push("/dashboard/student/bookings");

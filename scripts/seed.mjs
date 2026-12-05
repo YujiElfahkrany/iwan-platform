@@ -16,7 +16,7 @@ const UserSchema = new mongoose.Schema({
 const TeacherProfileSchema = new mongoose.Schema({
   userId: mongoose.Schema.Types.ObjectId, subjects: [String],
   experienceYears: Number, qualifications: [String], certifications: [String],
-  bio: String, languages: [String], hourlyRate: Number, timezone: String,
+  bio: String, languages: [String], timezone: String,
   rating: Number, totalReviews: Number,
 }, { timestamps: true });
 
@@ -40,7 +40,7 @@ const teacherData = [
     name: "أحمد محمد حسن", email: "ahmed@iwan.test",
     subjects: ["رياضيات", "فيزياء"],
     bio: "مدرس رياضيات وفيزياء بخبرة 10 سنوات في التعليم الثانوي والجامعي. حاصل على ماجستير رياضيات تطبيقية.",
-    languages: ["عربي", "إنجليزي"], hourlyRate: 150, experienceYears: 10,
+    languages: ["عربي", "إنجليزي"], experienceYears: 10,
     qualifications: ["ماجستير رياضيات تطبيقية", "بكالوريوس تربية"],
     rating: 4.8, totalReviews: 42,
   },
@@ -48,7 +48,7 @@ const teacherData = [
     name: "فاطمة إبراهيم", email: "fatima@iwan.test",
     subjects: ["لغة عربية", "قرآن كريم"],
     bio: "معلمة لغة عربية وتحفيظ قرآن بأسلوب مبتكر. خبرة 7 سنوات مع الأطفال والبالغين.",
-    languages: ["عربي"], hourlyRate: 120, experienceYears: 7,
+    languages: ["عربي"], experienceYears: 7,
     qualifications: ["بكالوريوس لغة عربية وآدابها", "إجازة في القراءات"],
     rating: 4.9, totalReviews: 68,
   },
@@ -56,7 +56,7 @@ const teacherData = [
     name: "عمر خالد السيد", email: "omar@iwan.test",
     subjects: ["برمجة", "علوم حاسوب"],
     bio: "مهندس برمجيات متخصص في Python وJavaScript. يعلّم البرمجة للمبتدئين والمتقدمين.",
-    languages: ["عربي", "إنجليزي"], hourlyRate: 200, experienceYears: 5,
+    languages: ["عربي", "إنجليزي"], experienceYears: 5,
     qualifications: ["بكالوريوس هندسة حاسوب", "شهادة AWS"],
     rating: 4.7, totalReviews: 31,
   },
@@ -64,7 +64,7 @@ const teacherData = [
     name: "ليلى يوسف", email: "layla@iwan.test",
     subjects: ["لغة إنجليزية", "تاريخ"],
     bio: "معلمة لغة إنجليزية معتمدة بشهادة TEFL. متخصصة في IELTS والإنجليزية للأعمال.",
-    languages: ["عربي", "إنجليزي", "فرنسي"], hourlyRate: 130, experienceYears: 8,
+    languages: ["عربي", "إنجليزي", "فرنسي"], experienceYears: 8,
     qualifications: ["بكالوريوس ترجمة", "شهادة TEFL", "IELTS 8.0"],
     rating: 4.6, totalReviews: 55,
   },
@@ -82,7 +82,7 @@ for (const t of teacherData) {
   await TeacherProfile.findOneAndUpdate(
     { userId: user._id },
     { userId: user._id, subjects: t.subjects, bio: t.bio, languages: t.languages,
-      hourlyRate: t.hourlyRate, experienceYears: t.experienceYears,
+      experienceYears: t.experienceYears,
       qualifications: t.qualifications, certifications: [], rating: t.rating,
       totalReviews: t.totalReviews, timezone: "Africa/Cairo" },
     { upsert: true, new: true }

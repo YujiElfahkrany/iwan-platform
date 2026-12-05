@@ -24,7 +24,6 @@ interface TeacherSettingsInitial {
   qualifications: string[];
   certifications: string[];
   languages: string[];
-  hourlyRate: number;
 }
 
 export function TeacherSettingsForm({ initial }: { initial: TeacherSettingsInitial }) {
@@ -124,15 +123,6 @@ export function TeacherSettingsForm({ initial }: { initial: TeacherSettingsIniti
                 min={0}
                 value={data.experienceYears}
                 onChange={(e) => set("experienceYears", parseInt(e.target.value) || 0)}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label>{t("hourly_rate")}</Label>
-              <Input
-                type="number"
-                min={0}
-                value={data.hourlyRate}
-                onChange={(e) => set("hourlyRate", parseFloat(e.target.value) || 0)}
               />
             </div>
           </div>

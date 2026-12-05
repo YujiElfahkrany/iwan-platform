@@ -5,8 +5,7 @@ import { connectDB } from "@/lib/mongodb";
 import { Class } from "@/models/Class";
 import { Exam, type IExam } from "@/models/Exam";
 import { ExamSubmission, type IExamSubmission } from "@/models/ExamSubmission";
-import { User } from "@/models/User";
-import { sendEmail } from "@/lib/email";
+import { mailEnrolledStudents } from "@/lib/classMail";
 import { examAssignedEmail } from "@/lib/examEmails";
 import { examTotal, validateNewExam } from "@/lib/exams";
 
@@ -112,29 +111,20 @@ export async function POST(req: NextRequest) {
       questions: checked.value.questions,
     });
 
-    // The exam exists whether or not the emails go out: a mail failure is
-    // logged, and students still find the exam on their dashboard.
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? req.nextUrl.origin;
-    const students = await User.find({ _id: { $in: cls.enrolledStudents } }, { name: 1, email: 1 }).lean<
-      { name: string; email: string }[]
-    >();
-    const sent = await Promise.allSettled(
-      students.map((student) =>
-        sendEmail({
-          to: student.email,
-          ...examAssignedEmail({
-            studentName: student.name,
-            examTitle: exam.title,
-            classTitle: cls.title,
-            deadline: exam.deadline,
-            appUrl,
-          }),
-        })
-      )
+    await mailEnrolledStudents(
+      cls.enrolledStudents,
+      (student) =>
+        examAssignedEmail({
+          studentName: student.name,
+          examId: exam._id.toString(),
+          examTitle: exam.title,
+          classTitle: cls.title,
+          deadline: exam.deadline,
+          appUrl,
+        }),
+      "Exam",
     );
-    for (const result of sent) {
-      if (result.status === "rejected") console.error("Exam email failed:", result.reason);
-    }
 
     return NextResponse.json({ id: exam._id.toString() }, { status: 201 });
   } catch (err) {

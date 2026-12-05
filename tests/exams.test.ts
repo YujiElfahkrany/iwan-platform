@@ -266,18 +266,18 @@ describe("exam emails", () => {
 
   // Titles and names are typed by users and land inside HTML.
   it("escapes_user_text_in_the_student_email", () => {
-    const email = examAssignedEmail({ ...facts, studentName: "<b>Ala</b>", deadline: new Date(LATER) });
+    const email = examAssignedEmail({ ...facts, examId: "e1", studentName: "<b>Ala</b>", deadline: new Date(LATER) });
 
     expect(email.html).toContain("Unit &lt;1&gt;");
     expect(email.html).toContain("&lt;b&gt;Ala&lt;/b&gt;");
     expect(email.html).not.toContain("<b>Ala</b>");
   });
 
-  it("links_the_student_to_their_exams_in_each_language", () => {
-    const email = examAssignedEmail({ ...facts, studentName: "Ala", deadline: new Date(LATER) });
+  it("links_the_student_straight_to_the_exam_in_each_language", () => {
+    const email = examAssignedEmail({ ...facts, examId: "e1", studentName: "Ala", deadline: new Date(LATER) });
 
     for (const locale of ["ar", "en", "ru"]) {
-      expect(email.html).toContain(`https://example.test/${locale}/dashboard/student/exams`);
+      expect(email.html).toContain(`https://example.test/${locale}/dashboard/student/exams/e1`);
     }
   });
 

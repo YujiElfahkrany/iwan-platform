@@ -2,7 +2,6 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Booking } from "@/models/Booking";
 import { Class } from "@/models/Class";
-import { Slot } from "@/models/Slot";
 import { sessionJoinInfo } from "@/lib/schedule";
 import { StudentProfile } from "@/models/StudentProfile";
 import { User } from "@/models/User";
@@ -18,7 +17,11 @@ import { TodoList, type TodoItem } from "@/components/layout/TodoList";
 import { countExamsDue } from "@/lib/dashboardTodo";
 import { LocalDate } from "@/components/LocalDate";
 
-export default async function StudentOverviewPage() {
+export default async function StudentOverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const session = await auth();
   if (!session?.user) return null;
 
@@ -34,13 +37,10 @@ export default async function StudentOverviewPage() {
 
   const balance = userDoc?.balance ?? 0;
 
-  const classIds = [...new Set(bookings.filter((b) => b.classId).map((b) => b.classId!.toString()))];
+  const classIds = [...new Set(bookings.map((b) => b.classId.toString()))];
   const classDocs = await Class.find({ _id: { $in: classIds } }, { title: 1, startTime: 1, endTime: 1, daysOfWeek: 1, dayTimes: 1 }).lean();
   const classMap = Object.fromEntries(classDocs.map((c) => [c._id.toString(), c]));
 
-  const slotIds = bookings.filter((b) => b.slotId).map((b) => b.slotId!.toString());
-  const slots = await Slot.find({ _id: { $in: slotIds } }).lean();
-  const slotMap = Object.fromEntries(slots.map((s) => [s._id.toString(), s]));
 
   const now = new Date();
 
@@ -87,7 +87,7 @@ export default async function StudentOverviewPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("my_balance")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <TopUpDialog balance={balance} />
+            <TopUpDialog balance={balance} initiallyOpen={(await searchParams).topup === "1"} />
           </CardContent>
         </Card>
       </div>
@@ -116,20 +116,19 @@ export default async function StudentOverviewPage() {
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-semibold">{t("upcoming")}</h2>
           <Button variant="outline" size="sm" asChild>
-            <Link href="/dashboard/student/teachers">{t("browse_teachers")}</Link>
+            <Link href="/dashboard/student/classes">{t("browse_classes")}</Link>
           </Button>
         </div>
         {bookings.length === 0 ? (
           <Card><CardContent className="py-10 text-center text-muted-foreground">
             {t("no_upcoming")}.{" "}
-            <Link href="/dashboard/student/teachers" className="text-primary hover:underline">{t("find_teacher")}</Link>
+            <Link href="/dashboard/student/classes" className="text-primary hover:underline">{t("find_class")}</Link>
           </CardContent></Card>
         ) : (
           <div className="space-y-2">
             {bookings.map((b) => {
-              const slot = b.slotId ? slotMap[b.slotId.toString()] : null;
-              const cls = b.classId ? classMap[b.classId.toString()] : null;
-              const { sessionTime, canJoin: joinable } = sessionJoinInfo(slot, cls, now);
+              const cls = classMap[b.classId.toString()];
+              const { sessionTime, canJoin: joinable } = sessionJoinInfo(cls, now);
               const canJoin = b.status === "confirmed" && joinable;
 
               return (
@@ -138,9 +137,9 @@ export default async function StudentOverviewPage() {
                     <div className="flex min-w-0 items-center gap-3">
                       <Video className="h-4 w-4 text-primary" />
                       <div className="min-w-0">
-                        <p className="font-medium text-sm">{b.type === "1on1" ? t("one_on_one") : t("group_class")}</p>
+                        <p className="font-medium text-sm">{t("group_class")}</p>
                         <p className="text-xs text-muted-foreground">
-                          {(b.classId && classMap[b.classId.toString()]?.title) ?? t("booking_ref", { id: b._id.toString().slice(-6) })} · {sessionTime ? <LocalDate iso={sessionTime} /> : format(new Date(b.createdAt), "PPP")}
+                          {cls?.title ?? t("booking_ref", { id: b._id.toString().slice(-6) })} · {sessionTime ? <LocalDate iso={sessionTime} /> : format(new Date(b.createdAt), "PPP")}
                         </p>
                       </div>
                     </div>

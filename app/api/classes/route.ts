@@ -8,6 +8,7 @@ import { canSeeTeacherPrices } from "@/lib/pricing";
 import { generateRoomName } from "@/lib/video";
 import { serializeClass } from "@/lib/classResponse";
 import { ensureClassImage } from "@/lib/classImage";
+import { listedClassCondition, newInviteCode } from "@/lib/classInvite";
 
 export async function GET(req: NextRequest) {
   try {
@@ -33,7 +34,8 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
       const classes = await Class.find({ teacherId: session.user.id }).sort({ startTime: -1 }).lean();
-      return NextResponse.json(classes.map(toJson));
+      // The teacher's own list is the one place the invite code goes, for the invite link.
+      return NextResponse.json(classes.map((cls) => ({ ...toJson(cls), inviteCode: cls.inviteCode ?? null })));
     }
 
     if (enrolled === "true") {
@@ -43,8 +45,13 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(classes.map(toJson));
     }
 
-    // Visibility is status-based: recurring courses stay listed after their first session starts
-    const classes = await Class.find({ ...filter, status: { $in: ["open", "full"] } })
+    // Visibility is status-based: recurring courses stay listed after their first session starts.
+    // Private classes appear only to their students and to whoever holds the invite code.
+    const classes = await Class.find({
+      ...filter,
+      status: { $in: ["open", "full"] },
+      ...listedClassCondition(session.user.id, searchParams.get("invite")),
+    })
       .sort({ startTime: 1 })
       .lean();
     return NextResponse.json(classes.map(toJson));
@@ -68,6 +75,8 @@ export async function POST(req: NextRequest) {
       ...body,
       dayTimes,
       // Fields below must win over anything in the client body.
+      isPrivate: body.isPrivate === true,
+      inviteCode: body.isPrivate === true ? newInviteCode() : undefined,
       teacherId: session.user.id,
       meetingRoomName: generateRoomName("class"),
       enrolledStudents: [],

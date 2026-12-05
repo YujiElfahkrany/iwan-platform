@@ -41,6 +41,7 @@ export function Navbar() {
     { href: "/", label: t("home") },
     { href: "/teachers", label: t("teachers") },
     { href: "/classes", label: t("classes") },
+    { href: "/financial-aid", label: t("financial_aid") },
   ];
 
   const languageMenu = (

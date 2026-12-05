@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { SetWorkFields } from "@/components/work/SetWorkFields";
 import { MAX_OPTIONS, MAX_QUESTIONS, MAX_QUESTION_MARKS, MIN_OPTIONS, type QuestionType } from "@/lib/exams";
 
 /** A question while the teacher is still typing it. */
@@ -21,13 +22,13 @@ interface DraftQuestion {
   correctAnswer: boolean;
 }
 
-const FIELD = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm";
 
 function emptyQuestion(key: number, type: QuestionType): DraftQuestion {
   return { key, type, text: "", marks: 1, options: ["", ""], correctOption: 0, correctAnswer: true };
 }
 
-/** The form a teacher fills in to set an exam for one of their classes. */
+/** The form a teacher fills in to set an exam for one of their classes. Given
+ *  a single class (the end of a session), it sets the exam for that class. */
 export function ExamBuilder({
   classes,
   onCreated,
@@ -105,30 +106,17 @@ export function ExamBuilder({
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="space-y-1">
-          <Label htmlFor="exam-class">{t("class")}</Label>
-          <select id="exam-class" className={FIELD} value={classId} onChange={(e) => setClassId(e.target.value)}>
-            {classes.map((cls) => (
-              <option key={cls._id} value={cls._id}>{cls.title}</option>
-            ))}
-          </select>
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="exam-title">{t("title_field")}</Label>
-          <Input id="exam-title" required value={title} onChange={(e) => setTitle(e.target.value)} />
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="exam-deadline">{t("deadline")}</Label>
-          <Input
-            id="exam-deadline"
-            type="datetime-local"
-            required
-            value={deadline}
-            onChange={(e) => setDeadline(e.target.value)}
-          />
-        </div>
-      </div>
+      <SetWorkFields
+        idPrefix="exam"
+        classes={classes}
+        classId={classId}
+        onClassId={setClassId}
+        title={title}
+        onTitle={setTitle}
+        deadline={deadline}
+        onDeadline={setDeadline}
+        labels={{ class: t("class"), title: t("title_field"), deadline: t("deadline") }}
+      />
 
       {questions.map((question, index) => (
         <div key={question.key} className="rounded-lg border p-3 space-y-3">

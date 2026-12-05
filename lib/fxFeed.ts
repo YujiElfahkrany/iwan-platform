@@ -1,5 +1,5 @@
 // Server-side read of the exchange-rate feed, shared by the top-up converter
-// and the local-currency prices. Goes through the data cache, so the whole
+// and the dollar prices. Goes through the data cache, so the whole
 // site makes one request to the feed per half day.
 import { FX_CACHE_SECONDS, FX_FEED_URL, parseJpyRates, type JpyRates } from "@/lib/fx";
 

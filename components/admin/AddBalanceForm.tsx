@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { parseBalanceAdjustment } from "@/lib/balanceAdjustment";
 
 interface AddBalanceFormProps {
   userId: string;
@@ -21,8 +22,8 @@ export function AddBalanceForm({ userId, userName, currentBalance, onSuccess }: 
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const n = Number(amount);
-    if (!n || n <= 0) { toast.error(t("invalid_amount")); return; }
+    const n = parseBalanceAdjustment(Number(amount));
+    if (n === null) { toast.error(t("invalid_amount")); return; }
     setLoading(true);
     try {
       const res = await fetch("/api/admin/balance", {
@@ -32,7 +33,7 @@ export function AddBalanceForm({ userId, userName, currentBalance, onSuccess }: 
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Failed");
-      toast.success(t("added_toast", { n, name: userName }));
+      toast.success(n > 0 ? t("added_toast", { n, name: userName }) : t("deducted_toast", { n: -n, name: userName }));
       onSuccess(data.balance);
       setAmount("");
     } catch (err: unknown) {
@@ -50,7 +51,7 @@ export function AddBalanceForm({ userId, userName, currentBalance, onSuccess }: 
       </span>
       <Input
         type="number"
-        min="1"
+        step="any"
         placeholder={t("amount_placeholder")}
         value={amount}
         onChange={(e) => setAmount(e.target.value)}

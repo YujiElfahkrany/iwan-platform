@@ -28,9 +28,10 @@ describe("buildNotesReadyEmail", () => {
     expect(subject.endsWith("— Nahw")).toBe(true);
   });
 
-  it("links a 1-on-1 lesson to the bookings page", () => {
-    const { html } = buildNotesReadyEmail({ ...base, role: "teacher", source: { bookingId: "b1" } });
-    expect(html).toContain(`${APP}/en/dashboard/teacher/bookings#notes-booking-b1`);
+  // The class can be deleted between the session and the email.
+  it("names the lesson generically when the class title is gone", () => {
+    const { html } = buildNotesReadyEmail({ ...base, source: { classId: "c1" } });
+    expect(html).toContain("your class");
   });
 
   it("escapes names and titles typed by users", () => {
@@ -51,8 +52,8 @@ describe("buildApprovedNotesEmail", () => {
   });
 
   it("links students to their own notes card", () => {
-    const { html } = buildApprovedNotesEmail({ appUrl: APP, name: "Amal", source: { bookingId: "b1" }, dateKey: "2026-12-02", note });
-    expect(html).toContain(`${APP}/en/dashboard/student/bookings#notes-booking-b1`);
+    const { html } = buildApprovedNotesEmail({ appUrl: APP, name: "Amal", source: { classId: "c1" }, dateKey: "2026-12-02", note });
+    expect(html).toContain(`${APP}/en/dashboard/student/classes#notes-class-c1`);
   });
 
   // The teacher typed these notes; they must not become markup in the email.
@@ -133,7 +134,7 @@ describe("emailNotesReady", () => {
 
   it("reports a failed send as nothing sent", async () => {
     const sara = await makeUser("Sara", "teacher");
-    await logPresence(sara, "teacher", { type: "1on1" });
+    await logPresence(sara, "teacher", { type: "class", classId: new mongoose.Types.ObjectId() });
 
     const count = await emailNotesReady({ channel: "room-1", dateKey: "2026-12-02" }, APP, async () => {
       throw new Error("bounce");

@@ -36,6 +36,8 @@ export interface ClassResponse {
   dayTimes: DayTime[];
   /** When the card picture was last drawn; the client turns it into its URL. */
   imageUpdatedAt: Date | null;
+  /** Kept off class lists; the invite code itself is only ever sent to the teacher. */
+  isPrivate: boolean;
 }
 
 /**
@@ -64,5 +66,6 @@ export function serializeClass(cls: IClass, showPrices: boolean): ClassResponse 
     // The R2 key itself stays server-side: the picture is read through
     // /api/classes/[id]/image, so a client never needs the storage path.
     imageUpdatedAt: cls.imageUpdatedAt ?? null,
+    isPrivate: cls.isPrivate === true,
   };
 }

@@ -26,12 +26,14 @@ interface TopUpRequest {
 
 interface TopUpDialogProps {
   balance: number;
+  /** Start open: the payment reminder email links here to pay at once. */
+  initiallyOpen?: boolean;
 }
 
-export function TopUpDialog({ balance: initialBalance }: TopUpDialogProps) {
+export function TopUpDialog({ balance: initialBalance, initiallyOpen = false }: TopUpDialogProps) {
   const t = useTranslations("topup");
   const td = useTranslations("dashboard");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
   const [amount, setAmount] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);

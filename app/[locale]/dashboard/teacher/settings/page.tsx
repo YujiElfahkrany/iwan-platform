@@ -28,7 +28,6 @@ export default async function TeacherSettingsPage() {
           qualifications: profile.qualifications,
           certifications: profile.certifications,
           languages: profile.languages,
-          hourlyRate: profile.hourlyRate,
         }}
       />
     </div>

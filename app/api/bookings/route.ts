@@ -2,13 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Booking } from "@/models/Booking";
-import { Slot } from "@/models/Slot";
 import { Class } from "@/models/Class";
 import { User } from "@/models/User";
-import { generateRoomName } from "@/lib/video";
 import { studentClassPrice } from "@/lib/pricing";
 import { enrollStudentInClass, unenrollStudentFromClass } from "@/lib/enrollment";
-import { chargeStudent, chargeStudentOnCredit } from "@/lib/wallet";
+import { nextSessionCharge } from "@/lib/sessionBillingRules";
+import { canSeeClass } from "@/lib/classInvite";
 
 export async function GET(_req: NextRequest) {
   try {
@@ -26,7 +25,6 @@ export async function GET(_req: NextRequest) {
         _id: b._id.toString(),
         studentId: b.studentId.toString(),
         teacherId: b.teacherId.toString(),
-        slotId: b.slotId?.toString(),
         classId: b.classId?.toString(),
       }))
     );
@@ -43,87 +41,67 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     await connectDB();
-    const { type, slotId, classId, teacherId, useCredits, payLater } = await req.json();
-    // Paying later exists for classes only: the student is enrolled now and
-    // their balance may go below zero until they top up.
-    const onCredit = payLater === true && type === "class" && Boolean(classId);
+    const { classId, useCredits, payLater, inviteCode } = await req.json();
+    if (!classId) return NextResponse.json({ error: "Missing class" }, { status: 400 });
+    // Paying later: the student is enrolled now and their balance may go
+    // below zero until they top up.
+    const onCredit = payLater === true;
 
-    let meetingRoomName = generateRoomName("session");
-    let resolvedTeacherId = teacherId;
-    let cost = 0;
-
-    if (type === "1on1" && slotId) {
-      const slot = await Slot.findById(slotId);
-      if (!slot || slot.status !== "available") {
-        return NextResponse.json({ error: "Slot not available" }, { status: 400 });
-      }
-      meetingRoomName = generateRoomName("1on1");
-      resolvedTeacherId = slot.teacherId.toString();
-      // Price comes from the slot itself, never from the client.
-      cost = slot.price;
+    // Fast-path rejection; the atomic enroll below is the authoritative guard.
+    const cls = await Class.findById(classId);
+    // A private class is joined only through its invite link.
+    if (!cls || !canSeeClass(cls, session.user, inviteCode)) {
+      return NextResponse.json({ error: "Class not found" }, { status: 404 });
     }
+    if (cls.enrolledStudents.length >= cls.maxStudents) {
+      return NextResponse.json({ error: "Class is full" }, { status: 400 });
+    }
+    const meetingRoomName = cls.meetingRoomName;
+    const teacherId = cls.teacherId.toString();
+    // The cost is computed server-side (teacher rate + commission), never taken from the client.
+    const cost = studentClassPrice(cls.price);
 
-    if (type === "class" && classId) {
-      // Fast-path rejection; the atomic enroll below is the authoritative guard.
-      const cls = await Class.findById(classId);
-      if (!cls || cls.enrolledStudents.length >= cls.maxStudents) {
+    // Credits-based enrolment. Nothing is charged now: each session is charged
+    // as it is held (lib/sessionBilling.ts). Enrolling still needs a balance
+    // covering the whole class, unless the student chose to pay later.
+    if (useCredits) {
+      if (!onCredit) {
+        const student = await User.findById(session.user.id).select("balance").lean<{ balance: number } | null>();
+        if (!student) return NextResponse.json({ error: "User not found" }, { status: 404 });
+        if (student.balance < cost) {
+          return NextResponse.json({ error: `Insufficient balance. You have ${student.balance} LE but need ${cost} LE.` }, { status: 400 });
+        }
+      }
+
+      // Claim the seat atomically, so a race between students can never overbook.
+      const { enrolled } = await enrollStudentInClass(classId, session.user.id);
+      if (!enrolled) {
         return NextResponse.json({ error: "Class is full" }, { status: 400 });
       }
-      meetingRoomName = cls.meetingRoomName;
-      resolvedTeacherId = cls.teacherId.toString();
-      // For classes the cost is computed server-side (teacher rate + commission)
-      cost = studentClassPrice(cls.price);
-    }
 
-    // Credits-based payment
-    if (useCredits) {
-      // Claim the seat/slot atomically before charging, so a race between
-      // students can never overbook or charge for a seat that no longer exists.
-      if (type === "class" && classId) {
-        const { enrolled } = await enrollStudentInClass(classId, session.user.id);
-        if (!enrolled) {
-          return NextResponse.json({ error: "Class is full" }, { status: 400 });
-        }
+      let booking;
+      try {
+        booking = await Booking.create({
+          studentId: session.user.id,
+          teacherId,
+          type: "class",
+          classId,
+          meetingRoomName,
+          status: "confirmed",
+          billing: "per_session",
+          fullPrice: cost,
+          pricePaid: 0,
+          sessionsCharged: 0,
+          chargedDays: [],
+        });
+      } catch (err) {
+        // Give the seat back: without a booking the student could not enter it.
+        await unenrollStudentFromClass(classId, session.user.id);
+        throw err;
       }
-      if (type === "1on1" && slotId) {
-        const claimed = await Slot.findOneAndUpdate(
-          { _id: slotId, status: "available" },
-          { status: "booked" }
-        );
-        if (!claimed) {
-          return NextResponse.json({ error: "Slot not available" }, { status: 400 });
-        }
-      }
-
-      const balanceAfter = onCredit ? await chargeStudentOnCredit(session.user.id, cost) : null;
-      const charged = onCredit ? balanceAfter !== null : await chargeStudent(session.user.id, cost);
-      if (!charged) {
-        // Release whatever we just claimed.
-        if (type === "class" && classId) {
-          await unenrollStudentFromClass(classId, session.user.id);
-        }
-        if (type === "1on1" && slotId) {
-          await Slot.findByIdAndUpdate(slotId, { status: "available" });
-        }
-        const student = await User.findById(session.user.id).select("balance").lean();
-        if (!student) return NextResponse.json({ error: "User not found" }, { status: 404 });
-        return NextResponse.json({ error: `Insufficient balance. You have ${student.balance} LE but need ${cost} LE.` }, { status: 400 });
-      }
-
-      const booking = await Booking.create({
-        studentId: session.user.id,
-        teacherId: resolvedTeacherId,
-        type,
-        slotId,
-        classId,
-        meetingRoomName,
-        status: "confirmed",
-        pricePaid: cost,
-      });
 
       return NextResponse.json(
-        // The new balance is sent only after paying later, to show what is owed.
-        { id: booking._id.toString(), confirmed: true, ...(balanceAfter !== null && { balance: balanceAfter }) },
+        { id: booking._id.toString(), confirmed: true, sessionPrice: nextSessionCharge(cost, cls.totalSessions, 0) },
         { status: 201 }
       );
     }
@@ -131,9 +109,8 @@ export async function POST(req: NextRequest) {
     // Legacy pending booking (for any future payment flow)
     const booking = await Booking.create({
       studentId: session.user.id,
-      teacherId: resolvedTeacherId,
-      type,
-      slotId,
+      teacherId,
+      type: "class",
       classId,
       meetingRoomName,
       status: "pending",

@@ -67,7 +67,12 @@ so the app server never proxies video. Two bucket settings are required:
    ListParts, so the browser never reads ETags.
 2. **Lifecycle rules** — keep storage inside the 10 GB free tier:
    - delete objects under the `recordings/` prefix **7 days** after creation;
+   - delete objects under the `financial-aid/` prefix **180 days** after creation
+     (students' certificates and income proofs; nothing in the app deletes them);
    - keep R2's default rule that aborts incomplete multipart uploads after 7 days.
+
+Financial aid documents are uploaded by the student's browser with the same
+CORS rule (a signed `PUT`), so no extra bucket setting is needed.
 
 Free-tier budget: 720p recording is ~600 MB/hour, so 10 GB holds ~16 hours.
 With the 7-day retention above, roughly **2 hours of recording per day** is
@@ -174,17 +179,15 @@ Visit: http://localhost:3000
 
 ### Student
 1. Register at `/auth/register/student` (3-step form)
-2. Browse teachers at `/dashboard/student/teachers`
-3. View teacher profile → pick a slot → Stripe checkout
-4. After payment: booking confirmed, email sent
-5. Join session at `/session/[bookingId]` (within 10 min of start)
+2. Browse classes at `/dashboard/student/classes`
+3. Enrol with balance (or pay later)
+4. Join session at `/session/[bookingId]` (within 10 min of start)
 
 ### Teacher
 1. Register at `/auth/register/teacher` (3-step form)
-2. Add availability slots at `/dashboard/teacher/availability`
-3. Create group classes at `/dashboard/teacher/classes`
-4. View bookings at `/dashboard/teacher/bookings`
-5. Join session at `/session/[bookingId]`
+2. Create classes at `/dashboard/teacher/classes`
+3. View bookings at `/dashboard/teacher/bookings`
+4. Join session at `/session/[bookingId]`; "End for everyone" offers a test or homework
 
 ## Key Files
 - `models/` — Mongoose schemas

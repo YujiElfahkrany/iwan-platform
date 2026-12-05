@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   // advertise a relative image path that no chat app can fetch.
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: "أكاديمية إيوان | تعلّم على يد أفضل المعلمين",
-  description: "احجز جلسات فردية أو انضم إلى فصول جماعية مع معلمين مؤهلين.",
+  description: "انضم إلى فصول مباشرة مع معلمين مؤهلين في العلوم الشرعية.",
   icons: { icon: "/logo.png" },
 };
 

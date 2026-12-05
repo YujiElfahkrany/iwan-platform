@@ -3,7 +3,6 @@ import { connectDB } from "@/lib/mongodb";
 import { Booking } from "@/models/Booking";
 import { TeacherProfile } from "@/models/TeacherProfile";
 import { Class } from "@/models/Class";
-import { Slot } from "@/models/Slot";
 import { User } from "@/models/User";
 import { channelsWithRecordings } from "@/lib/recordingStore";
 import { sessionJoinInfo } from "@/lib/schedule";
@@ -46,15 +45,12 @@ export default async function TeacherOverviewPage() {
     0
   );
 
-  const slotIds = bookings.filter((b) => b.slotId).map((b) => b.slotId!.toString());
-  const classIds = bookings.filter((b) => b.classId).map((b) => b.classId!.toString());
+  const classIds = bookings.map((b) => b.classId.toString());
   const studentIds = [...new Set(bookings.map((b) => b.studentId.toString()))];
-  const [slots, classDocs, students] = await Promise.all([
-    Slot.find({ _id: { $in: slotIds } }).lean(),
+  const [classDocs, students] = await Promise.all([
     Class.find({ _id: { $in: classIds } }, { startTime: 1, endTime: 1, daysOfWeek: 1, dayTimes: 1, title: 1 }).lean(),
     User.find({ _id: { $in: studentIds } }, { name: 1 }).lean(),
   ]);
-  const slotMap = Object.fromEntries(slots.map((s) => [s._id.toString(), s]));
   const classMap = Object.fromEntries(classDocs.map((c) => [c._id.toString(), c]));
   const studentMap = Object.fromEntries(students.map((s) => [s._id.toString(), s.name]));
   const now = new Date();
@@ -96,7 +92,7 @@ export default async function TeacherOverviewPage() {
       <TodoList title={tDashboard("todo_title")} openLabel={tDashboard("todo_open")} items={todo} />
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <Card>
           <CardHeader className="flex-row items-center gap-3 pb-2">
             <div className="p-2 rounded-lg bg-primary/10"><CalendarDays className="h-4 w-4 text-primary" /></div>
@@ -111,15 +107,6 @@ export default async function TeacherOverviewPage() {
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold">{profile?.rating?.toFixed(1) ?? "—"}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex-row items-center gap-3 pb-2">
-            <div className="p-2 rounded-lg bg-[#7a2e3f]/10"><Star className="h-4 w-4 text-[#7a2e3f]" /></div>
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("hourly_rate")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-bold text-[#7a2e3f]">${profile?.hourlyRate ?? 0}/hr</p>
           </CardContent>
         </Card>
         <Card>
@@ -147,7 +134,6 @@ export default async function TeacherOverviewPage() {
               certifications: profile.certifications,
               bio: profile.bio,
               languages: profile.languages,
-              hourlyRate: profile.hourlyRate,
               rating: profile.rating,
               totalReviews: profile.totalReviews,
               credentialImage: profile.credentialImage,
@@ -164,9 +150,8 @@ export default async function TeacherOverviewPage() {
         ) : (
           <div className="space-y-2">
             {bookings.map((b) => {
-              const slot = b.slotId ? slotMap[b.slotId.toString()] : null;
-              const cls = b.classId ? classMap[b.classId.toString()] : null;
-              const { sessionTime, canJoin } = sessionJoinInfo(slot, cls, now);
+              const cls = classMap[b.classId.toString()];
+              const { sessionTime, canJoin } = sessionJoinInfo(cls, now);
 
               return (
                 <Card key={b._id.toString()}>
@@ -176,7 +161,7 @@ export default async function TeacherOverviewPage() {
                       <div className="min-w-0">
                         <p className="text-sm font-medium">{studentMap[b.studentId.toString()] ?? "—"}</p>
                         <p className="text-xs text-muted-foreground">
-                          {cls ? cls.title : t("one_on_one")}
+                          {cls?.title ?? "—"}
                           {" · "}
                           {sessionTime ? <LocalDate iso={sessionTime} /> : format(new Date(b.createdAt), "PPP")}
                         </p>

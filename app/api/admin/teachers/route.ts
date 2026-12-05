@@ -30,7 +30,6 @@ export async function GET() {
         email: t.email,
         status: t.status ?? "approved",
         subjects: profile?.subjects ?? [],
-        hourlyRate: profile?.hourlyRate ?? null,
         createdAt: new Date(t.createdAt).toLocaleDateString(),
         // Everything the teacher gave at signup, for the admin's eyes. The
         // credential document is left out: it is a whole file, and the

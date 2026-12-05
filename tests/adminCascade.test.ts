@@ -7,7 +7,6 @@ import { Booking, IBooking } from "@/models/Booking";
 import { TeacherProfile } from "@/models/TeacherProfile";
 import { StudentProfile } from "@/models/StudentProfile";
 import { AssignmentSubmission } from "@/models/AssignmentSubmission";
-import { Slot } from "@/models/Slot";
 import { TopUpRequest } from "@/models/TopUpRequest";
 import { deleteClassCascade, deleteUserCascade } from "@/lib/adminCascade";
 
@@ -25,7 +24,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await Promise.all(
-    [User, Class, Booking, TeacherProfile, StudentProfile, AssignmentSubmission, Slot, TopUpRequest].map(
+    [User, Class, Booking, TeacherProfile, StudentProfile, AssignmentSubmission, TopUpRequest].map(
       (m) => m.deleteMany({})
     )
   );
@@ -65,20 +64,12 @@ function makeBooking(
   return Booking.create({
     studentId,
     teacherId,
-    type: overrides.classId ? "class" : "1on1",
+    type: "class",
+    // A class nobody deletes here unless the test passes one of its own.
+    classId: new mongoose.Types.ObjectId(),
     meetingRoomName: "iwan-test-booking",
     status: "confirmed",
     ...overrides,
-  });
-}
-
-function makeSlot(teacherId: mongoose.Types.ObjectId) {
-  return Slot.create({
-    teacherId,
-    startTime: new Date("2026-08-01T10:00:00Z"),
-    endTime: new Date("2026-08-01T11:00:00Z"),
-    durationMinutes: 60,
-    price: 10,
   });
 }
 
@@ -120,14 +111,14 @@ describe("deleteClassCascade", () => {
     const other = await makeClass(teacher._id);
     await makeSubmission(other._id, student._id);
     await makeBooking(student._id, teacher._id, { classId: other._id });
-    const oneOnOne = await makeBooking(student._id, teacher._id);
+    const elsewhere = await makeBooking(student._id, teacher._id);
 
     await deleteClassCascade(target._id);
 
     expect(await Class.findById(other._id)).not.toBeNull();
     expect(await AssignmentSubmission.countDocuments({ classId: other._id })).toBe(1);
     expect(await Booking.countDocuments({ classId: other._id })).toBe(1);
-    expect(await Booking.findById(oneOnOne._id)).not.toBeNull();
+    expect(await Booking.findById(elsewhere._id)).not.toBeNull();
   });
 });
 
@@ -138,7 +129,7 @@ describe("deleteUserCascade (teacher)", () => {
     await TeacherProfile.create({ userId: teacher._id });
     const cls = await makeClass(teacher._id, { enrolledStudents: [student._id] });
     await makeSubmission(cls._id, student._id);
-    await makeBooking(student._id, teacher._id); // 1on1 keyed by teacherId
+    await makeBooking(student._id, teacher._id); // keyed by teacherId, in no class of theirs
 
     await deleteUserCascade({ _id: teacher._id, role: "teacher" });
 
@@ -147,18 +138,6 @@ describe("deleteUserCascade (teacher)", () => {
     expect(await Class.countDocuments({ teacherId: teacher._id })).toBe(0);
     expect(await AssignmentSubmission.countDocuments({ classId: cls._id })).toBe(0);
     expect(await Booking.countDocuments({ teacherId: teacher._id })).toBe(0);
-  });
-
-  it("deletes the teacher's slots but leaves other teachers' slots", async () => {
-    const teacher = await makeUser("teacher");
-    const otherTeacher = await makeUser("teacher");
-    await makeSlot(teacher._id);
-    await makeSlot(otherTeacher._id);
-
-    await deleteUserCascade({ _id: teacher._id, role: "teacher" });
-
-    expect(await Slot.countDocuments({ teacherId: teacher._id })).toBe(0);
-    expect(await Slot.countDocuments({ teacherId: otherTeacher._id })).toBe(1);
   });
 
   it("also deletes enrolled students' bookings that reference the teacher's classes", async () => {

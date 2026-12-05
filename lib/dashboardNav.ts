@@ -28,13 +28,10 @@ export const DASHBOARD_SECTIONS: Record<DashboardRole, NavSection[]> = {
       ],
     },
     {
-      labelKey: "nav_private_lessons",
-      pages: [{ labelKey: "nav_private_lessons", href: "/dashboard/student/teachers" }],
-    },
-    {
       labelKey: "nav_account",
       pages: [
         { labelKey: "my_bookings", href: "/dashboard/student/bookings" },
+        { labelKey: "financial_aid", href: "/dashboard/student/financial-aid" },
         { labelKey: "settings", href: "/dashboard/student/settings" },
       ],
     },
@@ -52,7 +49,6 @@ export const DASHBOARD_SECTIONS: Record<DashboardRole, NavSection[]> = {
     {
       labelKey: "nav_schedule",
       pages: [
-        { labelKey: "availability", href: "/dashboard/teacher/availability" },
         { labelKey: "my_bookings", href: "/dashboard/teacher/bookings" },
       ],
     },

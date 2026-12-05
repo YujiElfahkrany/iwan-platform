@@ -57,7 +57,7 @@ export async function PATCH(req: NextRequest) {
 
     if (session.user.role === "teacher") {
       const {
-        bio, subjects, experienceYears, qualifications, certifications, languages, hourlyRate,
+        bio, subjects, experienceYears, qualifications, certifications, languages,
       } = body;
       await TeacherProfile.findOneAndUpdate(
         { userId: session.user.id },
@@ -68,7 +68,6 @@ export async function PATCH(req: NextRequest) {
           ...(Array.isArray(qualifications) && { qualifications }),
           ...(Array.isArray(certifications) && { certifications }),
           ...(Array.isArray(languages) && { languages }),
-          ...(typeof hourlyRate === "number" && { hourlyRate }),
         }
       );
     } else if (session.user.role === "student") {

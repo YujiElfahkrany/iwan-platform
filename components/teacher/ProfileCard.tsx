@@ -13,8 +13,6 @@ interface Profile {
   certifications: string[];
   bio: string;
   languages: string[];
-  /** null when the viewer may not see it. */
-  hourlyRate: number | null;
   rating: number;
   totalReviews: number;
   credentialImage?: string;
@@ -51,9 +49,6 @@ export function TeacherProfileCard({ name, avatar, profile }: TeacherProfileCard
                 <span className="text-muted-foreground text-xs">({profile.totalReviews})</span>
               )}
             </div>
-            {profile.hourlyRate !== null && (
-              <p className="text-[#7a2e3f] font-bold">${profile.hourlyRate}/hr</p>
-            )}
           </div>
 
           {/* Details */}

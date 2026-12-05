@@ -239,18 +239,41 @@ export async function deleteObject(key: string): Promise<void> {
   await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
 }
 
-export async function objectExists(key: string): Promise<boolean> {
+/** Size and type of a stored object, or null when there is none. */
+export async function objectHead(key: string): Promise<{ size: number; contentType: string } | null> {
   const { client, bucket } = r2();
   try {
-    await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
-    return true;
+    const out = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+    return { size: out.ContentLength ?? 0, contentType: out.ContentType ?? "" };
   } catch (err) {
     const name = errorName(err);
-    if (name === "NotFound" || name === "NoSuchKey" || httpStatus(err) === 404) return false;
+    if (name === "NotFound" || name === "NoSuchKey" || httpStatus(err) === 404) return null;
     // Anything else (auth, network, throttling) must surface: treating it as
     // "missing" would make the sweep mark good recordings as failed.
     throw err;
   }
+}
+
+export async function objectExists(key: string): Promise<boolean> {
+  return (await objectHead(key)) !== null;
+}
+
+/**
+ * A link the browser can upload one file to directly. Type and exact size
+ * are part of the signature, so the upload is refused if either differs.
+ */
+export function presignPutObject(
+  key: string,
+  contentType: string,
+  size: number,
+  ttlSeconds: number
+): Promise<string> {
+  const { client, bucket } = r2();
+  return getSignedUrl(
+    client,
+    new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType, ContentLength: size }),
+    { expiresIn: ttlSeconds, signableHeaders: new Set(["content-type", "content-length"]) }
+  );
 }
 
 /** Total size of every object in the bucket, in bytes, for the limits check. */

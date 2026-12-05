@@ -6,14 +6,15 @@ import { SessionPresence, type PresenceInterval } from "@/models/SessionPresence
 import { PRESENCE_TIMEOUT_MS, extendIntervals } from "@/lib/presenceRules";
 import { User } from "@/models/User";
 import { transcriptDateKey } from "@/lib/sessionNotes";
+import { chargeHeldSession } from "@/lib/sessionBilling";
 
 /** Conflicting writes (two tabs, a join racing a check-in) are retried this often. */
 const MAX_WRITE_ATTEMPTS = 3;
 
 interface PresenceBooking {
   _id: { toString(): string };
-  type: "1on1" | "class";
-  classId?: { toString(): string } | null;
+  type: "class";
+  classId: { toString(): string };
   studentId: { toString(): string };
   teacherId: { toString(): string };
   meetingRoomName: string;
@@ -33,6 +34,8 @@ export function presenceRole(booking: PresenceBooking, viewerId: string): "teach
 /**
  * Notes that the viewer is in the booking's room now: the join itself and every
  * check-in after it go through here. Does nothing for people the log leaves out.
+ * The teacher being in the room is what makes a session held, so their
+ * check-ins also charge the students who pay session by session.
  */
 export async function recordPresence(
   booking: PresenceBooking,
@@ -41,6 +44,16 @@ export async function recordPresence(
 ): Promise<void> {
   const role = presenceRole(booking, viewerId);
   if (!role) return;
+  await writePresence(booking, viewerId, role, now);
+  if (role === "teacher") await chargeHeldSession(booking.classId.toString(), now);
+}
+
+async function writePresence(
+  booking: PresenceBooking,
+  viewerId: string,
+  role: "teacher" | "student",
+  now: Date,
+): Promise<void> {
   const key = {
     channel: booking.meetingRoomName,
     dateKey: transcriptDateKey(now),
@@ -60,7 +73,7 @@ export async function recordPresence(
         await SessionPresence.create({
           ...key,
           type: booking.type,
-          classId: booking.type === "class" ? booking.classId?.toString() : undefined,
+          classId: booking.classId.toString(),
           bookingId: booking._id.toString(),
           teacherId: booking.teacherId.toString(),
           role,

@@ -29,7 +29,7 @@ function buildRegex(subject: string) {
   return new RegExp(terms.join("|"), "i");
 }
 
-async function getTeachers(viewer: PriceViewer | undefined, subject?: string) {
+async function getTeachers(subject?: string) {
   try {
     await connectDB();
     const filter: Record<string, unknown> = {};
@@ -47,8 +47,6 @@ async function getTeachers(viewer: PriceViewer | undefined, subject?: string) {
       subjects: p.subjects,
       experienceYears: p.experienceYears,
       bio: p.bio,
-      // A teacher is not shown what a colleague charges.
-      hourlyRate: isOtherTeacher(viewer, p.userId.toString()) ? null : (p.hourlyRate as number),
       rating: p.rating,
       totalReviews: p.totalReviews,
     }));
@@ -62,6 +60,7 @@ async function getClasses(viewer: PriceViewer | undefined, subject?: string) {
     await connectDB();
     const filter: Record<string, unknown> = {
       status: { $in: ["open", "full"] },
+      isPrivate: { $ne: true },
     };
     if (subject) filter.subject = { $regex: buildRegex(subject) };
 
@@ -109,7 +108,7 @@ export default async function TeachersPage({
   const viewer = (await auth())?.user;
 
   const [teachers, classes, t, ts] = await Promise.all([
-    getTeachers(viewer, subject),
+    getTeachers(subject),
     getClasses(viewer, subject),
     getTranslations("browse"),
     getTranslations("subjects"),
@@ -251,11 +250,6 @@ export default async function TeachersPage({
                             <Clock className="h-3.5 w-3.5" />
                             <span>{t("experience", { n: teacher.experienceYears })}</span>
                           </div>
-                          {teacher.hourlyRate !== null && teacher.hourlyRate > 0 && (
-                            <span className="text-sm font-bold text-[#7a2e3f]">
-                              <Price pounds={teacher.hourlyRate} />{t("per_hour_suffix")}
-                            </span>
-                          )}
                         </div>
                       </div>
                     </Link>

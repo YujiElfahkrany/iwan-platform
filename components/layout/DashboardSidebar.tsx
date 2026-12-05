@@ -18,6 +18,7 @@ import {
   Home,
   Settings,
   Video,
+  HandHeart,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,7 @@ interface DashboardSidebarProps {
   balance?: number;
   /** Admin only: top-up requests waiting for review. */
   pendingTopUps?: number;
+  pendingAid?: number;
 }
 
 function SidebarContent({
@@ -152,7 +154,7 @@ function SidebarContent({
   );
 }
 
-export function DashboardSidebar({ role, userName, balance, pendingTopUps }: DashboardSidebarProps) {
+export function DashboardSidebar({ role, userName, balance, pendingTopUps, pendingAid }: DashboardSidebarProps) {
   const t = useTranslations("dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -176,6 +178,7 @@ export function DashboardSidebar({ role, userName, balance, pendingTopUps }: Das
     { href: `/dashboard/admin/classes`, label: t("admin_classes"), icon: <BookOpen className="h-4 w-4" /> },
     { href: `/dashboard/admin/meetings`, label: t("admin_meetings"), icon: <Video className="h-4 w-4" /> },
     { href: `/dashboard/admin/topup`, label: t("admin_topup"), icon: <Wallet className="h-4 w-4" />, badge: pendingTopUps },
+    { href: `/dashboard/admin/financial-aid`, label: t("admin_financial_aid"), icon: <HandHeart className="h-4 w-4" />, badge: pendingAid },
   ];
 
   const links = role === "admin" ? adminLinks : sectionLinks(DASHBOARD_SECTIONS[role]);

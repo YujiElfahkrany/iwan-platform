@@ -7,6 +7,7 @@ import { connectDB } from "@/lib/mongodb";
 import { Class } from "@/models/Class";
 import { User } from "@/models/User";
 import { canSeeTeacherPrices, studentClassPrice, type PriceViewer } from "@/lib/pricing";
+import { canSeeClass } from "@/lib/classInvite";
 
 /** Who is looking; null for a signed-out visitor. */
 type Viewer = PriceViewer | null | undefined;
@@ -63,8 +64,10 @@ interface ClassDoc {
   endTime: Date;
   price: number;
   maxStudents: number;
-  enrolledStudents: unknown[];
+  enrolledStudents: { toString(): string }[];
   status: string;
+  isPrivate?: boolean;
+  inviteCode?: string;
   totalSessions?: number;
   curriculum?: unknown[];
   imageUpdatedAt?: Date;
@@ -99,7 +102,7 @@ function toPublicClass(cls: ClassDoc, teacherName: string, viewer: Viewer): Publ
 export async function listPublicClasses(viewer: Viewer, subject?: string): Promise<PublicClass[]> {
   try {
     await connectDB();
-    const filter: Record<string, unknown> = { status: { $in: PUBLIC_STATUSES } };
+    const filter: Record<string, unknown> = { status: { $in: PUBLIC_STATUSES }, isPrivate: { $ne: true } };
     if (subject) filter.subject = { $regex: buildRegex(subject) };
 
     const classes = await Class.find(filter).sort({ startTime: 1 }).limit(50).lean<ClassDoc[]>();
@@ -119,14 +122,19 @@ export async function listPublicClasses(viewer: Viewer, subject?: string): Promi
  * shared link anyone can retype — but a database failure is left to throw, so an
  * outage shows as an error page instead of masquerading as a deleted class.
  */
-export async function getPublicClass(id: string, viewer: Viewer): Promise<PublicClass | null> {
+export async function getPublicClass(
+  id: string,
+  viewer: Viewer,
+  /** From the invite link; a private class is null without it (or a place in it). */
+  inviteCode?: string | null,
+): Promise<PublicClass | null> {
   if (!mongoose.isValidObjectId(id)) return null;
   await connectDB();
   const cls = await Class.findOne({
     _id: id,
     status: { $in: PUBLIC_STATUSES },
   }).lean<ClassDoc | null>();
-  if (!cls) return null;
+  if (!cls || !canSeeClass(cls, viewer, inviteCode)) return null;
   const teacher = await User.findById(cls.teacherId, { name: 1 }).lean<{ name?: string } | null>();
   return toPublicClass(cls, teacher?.name ?? "", viewer);
 }

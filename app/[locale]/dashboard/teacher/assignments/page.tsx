@@ -10,12 +10,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Loader2, CheckCircle, XCircle, FileText, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
+import { TeacherHomeworkList } from "@/components/homework/TeacherHomeworkList";
 
 interface Submission {
   _id: string;
   classId: string;
   studentName: string;
-  sessionNumber: number;
+  /** Absent for set homework, which belongs to no planned session. */
+  sessionNumber?: number;
   assignmentTitle: string;
   maxMarks: number;
   fileName: string;
@@ -128,6 +130,8 @@ export default function TeacherAssignmentsPage() {
         {pendingTotal > 0 && <Badge variant="destructive">{t("pending_count", { n: pendingTotal })}</Badge>}
       </div>
 
+      <TeacherHomeworkList />
+
       {loading ? (
         <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
       ) : groups.length === 0 ? (
@@ -159,7 +163,8 @@ export default function TeacherAssignmentsPage() {
                           <div>
                             <p className="font-medium text-sm">{sub.assignmentTitle}</p>
                             <p className="text-xs text-muted-foreground mt-0.5">
-                              {t("after_session", { n: sub.sessionNumber })} · {sub.studentName} · {t("max_marks", { n: sub.maxMarks })}
+                              {sub.sessionNumber !== undefined && <>{t("after_session", { n: sub.sessionNumber })} · </>}
+                              {sub.studentName} · {t("max_marks", { n: sub.maxMarks })}
                             </p>
                           </div>
                           <div className="flex items-center gap-2">

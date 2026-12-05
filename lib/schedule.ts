@@ -166,25 +166,16 @@ export function nearestClassSessionTime(cls: ClassSchedule, now: Date = new Date
 const JOIN_LEAD_MS = 10 * 60 * 1000;
 
 /**
- * Resolves a booking's session time and whether it is joinable now.
- * Joinable from 10 minutes before the session starts until it ends.
+ * Resolves a booking's session time from its class and whether it is joinable
+ * now. Joinable from 10 minutes before the session starts until it ends.
  */
 export function sessionJoinInfo(
-  slot: { startTime: Date | string; endTime: Date | string } | null | undefined,
   cls: ClassSchedule | null | undefined,
   now: Date = new Date()
 ): { sessionTime: Date | null; canJoin: boolean } {
-  let sessionTime: Date | null = null;
-  let sessionEnd: Date | null = null;
-
-  if (slot) {
-    sessionTime = new Date(slot.startTime);
-    sessionEnd = new Date(slot.endTime);
-  } else if (cls) {
-    const session = nearestClassSession(cls, now);
-    sessionTime = session?.start ?? null;
-    sessionEnd = session?.end ?? null;
-  }
+  const session = cls ? nearestClassSession(cls, now) : null;
+  const sessionTime = session?.start ?? null;
+  const sessionEnd = session?.end ?? null;
 
   const canJoin =
     !!sessionTime &&

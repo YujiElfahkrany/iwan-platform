@@ -40,6 +40,9 @@ interface ClassItem {
   daysOfWeek?: string[];
   dayTimes?: DayTime[];
   imageUpdatedAt?: string | null;
+  isPrivate: boolean;
+  /** Only on the teacher's own list: the secret part of the invite link. */
+  inviteCode: string | null;
 }
 
 const DAYS_OF_WEEK = WEEKDAYS;
@@ -74,6 +77,7 @@ const defaultForm = {
   maxStudents: 10,
   daysOfWeek: [] as string[],
   dayTimes: {} as Record<string, DayTimeRow>,
+  isPrivate: false,
 };
 
 export default function TeacherClassesPage() {
@@ -125,8 +129,13 @@ export default function TeacherClassesPage() {
     return () => { cancelled = true; };
   }, []);
 
-  function update(k: string, v: string | number | string[]) {
+  function update(k: string, v: string | number | string[] | boolean) {
     setForm((f) => ({ ...f, [k]: v }));
+  }
+
+  /** A class for one student is a private lesson, so it starts private; the teacher can still untick it. */
+  function updateMaxStudents(n: number) {
+    setForm((f) => ({ ...f, maxStudents: n, isPrivate: n === 1 ? true : f.isPrivate }));
   }
 
   function toggleDay(day: string) {
@@ -193,6 +202,7 @@ export default function TeacherClassesPage() {
       price: cls.price,
       maxStudents: cls.maxStudents,
       daysOfWeek: cls.daysOfWeek ?? [],
+      isPrivate: cls.isPrivate,
       // Days without a time of their own show the class's main time.
       dayTimes: Object.fromEntries(
         (cls.daysOfWeek ?? []).map((day) => {
@@ -429,7 +439,14 @@ export default function TeacherClassesPage() {
                     <Input type="number" min={0} disabled={isFree} value={isFree ? 0 : form.price} onChange={(e) => update("price", parseFloat(e.target.value))} />
                   </div>
                   <div className="space-y-1"><Label>{t("date")}</Label><Input type="date" required value={form.date} onChange={(e) => update("date", e.target.value)} min={new Date().toISOString().split("T")[0]} /></div>
-                  <div className="space-y-1"><Label>{t("max_students")}</Label><Input type="number" min={2} max={50} value={form.maxStudents} onChange={(e) => update("maxStudents", parseInt(e.target.value))} /></div>
+                  <div className="space-y-1"><Label>{t("max_students")}</Label><Input type="number" min={1} max={50} value={form.maxStudents} onChange={(e) => updateMaxStudents(parseInt(e.target.value))} /></div>
+                  <label className="col-span-2 flex items-start gap-2 text-sm">
+                    <Checkbox className="mt-0.5" checked={form.isPrivate} onCheckedChange={(v) => update("isPrivate", v === true)} />
+                    <span className="min-w-0">
+                      <span className="font-medium">{t("private_class")}</span>
+                      <span className="block text-xs text-muted-foreground">{t("private_class_hint")}</span>
+                    </span>
+                  </label>
                   <div className="space-y-1"><Label>{t("start_time")}</Label><Input type="time" required value={form.startTime} onChange={(e) => update("startTime", e.target.value)} /></div>
                   <div className="space-y-1"><Label>{t("end_time")}</Label><Input type="time" required value={form.endTime} onChange={(e) => update("endTime", e.target.value)} /></div>
                   <div className="col-span-2 space-y-1">
@@ -610,8 +627,10 @@ export default function TeacherClassesPage() {
                 <div className="flex items-start justify-between">
                   <CardTitle className="text-base">{cls.title}</CardTitle>
                   <div className="flex items-center gap-1">
+                    {cls.isPrivate && <Badge variant="outline">{t("private_badge")}</Badge>}
                     <Badge variant={cls.status === "open" ? "default" : "secondary"}>{statusLabel(cls.status)}</Badge>
-                    <ShareClassButton classId={cls._id} title={cls.title} />
+                    {/* A private class is shared with its invite code: the plain page would not open. */}
+                    <ShareClassButton classId={cls._id} title={cls.title} inviteCode={cls.isPrivate ? cls.inviteCode : null} />
                     <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(cls)} aria-label={t("edit_class_title")}>
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>

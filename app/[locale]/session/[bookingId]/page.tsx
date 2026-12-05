@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
 import mongoose from "mongoose";
 import { canJoinSession } from "@/lib/sessionAccess";
+import { WRAP_UP_PARAM } from "@/components/class/ClassWrapUpDialog";
 
 export default async function SessionPage({ params }: { params: Promise<{ bookingId: string; locale: string }> }) {
   const { bookingId, locale } = await params;
@@ -53,9 +54,10 @@ export default async function SessionPage({ params }: { params: Promise<{ bookin
           bookingId={bookingId}
           displayName={session.user.name ?? session.user.email ?? "User"}
           leaveHref={`/dashboard/${session.user.role}`}
+          // Ending the class for everyone takes the teacher to the test-or-homework choice.
+          endHref={`/dashboard/teacher?${WRAP_UP_PARAM}=${booking.classId.toString()}`}
           isTeacher={isTeacher}
           teacherUid={booking.teacherId.toString()}
-          isClass={booking.type === "class"}
         />
       </div>
     </div>

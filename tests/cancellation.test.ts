@@ -48,4 +48,12 @@ describe("computeCancellation", () => {
     const decision = computeCancellation({ wasCharged: true, sessionStart: null, now });
     expect(decision).toEqual({ allowed: true, refund: 0 });
   });
+
+  // Paid only for sessions already held: leaving mid-class is allowed and
+  // owes no fee, and those sessions are not given back.
+  it("lets a per-session booking leave any time without refund", () => {
+    const sessionStart = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const decision = computeCancellation({ pricePaid: 416.66, perSession: true, wasCharged: true, sessionStart, now });
+    expect(decision).toEqual({ allowed: true, refund: 0 });
+  });
 });

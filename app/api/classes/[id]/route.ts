@@ -9,8 +9,9 @@ import { serializeClass } from "@/lib/classResponse";
 import { canSeeTeacherPrices } from "@/lib/pricing";
 import { diffCurriculum, syncSubmissionsWithCurriculum } from "@/lib/curriculumSync";
 import { PLATFORM_TIMEZONE } from "@/lib/datetime";
+import { canSeeClass, newInviteCode } from "@/lib/classInvite";
 
-export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
     if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -18,7 +19,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     await connectDB();
     const { id } = await params;
     const cls = await Class.findById(id).lean();
-    if (!cls) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    // A private class answers as missing to anyone without the invite code.
+    if (!cls || !canSeeClass(cls, session.user, req.nextUrl.searchParams.get("invite"))) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
     return NextResponse.json(
       serializeClass(cls, canSeeTeacherPrices(session.user, cls.teacherId.toString()))
     );
@@ -59,6 +63,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (typeof body.totalSessions === "number" && body.totalSessions >= 1) cls.totalSessions = body.totalSessions;
     if (Array.isArray(body.curriculum)) cls.curriculum = body.curriculum;
     if (Array.isArray(body.daysOfWeek)) cls.daysOfWeek = body.daysOfWeek;
+    if (typeof body.isPrivate === "boolean") {
+      cls.isPrivate = body.isPrivate;
+      // The code is kept when a class goes public, so links sent earlier work again if it goes back.
+      if (body.isPrivate && !cls.inviteCode) cls.inviteCode = newInviteCode();
+    }
     if (body.dayTimes !== undefined) {
       const dayTimes = parseDayTimes(body.dayTimes, cls.daysOfWeek);
       if (!dayTimes) return NextResponse.json({ error: "Invalid day times" }, { status: 400 });

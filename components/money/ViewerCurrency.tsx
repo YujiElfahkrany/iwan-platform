@@ -1,24 +1,21 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { useLocale } from "next-intl";
-import { localPriceText, viewerCountry } from "@/lib/money";
+import { usdPriceText } from "@/lib/money";
 
-interface ViewerCurrency {
-  country: string | null;
-  rates: Record<string, number>;
-}
+/** Units of each currency per one yen. */
+type Rates = Record<string, number>;
 
-const Context = createContext<ViewerCurrency | null>(null);
-const STORAGE_KEY = "iwan-viewer-currency";
-/** A visit-long cache: the rates move once a day, the country never mid-visit. */
+const Context = createContext<Rates | null>(null);
+const STORAGE_KEY = "iwan-price-rates";
+/** A visit-long cache: the rates move once a day. */
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
 
-function readStored(): ViewerCurrency | null {
+function readStored(): Rates | null {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const { at, value } = JSON.parse(raw) as { at: number; value: ViewerCurrency };
+    const { at, value } = JSON.parse(raw) as { at: number; value: Rates };
     return Date.now() - at < MAX_AGE_MS ? value : null;
   } catch {
     return null;
@@ -26,11 +23,11 @@ function readStored(): ViewerCurrency | null {
 }
 
 /**
- * Finds out once per visit which currency the visitor uses and the rates, for
- * every <Price> on the page. Until it knows, prices show in pounds only.
+ * Fetches the exchange rates once per visit for every <Price> on the page.
+ * Until they arrive, prices show in pounds only.
  */
 export function ViewerCurrencyProvider({ children }: { children: React.ReactNode }) {
-  const [value, setValue] = useState<ViewerCurrency | null>(null);
+  const [value, setValue] = useState<Rates | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,8 +37,7 @@ export function ViewerCurrencyProvider({ children }: { children: React.ReactNode
       : fetch("/api/viewer-currency")
           .then(async (res) => {
             if (!res.ok) throw new Error(`viewer currency request failed: ${res.status}`);
-            const data = (await res.json()) as { country: string | null; rates: Record<string, number> };
-            const found = { country: viewerCountry(data.country, navigator.languages ?? []), rates: data.rates };
+            const found = ((await res.json()) as { rates: Rates }).rates;
             sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ at: Date.now(), value: found }));
             return found;
           });
@@ -49,7 +45,7 @@ export function ViewerCurrencyProvider({ children }: { children: React.ReactNode
       .then((found) => {
         if (!cancelled) setValue(found);
       })
-      // Prices still show in pounds; the bracket is a convenience.
+      // Prices still show in pounds, the currency they are charged in.
       .catch((err) => console.error(err));
     return () => {
       cancelled = true;
@@ -59,17 +55,17 @@ export function ViewerCurrencyProvider({ children }: { children: React.ReactNode
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
-/** "250 LE (≈ $5.16)": the platform price, with the visitor's currency once known. */
+/** "$5.16 (250 LE)": dollars first once the rates are known, then the pounds charged. */
 export function Price({ pounds, className }: { pounds: number; className?: string }) {
-  const locale = useLocale();
-  const viewer = useContext(Context);
-  const local = viewer ? localPriceText(pounds, viewer.country, viewer.rates, locale) : null;
+  const rates = useContext(Context);
+  const usd = usdPriceText(pounds, rates);
+  // Left-to-right so a minus sign stays in front of the number in Arabic.
+  const le = <span dir="ltr">{pounds.toLocaleString("en-US", { maximumFractionDigits: 2 })} LE</span>;
+  if (!usd) return <span className={className}>{le}</span>;
   return (
     <span className={className}>
-      {/* Western digits like every other price on the site; left-to-right so
-          a minus sign stays in front of the number in Arabic. */}
-      <span dir="ltr">{pounds.toLocaleString("en-US", { maximumFractionDigits: 2 })} LE</span>
-      {local && <span className="opacity-70 font-normal"> ({local})</span>}
+      <span dir="ltr">{usd}</span>
+      <span className="opacity-70 font-normal"> ({le})</span>
     </span>
   );
 }

@@ -41,7 +41,7 @@ function fail(error: string): { ok: false; error: string } {
   return { ok: false, error };
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -91,19 +91,34 @@ function validateQuestion(raw: unknown, position: number): Validation<NewExamQue
   return { ok: true, value: { type: "essay", text, marks } };
 }
 
+/**
+ * The title and deadline every piece of set work has (an exam, homework).
+ * `what` names it in the error ("exam"); `now` decides whether the deadline
+ * is still ahead.
+ */
+export function validateTitleAndDeadline(
+  raw: Record<string, unknown>,
+  now: Date,
+  what: string,
+): Validation<{ title: string; deadline: Date }> {
+  const title = typeof raw.title === "string" ? raw.title.trim() : "";
+  if (title.length === 0 || title.length > MAX_TITLE_LENGTH) {
+    return fail(`The ${what} needs a title of at most ${MAX_TITLE_LENGTH} characters`);
+  }
+  const deadline = typeof raw.deadline === "string" ? new Date(raw.deadline) : null;
+  if (!deadline || Number.isNaN(deadline.getTime())) return fail(`The ${what} needs a deadline`);
+  if (deadline.getTime() <= now.getTime()) return fail("The deadline must be in the future");
+  return { ok: true, value: { title, deadline } };
+}
+
 /** Checks what a teacher sent when creating an exam. `now` decides whether the
  *  deadline is still ahead. */
 export function validateNewExam(raw: unknown, now: Date): Validation<NewExam> {
   if (!isRecord(raw)) return fail("Malformed exam");
 
-  const title = typeof raw.title === "string" ? raw.title.trim() : "";
-  if (title.length === 0 || title.length > MAX_TITLE_LENGTH) {
-    return fail(`The exam needs a title of at most ${MAX_TITLE_LENGTH} characters`);
-  }
-
-  const deadline = typeof raw.deadline === "string" ? new Date(raw.deadline) : null;
-  if (!deadline || Number.isNaN(deadline.getTime())) return fail("The exam needs a deadline");
-  if (deadline.getTime() <= now.getTime()) return fail("The deadline must be in the future");
+  const head = validateTitleAndDeadline(raw, now, "exam");
+  if (!head.ok) return head;
+  const { title, deadline } = head.value;
 
   if (!Array.isArray(raw.questions) || raw.questions.length === 0) {
     return fail("The exam needs at least one question");

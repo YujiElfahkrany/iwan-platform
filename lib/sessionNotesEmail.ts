@@ -15,7 +15,7 @@ export interface NotesReadyEmailInput {
   name: string;
   role: "teacher" | "student";
   source: NotesSource;
-  /** The class title; absent for a 1-on-1 lesson. */
+  /** The class title; absent when the class was deleted. */
   classTitle?: string;
   /** The session's day, YYYY-MM-DD. */
   dateKey: string;
@@ -35,7 +35,7 @@ export function buildNotesReadyEmail(input: NotesReadyEmailInput): { subject: st
       subject: "ملاحظات الحصة جاهزة للمراجعة",
       body: `
         <p>مرحباً ${name}،</p>
-        <p>ملاحظات ${lesson ? `حصة «${lesson}»` : "درسك الفردي"} بتاريخ ${day} جاهزة لمراجعتك على لوحة التحكم.</p>
+        <p>ملاحظات ${lesson ? `حصة «${lesson}»` : "حصتك"} بتاريخ ${day} جاهزة لمراجعتك على لوحة التحكم.</p>
         ${link("ar", "راجع الملاحظات")}
       `,
     },
@@ -43,7 +43,7 @@ export function buildNotesReadyEmail(input: NotesReadyEmailInput): { subject: st
       subject: "Session notes ready for your review",
       body: `
         <p>Hi ${name},</p>
-        <p>The notes for ${lesson ? `the class "${lesson}"` : "your 1-on-1 lesson"} on ${day} are ready for your review on your dashboard.</p>
+        <p>The notes for ${lesson ? `the class "${lesson}"` : "your class"} on ${day} are ready for your review on your dashboard.</p>
         ${link("en", "Review the notes")}
       `,
     },
@@ -51,7 +51,7 @@ export function buildNotesReadyEmail(input: NotesReadyEmailInput): { subject: st
       subject: "Заметки к занятию ждут проверки",
       body: `
         <p>Здравствуйте, ${name}!</p>
-        <p>Заметки ${lesson ? `к занятию «${lesson}»` : "к вашему индивидуальному уроку"} за ${day} готовы к проверке в личном кабинете.</p>
+        <p>Заметки ${lesson ? `к занятию «${lesson}»` : "к вашему занятию"} за ${day} готовы к проверке в личном кабинете.</p>
         ${link("ru", "Проверить заметки")}
       `,
     },
@@ -74,15 +74,13 @@ export async function emailNotesReady(
   send: (mail: { to: string; subject: string; html: string }) => Promise<void>,
 ): Promise<number> {
   const people = await SessionPresence.find({ channel: session.channel, dateKey: session.dateKey, role: "teacher" })
-    .select("userId role type classId bookingId")
-    .lean<{ userId: unknown; role: "teacher" | "student"; type: "1on1" | "class"; classId?: unknown; bookingId: unknown }[]>();
+    .select("userId role classId")
+    .lean<{ userId: unknown; role: "teacher" | "student"; classId: unknown }[]>();
   if (people.length === 0) return 0;
 
   const first = people[0];
-  const source: NotesSource =
-    first.type === "class" ? { classId: String(first.classId) } : { bookingId: String(first.bookingId) };
-  const cls =
-    "classId" in source ? await Class.findById(source.classId).select("title").lean<{ title: string } | null>() : null;
+  const source: NotesSource = { classId: String(first.classId) };
+  const cls = await Class.findById(source.classId).select("title").lean<{ title: string } | null>();
   const users = await User.find({ _id: { $in: people.map((p) => p.userId) } })
     .select("name email")
     .lean<{ _id: unknown; name: string; email: string }[]>();
@@ -139,7 +137,7 @@ export function buildApprovedNotesEmail(input: {
       subject: "ملاحظات الحصة",
       body: `
         <p>مرحباً ${name}،</p>
-        <p>هذه ملاحظات ${lesson ? `حصة «${lesson}»` : "درسك الفردي"} بتاريخ ${day}، كما راجعها معلمك. ستجدها أيضاً في الملف المرفق.</p>
+        <p>هذه ملاحظات ${lesson ? `حصة «${lesson}»` : "حصتك"} بتاريخ ${day}، كما راجعها معلمك. ستجدها أيضاً في الملف المرفق.</p>
         ${notesHtml(input.note.ar)}
         ${link("ar", "افتح الملاحظات على لوحة التحكم")}
       `,
@@ -148,7 +146,7 @@ export function buildApprovedNotesEmail(input: {
       subject: "Your session notes",
       body: `
         <p>Hi ${name},</p>
-        <p>Here are the notes for ${lesson ? `the class "${lesson}"` : "your 1-on-1 lesson"} on ${day}, as reviewed by your teacher. They are also in the attached PDF.</p>
+        <p>Here are the notes for ${lesson ? `the class "${lesson}"` : "your class"} on ${day}, as reviewed by your teacher. They are also in the attached PDF.</p>
         ${notesHtml(input.note.en)}
         ${link("en", "Open the notes on your dashboard")}
       `,
@@ -157,7 +155,7 @@ export function buildApprovedNotesEmail(input: {
       subject: "Заметки к занятию",
       body: `
         <p>Здравствуйте, ${name}!</p>
-        <p>Вот заметки ${lesson ? `к занятию «${lesson}»` : "к вашему индивидуальному уроку"} за ${day}, проверенные преподавателем. Они также во вложенном PDF.</p>
+        <p>Вот заметки ${lesson ? `к занятию «${lesson}»` : "к вашему занятию"} за ${day}, проверенные преподавателем. Они также во вложенном PDF.</p>
         ${notesHtml(input.note.ru)}
         ${link("ru", "Открыть заметки в личном кабинете")}
       `,

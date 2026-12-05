@@ -84,7 +84,7 @@ export async function heldClassDays(): Promise<Map<string, Set<string>>> {
   };
   for (const p of presence) add(String(p.classId), p.dateKey);
   for (const s of screenshots) add(String(s.classId), s.dateKey);
-  // Transcripts and recordings are kept per room; 1-on-1 rooms match no class.
+  // Transcripts and recordings are kept per room, so they are matched to their class by room.
   for (const t of transcripts) add(classOfRoom.get(t.channel), t.dateKey);
   for (const r of recordings) add(classOfRoom.get(r.channel), transcriptDateKey(r.startedAt));
   return days;

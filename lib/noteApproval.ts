@@ -4,7 +4,6 @@
 import mongoose from "mongoose";
 import { SessionTranscript } from "@/models/SessionTranscript";
 import { Class } from "@/models/Class";
-import { Booking } from "@/models/Booking";
 import { User } from "@/models/User";
 import type { PlatformLocale } from "@/lib/captions";
 import type { NotesSource } from "@/lib/notesLink";
@@ -17,7 +16,7 @@ import {
 
 export interface ApprovedLesson {
   source: NotesSource;
-  /** The class title; absent for a 1-on-1 lesson. */
+  /** The class title. */
   classTitle?: string;
   dateKey: string;
   note: SessionNote;
@@ -37,28 +36,16 @@ export type ApprovalResult =
 
 /** The teacher and students of the lesson a transcript belongs to. */
 async function lessonParties(rec: { channel: string; classId?: unknown }) {
-  if (rec.classId) {
-    const cls = await Class.findById(rec.classId)
-      .select("teacherId enrolledStudents title")
-      .lean<{ teacherId: unknown; enrolledStudents: unknown[]; title: string } | null>();
-    if (!cls) return null;
-    return {
-      teacherId: String(cls.teacherId),
-      studentIds: cls.enrolledStudents.map(String),
-      classTitle: cls.title as string | undefined,
-      source: { classId: String(rec.classId) } as NotesSource,
-    };
-  }
-  // A 1-on-1 lesson's room belongs to exactly one booking.
-  const booking = await Booking.findOne({ meetingRoomName: rec.channel, type: "1on1" })
-    .select("_id teacherId studentId")
-    .lean<{ _id: unknown; teacherId: unknown; studentId: unknown } | null>();
-  if (!booking) return null;
+  if (!rec.classId) return null;
+  const cls = await Class.findById(rec.classId)
+    .select("teacherId enrolledStudents title")
+    .lean<{ teacherId: unknown; enrolledStudents: unknown[]; title: string } | null>();
+  if (!cls) return null;
   return {
-    teacherId: String(booking.teacherId),
-    studentIds: [String(booking.studentId)],
-    classTitle: undefined,
-    source: { bookingId: String(booking._id) } as NotesSource,
+    teacherId: String(cls.teacherId),
+    studentIds: cls.enrolledStudents.map(String),
+    classTitle: cls.title,
+    source: { classId: String(rec.classId) } as NotesSource,
   };
 }
 

@@ -15,7 +15,7 @@ export default async function AdminStudentsPage() {
 
   await connectDB();
   const students = await User.find({ role: "student", emailVerified: { $ne: false } })
-    .select("name email phone gender balance status createdAt")
+    .select("name email phone gender balance status createdAt paymentReminderSentAt")
     .sort({ createdAt: -1 })
     .lean();
   const profiles = await StudentProfile.find({ userId: { $in: students.map((u) => u._id) } }).lean<IStudentProfile[]>();
@@ -30,6 +30,7 @@ export default async function AdminStudentsPage() {
       balance: u.balance ?? 0,
       status: u.status ?? "approved",
       createdAt: new Date(u.createdAt).toLocaleDateString(),
+      paymentReminderSentAt: u.paymentReminderSentAt ? new Date(u.paymentReminderSentAt).toISOString() : null,
       // Everything the student gave at signup. For the admin only: teachers
       // are shown student names and nothing else.
       details: {
@@ -57,7 +58,7 @@ export default async function AdminStudentsPage() {
           <CardTitle className="text-base">{t("all_students")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <StudentsBalanceTable students={data} />
+          <StudentsBalanceTable students={data} renderedAt={new Date().toISOString()} />
         </CardContent>
       </Card>
     </div>

@@ -47,7 +47,7 @@ function subscribeToHash(onChange: () => void): () => void {
 }
 
 /**
- * Collapsible list of AI session notes for one group class or 1-on-1 lesson,
+ * Collapsible list of AI session notes for one class,
  * with the screen pictures taken in each class session. The notes are
  * model-generated from what participants said, so the text is rendered as
  * plain React nodes only — never as HTML.
@@ -60,9 +60,8 @@ export function SessionNotes({
   /** The class's teacher may take pictures back out of the notes. */
   canDeleteScreenshots?: boolean;
 }) {
-  const classId = "classId" in source ? source.classId : null;
-  const notesUrl =
-    "classId" in source ? `/api/classes/${source.classId}/notes` : `/api/bookings/${source.bookingId}/notes`;
+  const { classId } = source;
+  const notesUrl = `/api/classes/${classId}/notes`;
   const anchor = notesAnchor(source);
   const t = useTranslations("notes");
   const locale = useLocale();
@@ -200,7 +199,7 @@ export function SessionNotes({
                     {s.status === "pending" ? t("pending") : t("failed")}
                   </p>
                 ) : null}
-                {classId && s.screenshots.length > 0 && (
+                {s.screenshots.length > 0 && (
                   <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {s.screenshots.map((shot) => {
                       const src = `/api/classes/${classId}/screenshots/${shot.id}`;

@@ -80,26 +80,28 @@ describe("nearestClassSessionTime", () => {
 });
 
 describe("sessionJoinInfo", () => {
-  const slot = {
+  // A one-off class: no weekdays, so its one session is startTime..endTime.
+  const oneOff = {
     startTime: "2026-07-06T10:00:00.000Z",
     endTime: "2026-07-06T11:00:00.000Z",
+    daysOfWeek: [],
   };
 
-  it("marks a slot joinable from 10 minutes before start until its end", () => {
-    const atLead = sessionJoinInfo(slot, null, d("2026-07-06T09:50:00.000Z"));
+  it("marks a one-off class joinable from 10 minutes before start until its end", () => {
+    const atLead = sessionJoinInfo(oneOff, d("2026-07-06T09:50:00.000Z"));
     expect(atLead.sessionTime).toEqual(d("2026-07-06T10:00:00.000Z"));
     expect(atLead.canJoin).toBe(true);
 
-    const beforeEnd = sessionJoinInfo(slot, null, d("2026-07-06T10:59:00.000Z"));
+    const beforeEnd = sessionJoinInfo(oneOff, d("2026-07-06T10:59:00.000Z"));
     expect(beforeEnd.canJoin).toBe(true);
   });
 
-  it("marks a slot not joinable outside the lead/end window", () => {
-    const tooEarly = sessionJoinInfo(slot, null, d("2026-07-06T09:49:00.000Z"));
+  it("marks a one-off class not joinable outside the lead/end window", () => {
+    const tooEarly = sessionJoinInfo(oneOff, d("2026-07-06T09:49:00.000Z"));
     expect(tooEarly.sessionTime).toEqual(d("2026-07-06T10:00:00.000Z"));
     expect(tooEarly.canJoin).toBe(false);
 
-    const tooLate = sessionJoinInfo(slot, null, d("2026-07-06T11:01:00.000Z"));
+    const tooLate = sessionJoinInfo(oneOff, d("2026-07-06T11:01:00.000Z"));
     expect(tooLate.canJoin).toBe(false);
   });
 
@@ -110,26 +112,26 @@ describe("sessionJoinInfo", () => {
       daysOfWeek: ["monday"],
     };
     // now: Monday 2026-07-13, 5 minutes before that week's session.
-    const joinable = sessionJoinInfo(null, cls, d("2026-07-13T09:55:00.000Z"));
+    const joinable = sessionJoinInfo(cls, d("2026-07-13T09:55:00.000Z"));
     expect(joinable.sessionTime).toEqual(d("2026-07-13T10:00:00.000Z"));
     expect(joinable.canJoin).toBe(true);
 
     // Still within the session (ends 11:30).
-    const during = sessionJoinInfo(undefined, cls, d("2026-07-13T11:29:00.000Z"));
+    const during = sessionJoinInfo(cls, d("2026-07-13T11:29:00.000Z"));
     expect(during.canJoin).toBe(true);
 
     // One minute after the session ended.
-    const after = sessionJoinInfo(null, cls, d("2026-07-13T11:31:00.000Z"));
+    const after = sessionJoinInfo(cls, d("2026-07-13T11:31:00.000Z"));
     expect(after.sessionTime).toEqual(d("2026-07-13T10:00:00.000Z"));
     expect(after.canJoin).toBe(false);
   });
 
-  it("returns canJoin false and a null sessionTime with neither slot nor class", () => {
-    expect(sessionJoinInfo(null, null, d("2026-07-06T10:00:00.000Z"))).toEqual({
+  it("returns canJoin false and a null sessionTime without a class", () => {
+    expect(sessionJoinInfo(null, d("2026-07-06T10:00:00.000Z"))).toEqual({
       sessionTime: null,
       canJoin: false,
     });
-    expect(sessionJoinInfo(undefined, undefined, d("2026-07-06T10:00:00.000Z"))).toEqual({
+    expect(sessionJoinInfo(undefined, d("2026-07-06T10:00:00.000Z"))).toEqual({
       sessionTime: null,
       canJoin: false,
     });
@@ -216,7 +218,7 @@ describe("a time per weekday", () => {
   // 15:45 on Wednesday is past the first session's one hour but inside
   // Wednesday's own ninety minutes.
   it("keeps a session joinable until that weekday's own end", () => {
-    const { sessionTime, canJoin } = sessionJoinInfo(null, perDay, d("2026-07-15T15:45:00.000Z"));
+    const { sessionTime, canJoin } = sessionJoinInfo(perDay, d("2026-07-15T15:45:00.000Z"));
 
     expect(sessionTime).toEqual(d("2026-07-15T14:30:00.000Z"));
     expect(canJoin).toBe(true);

@@ -173,14 +173,14 @@ describe("recordPresence", () => {
     expect(await SessionPresence.countDocuments()).toBe(1);
   });
 
-  it("logs a 1-on-1 lesson without a class", async () => {
+  it("files the row under the booking's class", async () => {
     const amal = await makeUser("Amal");
 
-    await recordPresence({ ...classBooking(amal), type: "1on1", classId: null, meetingRoomName: "iwan-1on1-x" }, amal, at(0));
+    await recordPresence(classBooking(amal), amal, at(0));
 
     const row = await SessionPresence.findOne().lean();
-    expect(row).toMatchObject({ type: "1on1", channel: "iwan-1on1-x" });
-    expect(row!.classId).toBeUndefined();
+    expect(row).toMatchObject({ type: "class", channel: "iwan-class-abc" });
+    expect(String(row!.classId)).toBe(classId);
   });
 });
 

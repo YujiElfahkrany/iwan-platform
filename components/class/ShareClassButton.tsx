@@ -11,6 +11,8 @@ interface Props {
   title: string;
   /** Extra classes for the icon button, so each card can size it its own way. */
   className?: string;
+  /** A private class's invite code, added to the link so it opens for the person it is sent to. */
+  inviteCode?: string | null;
 }
 
 /**
@@ -20,7 +22,7 @@ interface Props {
  * Phones open their own share sheet; on a desktop browser, which has no share
  * sheet, the link is copied instead and the icon confirms it for a moment.
  */
-export function ShareClassButton({ classId, title, className = "" }: Props) {
+export function ShareClassButton({ classId, title, className = "", inviteCode = null }: Props) {
   const t = useTranslations("browse");
   const locale = useLocale();
   const [copied, setCopied] = useState(false);
@@ -30,7 +32,8 @@ export function ShareClassButton({ classId, title, className = "" }: Props) {
     e.preventDefault();
     e.stopPropagation();
 
-    const url = `${window.location.origin}${classSharePath(locale, classId)}`;
+    const invite = inviteCode ? `?invite=${encodeURIComponent(inviteCode)}` : "";
+    const url = `${window.location.origin}${classSharePath(locale, classId)}${invite}`;
     if (navigator.share) {
       try {
         await navigator.share({ title, url });

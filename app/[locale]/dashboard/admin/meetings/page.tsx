@@ -2,7 +2,6 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Booking, type IBooking } from "@/models/Booking";
 import { Class } from "@/models/Class";
-import { Slot } from "@/models/Slot";
 import { User } from "@/models/User";
 import { groupBookingsByRoom } from "@/lib/adminMeetings";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,25 +31,20 @@ export default async function AdminMeetingsPage() {
   const ids = (pick: (b: IBooking) => { toString(): string } | undefined) => [
     ...new Set(rooms.map((r) => pick(r.booking)?.toString()).filter((id): id is string => Boolean(id))),
   ];
-  const [users, classes, slots] = await Promise.all([
+  const [users, classes] = await Promise.all([
     User.find({ _id: { $in: [...ids((b) => b.teacherId), ...ids((b) => b.studentId)] } }).select("name").lean(),
     Class.find({ _id: { $in: ids((b) => b.classId) } }).select("title startTime").lean(),
-    Slot.find({ _id: { $in: ids((b) => b.slotId) } }).select("startTime").lean(),
   ]);
   const nameOf = new Map(users.map((u) => [u._id.toString(), u.name as string]));
   const classOf = new Map(classes.map((c) => [c._id.toString(), c]));
-  const slotOf = new Map(slots.map((s) => [s._id.toString(), s]));
 
   const rows = rooms.map(({ booking, bookings: count }) => {
-    const cls = booking.classId ? classOf.get(booking.classId.toString()) : undefined;
-    const slot = booking.slotId ? slotOf.get(booking.slotId.toString()) : undefined;
-    const start: Date | undefined = cls?.startTime ?? slot?.startTime;
+    const cls = classOf.get(booking.classId.toString());
+    const start: Date | undefined = cls?.startTime;
     return {
       bookingId: booking._id.toString(),
-      isClass: booking.type === "class",
       teacher: nameOf.get(booking.teacherId.toString()) ?? "—",
-      // A class is known by its title, a 1-on-1 lesson by its student.
-      title: cls?.title ?? nameOf.get(booking.studentId.toString()) ?? "—",
+      title: cls?.title ?? "—",
       students: count,
       start: start ? new Date(start).toISOString() : null,
     };
@@ -83,9 +77,6 @@ export default async function AdminMeetingsPage() {
                   <tr key={r.bookingId} className="border-b last:border-0 hover:bg-muted/30">
                     <td className="py-3 pe-3 font-medium">{r.teacher}</td>
                     <td className="py-3 pe-3">
-                      <Badge variant="outline" className="text-xs me-2">
-                        {r.isClass ? t("meeting_class") : t("meeting_1on1")}
-                      </Badge>
                       {r.title}
                     </td>
                     <td className="py-3 pe-3">{r.students}</td>

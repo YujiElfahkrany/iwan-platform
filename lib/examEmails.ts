@@ -11,7 +11,7 @@ interface ExamFacts {
 
 /** Tells an enrolled student that an exam is waiting and until when. */
 export function examAssignedEmail(
-  facts: ExamFacts & { studentName: string; deadline: Date; appUrl: string },
+  facts: ExamFacts & { studentName: string; examId: string; deadline: Date; appUrl: string },
 ): { subject: string; html: string } {
   const name = escapeHtml(facts.studentName);
   const exam = escapeHtml(facts.examTitle);
@@ -19,7 +19,8 @@ export function examAssignedEmail(
   // Recipients have no stored timezone, so the deadline is given in the
   // platform's and labelled as such.
   const due = (locale: string) => escapeHtml(formatSessionDate(facts.deadline, locale, PLATFORM_TIMEZONE));
-  const link = (locale: string) => `${facts.appUrl}/${locale}/dashboard/student/exams`;
+  // Straight to the exam sheet, so the student can start at once.
+  const link = (locale: string) => `${facts.appUrl}/${locale}/dashboard/student/exams/${facts.examId}`;
 
   return multilingualEmail({
     suffix: facts.examTitle,

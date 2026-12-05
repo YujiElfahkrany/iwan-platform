@@ -53,8 +53,6 @@ export async function POST(req: NextRequest) {
         // $max keeps the quiet-period clock monotonic when batches from
         // different speakers arrive out of order.
         $max: { lastLineAt: now },
-        // A 1-on-1 lesson has its own room and no class: its channel alone
-        // identifies it.
         $setOnInsert: { classId: booking.classId, noteStatus: "pending", noteAttempts: 0 },
       },
       { upsert: true }

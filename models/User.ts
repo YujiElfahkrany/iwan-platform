@@ -20,6 +20,8 @@ export interface IUser {
   verifyCodeExpiry?: Date;
   verifyCodeSentAt?: Date;
   verifyAttempts?: number;
+  /** When an admin last emailed this student about a negative balance. */
+  paymentReminderSentAt?: Date;
   createdAt: Date;
 }
 
@@ -41,6 +43,7 @@ const UserSchema = new Schema<IUser>(
     verifyCodeExpiry: { type: Date },
     verifyCodeSentAt: { type: Date },
     verifyAttempts: { type: Number },
+    paymentReminderSentAt: { type: Date },
   },
   { timestamps: true }
 );

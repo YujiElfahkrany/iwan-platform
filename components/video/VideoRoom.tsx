@@ -14,12 +14,12 @@ interface VideoRoomProps {
   bookingId: string;
   displayName: string;
   leaveHref: string;
+  /** Where the teacher lands after ending the class for everyone. */
+  endHref: string;
   /** True when this viewer is the booking's teacher: only they may record. */
   isTeacher: boolean;
   /** The booking's teacher id, so only their recording signal is trusted. */
   teacherUid: string;
-  /** Group classes keep a transcript for AI session notes; 1-on-1 lessons don't. */
-  isClass: boolean;
 }
 
 interface Credentials {
@@ -34,9 +34,9 @@ export function VideoRoom({
   bookingId,
   displayName,
   leaveHref,
+  endHref,
   isTeacher,
   teacherUid,
-  isClass,
 }: VideoRoomProps) {
   const t = useTranslations("session");
   const [creds, setCreds] = useState<Credentials | null>(null);
@@ -74,9 +74,9 @@ export function VideoRoom({
       bookingId={bookingId}
       displayName={displayName}
       leaveHref={leaveHref}
+      endHref={endHref}
       isTeacher={isTeacher}
       teacherUid={teacherUid}
-      isClass={isClass}
     />
   );
 }

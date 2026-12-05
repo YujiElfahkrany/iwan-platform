@@ -11,7 +11,6 @@ import {
   approvedNote,
   buildNoteTranslationPrompt,
   buildNotesPrompt,
-  canReadLessonNotes,
   noteForViewer,
   parseNotesResponse,
   shouldGenerateNote,
@@ -99,24 +98,6 @@ describe("approvedNote", () => {
   });
 });
 
-describe("canReadLessonNotes", () => {
-  const lesson = { type: "1on1", studentId: "s1", teacherId: "t1" };
-
-  it("lets the lesson's teacher and student read its notes", () => {
-    expect(canReadLessonNotes(lesson, "t1")).toBe(true);
-    expect(canReadLessonNotes(lesson, "s1")).toBe(true);
-  });
-
-  it("keeps everyone else out", () => {
-    expect(canReadLessonNotes(lesson, "s2")).toBe(false);
-  });
-
-  // A class booking's room is shared by the whole class, so reading notes
-  // through one student's booking would bypass the class's own rule.
-  it("refuses group-class bookings", () => {
-    expect(canReadLessonNotes({ ...lesson, type: "class" }, "s1")).toBe(false);
-  });
-});
 
 describe("transcriptDateKey", () => {
   it("returns the Cairo calendar day as YYYY-MM-DD", () => {

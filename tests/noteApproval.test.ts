@@ -6,7 +6,6 @@ import mongoose from "mongoose";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { SessionTranscript } from "@/models/SessionTranscript";
 import { Class } from "@/models/Class";
-import { Booking } from "@/models/Booking";
 import { User } from "@/models/User";
 import { approveNotes, type ApprovedLesson } from "@/lib/noteApproval";
 
@@ -60,7 +59,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await Promise.all([SessionTranscript.deleteMany({}), Class.deleteMany({}), Booking.deleteMany({}), User.deleteMany({})]);
+  await Promise.all([SessionTranscript.deleteMany({}), Class.deleteMany({}), User.deleteMany({})]);
 });
 
 describe("approveNotes", () => {
@@ -135,21 +134,18 @@ describe("approveNotes", () => {
     expect((await SessionTranscript.findById(rec._id).lean())?.reviewStatus).toBe("approved");
   });
 
-  it("sends a 1-on-1 lesson's notes to its one student", async () => {
+  // Every lesson is a class; a transcript filed under none has nobody to announce to.
+  it("refuses notes whose transcript belongs to no class", async () => {
     const teacher = await makeUser("Sara", "teacher");
-    const student = await makeUser("Amal", "student");
-    const booking = await Booking.create({
-      studentId: student, teacherId: teacher, type: "1on1", status: "confirmed", meetingRoomName: "room-1",
-    });
     const rec = await SessionTranscript.create({
       channel: "room-1", dateKey: "2026-12-02", lines: [], lastLineAt: now,
       noteStatus: "done", note: DRAFT, noteAttempts: 1, reviewStatus: "awaiting",
     });
     const { deps, announced } = fakes();
 
-    await approveNotes({ noteId: String(rec._id), teacherId: String(teacher), text: "Verbs.", locale: "en" }, deps, now);
+    const result = await approveNotes({ noteId: String(rec._id), teacherId: String(teacher), text: "Verbs.", locale: "en" }, deps, now);
 
-    expect(announced[0].source).toEqual({ bookingId: String(booking._id) });
-    expect(announced[0].students.map((s) => s.email)).toEqual(["amal@example.com"]);
+    expect(result).toEqual({ ok: false, error: "not_found" });
+    expect(announced).toEqual([]);
   });
 });

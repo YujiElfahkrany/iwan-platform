@@ -38,8 +38,8 @@ describe("locateDashboardPage", () => {
 describe("DASHBOARD_SECTIONS", () => {
   // The whole point of the grouping: a short menu.
   it("keeps_each_menu_to_four_sections", () => {
-    expect(student).toHaveLength(4);
-    expect(teacher).toHaveLength(4);
+    expect(student.length).toBeLessThanOrEqual(4);
+    expect(teacher.length).toBeLessThanOrEqual(4);
   });
 
   it("lists_every_page_once", () => {

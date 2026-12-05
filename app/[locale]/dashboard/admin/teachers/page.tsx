@@ -8,7 +8,6 @@ import { Loader2 } from "lucide-react";
 import { DeleteButton } from "@/components/admin/DeleteButton";
 import { ApprovalActions } from "@/components/admin/ApprovalActions";
 import { useTranslations } from "next-intl";
-import { Price } from "@/components/money/ViewerCurrency";
 
 interface TeacherRow {
   id: string;
@@ -16,7 +15,6 @@ interface TeacherRow {
   email: string;
   status: "pending" | "approved" | "rejected";
   subjects: string[];
-  hourlyRate: number | null;
   createdAt: string;
   details: {
     phone: string | null;
@@ -31,7 +29,7 @@ interface TeacherRow {
   };
 }
 
-const COLUMN_COUNT = 7;
+const COLUMN_COUNT = 6;
 
 export default function AdminTeachersPage() {
   const t = useTranslations("admin");
@@ -82,7 +80,6 @@ export default function AdminTeachersPage() {
                     <th className="text-start py-2 font-medium">{t("email")}</th>
                     <th className="text-start py-2 font-medium">{t("status_col")}</th>
                     <th className="text-start py-2 font-medium">{t("subjects")}</th>
-                    <th className="text-start py-2 font-medium">{t("rate")}</th>
                     <th className="text-start py-2 font-medium">{t("joined")}</th>
                     <th className="text-start py-2 font-medium">{t("actions_col")}</th>
                   </tr>
@@ -104,7 +101,6 @@ export default function AdminTeachersPage() {
                           {!teacher.subjects?.length && <span className="text-muted-foreground">—</span>}
                         </div>
                       </td>
-                      <td className="py-3">{teacher.hourlyRate ? <Price pounds={teacher.hourlyRate} /> : "—"}</td>
                       <td className="py-3 text-muted-foreground">{teacher.createdAt}</td>
                       <td className="py-3">
                         <div className="flex items-center gap-1.5">

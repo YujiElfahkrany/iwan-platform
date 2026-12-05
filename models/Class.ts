@@ -34,6 +34,10 @@ export interface IClass {
   imageTallKey?: string;
   /** Version stamp of imageKey, used to bust caches of the public image URL. */
   imageUpdatedAt?: Date;
+  /** Kept off every class list; students find it through the invite link. */
+  isPrivate: boolean;
+  /** The secret part of the invite link; set while the class is private. */
+  inviteCode?: string;
 }
 
 const CurriculumItemSchema = new Schema<ICurriculumItem>(
@@ -76,12 +80,15 @@ const ClassSchema = new Schema<IClass>(
     imageKey: { type: String },
     imageTallKey: { type: String },
     imageUpdatedAt: { type: Date },
+    isPrivate: { type: Boolean, default: false },
+    inviteCode: { type: String },
   },
   { timestamps: true }
 );
 
 ClassSchema.index({ teacherId: 1, startTime: 1 });
 ClassSchema.index({ subject: 1, startTime: 1 });
+ClassSchema.index({ inviteCode: 1 }, { unique: true, sparse: true });
 
 if (process.env.NODE_ENV !== "production" && models.Class) {
   delete (models as Record<string, unknown>).Class;

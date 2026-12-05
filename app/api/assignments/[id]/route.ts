@@ -5,6 +5,7 @@ import { AssignmentSubmission } from "@/models/AssignmentSubmission";
 import { Class } from "@/models/Class";
 import { User } from "@/models/User";
 import { sendEmail, escapeHtml, multilingualEmail } from "@/lib/email";
+import { afterSessionNote } from "@/lib/homeworkEmails";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -73,6 +74,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const safeName = escapeHtml(student.name);
     const safeTitle = escapeHtml(sub.assignmentTitle);
     const safeClassTitle = escapeHtml(cls.title);
+    const where = afterSessionNote(sub.sessionNumber);
     try {
       await sendEmail({
         to: student.email,
@@ -83,7 +85,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
             body: `
             <h2>${approved ? "تم قبول واجبك" : "لم يتم قبول واجبك"}</h2>
             <p>مرحباً ${safeName}،</p>
-            <p>قام معلمك بمراجعة واجبك «${safeTitle}» (الجلسة ${sub.sessionNumber}) في فصل «${safeClassTitle}».</p>
+            <p>قام معلمك بمراجعة واجبك «${safeTitle}»${where.ar} في فصل «${safeClassTitle}».</p>
             <ul>
               ${markLineAr}
               ${feedbackLineAr}
@@ -96,7 +98,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
             body: `
             <h2>${approved ? "Your assignment was approved" : "Your assignment was not approved"}</h2>
             <p>Hi ${safeName},</p>
-            <p>Your teacher has reviewed your submission "${safeTitle}" (session ${sub.sessionNumber}) in the class "${safeClassTitle}".</p>
+            <p>Your teacher has reviewed your submission "${safeTitle}"${where.en} in the class "${safeClassTitle}".</p>
             <ul>
               ${markLineEn}
               ${feedbackLineEn}
@@ -109,7 +111,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
             body: `
             <h2>${approved ? "Ваше задание принято" : "Ваше задание не принято"}</h2>
             <p>Здравствуйте, ${safeName}!</p>
-            <p>Преподаватель проверил вашу работу «${safeTitle}» (занятие ${sub.sessionNumber}) в классе «${safeClassTitle}».</p>
+            <p>Преподаватель проверил вашу работу «${safeTitle}»${where.ru} в классе «${safeClassTitle}».</p>
             <ul>
               ${markLineRu}
               ${feedbackLineRu}

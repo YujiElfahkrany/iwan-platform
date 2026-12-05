@@ -60,7 +60,6 @@ type FormData = {
   qualifications: string[];
   certifications: string[];
   bio: string;
-  hourlyRate: number;
   languages: string[];
   timezone: string;
   credentialImage: string;
@@ -84,7 +83,7 @@ export default function TeacherRegisterPage() {
     gender: "male", avatar: AVATARS[0].url,
     subjects: [], experienceYears: 1,
     qualifications: [], certifications: [],
-    bio: "", hourlyRate: 20,
+    bio: "",
     languages: [], timezone: "UTC",
     credentialImage: "",
   });
@@ -142,7 +141,6 @@ export default function TeacherRegisterPage() {
             qualifications: data.qualifications,
             certifications: data.certifications,
             bio: data.bio,
-            hourlyRate: data.hourlyRate,
             languages: data.languages,
             timezone: data.timezone,
             credentialImage: data.credentialImage,
@@ -292,10 +290,6 @@ export default function TeacherRegisterPage() {
               <div className="space-y-2">
                 <Label>{t("bio")}</Label>
                 <Textarea placeholder={t("bio_placeholder")} value={data.bio} onChange={(e) => update("bio", e.target.value)} rows={3} />
-              </div>
-              <div className="space-y-2">
-                <Label>{t("hourly_rate")}</Label>
-                <Input type="number" min={1} value={data.hourlyRate} onChange={(e) => update("hourlyRate", parseFloat(e.target.value) || 0)} />
               </div>
               <div className="flex gap-3 mt-2">
                 <Button variant="outline" onClick={() => setStep(1)} className="flex-1">{ta("back")}</Button>

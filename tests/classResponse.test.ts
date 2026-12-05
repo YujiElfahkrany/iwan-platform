@@ -24,11 +24,20 @@ function classDoc(overrides: Partial<IClass> = {}): IClass {
     totalSessions: 8,
     curriculum: [],
     daysOfWeek: ["monday"],
+    isPrivate: false,
     ...overrides,
   };
 }
 
 describe("serializeClass", () => {
+  // The invite code opens a private class; only the teacher's own list carries it.
+  it("never exposes a private class's invite code", () => {
+    const json = JSON.stringify(serializeClass(classDoc({ isPrivate: true, inviteCode: "secret-code" }), true));
+
+    expect(json).not.toContain("secret-code");
+    expect(json).toContain('"isPrivate":true');
+  });
+
   it("never exposes the Agora channel", () => {
     // Knowing the channel is enough to subscribe to a room's live captions, so
     // it must not travel with a class listing.

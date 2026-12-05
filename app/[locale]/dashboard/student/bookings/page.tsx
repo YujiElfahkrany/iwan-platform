@@ -2,7 +2,6 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Booking } from "@/models/Booking";
 import { User } from "@/models/User";
-import { Slot } from "@/models/Slot";
 import { Class } from "@/models/Class";
 import { sessionJoinInfo } from "@/lib/schedule";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,7 +11,6 @@ import { Link } from "@/i18n/navigation";
 import { format } from "date-fns";
 import { Video, BookOpen } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { SessionNotes } from "@/components/class/SessionNotes";
 import { LocalDate } from "@/components/LocalDate";
 
 export default async function StudentBookingsPage() {
@@ -29,11 +27,8 @@ export default async function StudentBookingsPage() {
   const teachers = await User.find({ _id: { $in: teacherIds } }).lean();
   const teacherMap = Object.fromEntries(teachers.map((tc) => [tc._id.toString(), tc.name]));
 
-  const slotIds = bookings.filter((b) => b.slotId).map((b) => b.slotId!.toString());
-  const slots = await Slot.find({ _id: { $in: slotIds } }).lean();
-  const slotMap = Object.fromEntries(slots.map((s) => [s._id.toString(), s]));
 
-  const classIds = bookings.filter((b) => b.classId).map((b) => b.classId!.toString());
+  const classIds = bookings.map((b) => b.classId.toString());
   const classDocs = await Class.find({ _id: { $in: classIds } }, { startTime: 1, endTime: 1, daysOfWeek: 1, dayTimes: 1 }).lean();
   const classMap = Object.fromEntries(classDocs.map((c) => [c._id.toString(), c]));
 
@@ -56,15 +51,14 @@ export default async function StudentBookingsPage() {
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground">
             {t("no_bookings")}{" "}
-            <Link href="/dashboard/student/teachers" className="text-primary hover:underline">{t("book_session")}</Link>
+            <Link href="/dashboard/student/classes" className="text-primary hover:underline">{t("browse_classes")}</Link>
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-3">
           {bookings.map((b) => {
-            const slot = b.slotId ? slotMap[b.slotId.toString()] : null;
-            const cls = b.classId ? classMap[b.classId.toString()] : null;
-            const { sessionTime, canJoin: joinable } = sessionJoinInfo(slot, cls, now);
+            const cls = classMap[b.classId.toString()];
+            const { sessionTime, canJoin: joinable } = sessionJoinInfo(cls, now);
             const canJoin = b.status === "confirmed" && joinable;
 
             return (
@@ -77,7 +71,7 @@ export default async function StudentBookingsPage() {
                       </div>
                       <div className="min-w-0">
                         <p className="font-medium text-sm">
-                          {b.type === "1on1" ? t("one_on_one") : t("group_class")} {t("with_teacher", { name: teacherMap[b.teacherId.toString()] ?? "—" })}
+                          {t("group_class")} {t("with_teacher", { name: teacherMap[b.teacherId.toString()] ?? "—" })}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {sessionTime ? <LocalDate iso={sessionTime} /> : format(new Date(b.createdAt), "PPP")}
@@ -103,10 +97,6 @@ export default async function StudentBookingsPage() {
                       )}
                     </div>
                   </div>
-                  {/* A 1-on-1 lesson's notes live on its booking; a class's on the class card. */}
-                  {b.type === "1on1" && b.status !== "pending" && b.status !== "cancelled" && (
-                    <SessionNotes source={{ bookingId: b._id.toString() }} />
-                  )}
                 </CardContent>
               </Card>
             );

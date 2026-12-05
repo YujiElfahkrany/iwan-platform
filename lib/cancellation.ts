@@ -12,11 +12,15 @@ export type CancellationDecision =
 
 export function computeCancellation(opts: {
   pricePaid?: number;
+  /** A booking paid session by session has paid only for sessions held, so
+   *  the student may leave at any time and nothing is refunded or kept. */
+  perSession?: boolean;
   /** true when the booking was actually paid for (status "confirmed") */
   wasCharged: boolean;
   sessionStart?: Date | null;
   now?: Date;
 }): CancellationDecision {
+  if (opts.perSession) return { allowed: true, refund: 0 };
   const now = opts.now ?? new Date();
   if (opts.sessionStart) {
     const deadline = opts.sessionStart.getTime() - CANCELLATION_WINDOW_DAYS * DAY_MS;

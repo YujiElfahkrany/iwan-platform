@@ -16,6 +16,7 @@ import { Price } from "@/components/money/ViewerCurrency";
 
 interface Props {
   params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 /** Picture shown in a link preview for a class that has no artwork of its own. */
@@ -54,15 +55,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ClassDetailPage({ params }: Props) {
-  const { locale, id } = await params;
+export default async function ClassDetailPage({ params, searchParams }: Props) {
+  const [{ locale, id }, { invite }] = await Promise.all([params, searchParams]);
+  const inviteCode = typeof invite === "string" ? invite : null;
   const session = await auth();
-  const [cls, t] = await Promise.all([getPublicClass(id, session?.user), getTranslations("browse")]);
+  const [cls, t] = await Promise.all([getPublicClass(id, session?.user, inviteCode), getTranslations("browse")]);
   if (!cls) notFound();
 
   const isSignedIn = Boolean(session?.user);
   const image = classImagePath(cls.id, cls.imageUpdatedAt);
-  const bookHref = isSignedIn ? "/dashboard/student/classes" : "/auth/login";
+  // An invite carries on to the classes page, where the private class is then listed to enrol.
+  const bookHref = !isSignedIn
+    ? "/auth/login"
+    : inviteCode
+      ? `/dashboard/student/classes?invite=${encodeURIComponent(inviteCode)}`
+      : "/dashboard/student/classes";
 
   return (
     <div className="flex flex-col min-h-screen">

@@ -9,7 +9,6 @@ export interface ITeacherProfile {
   certifications: string[];
   bio: string;
   languages: string[];
-  hourlyRate: number;
   timezone: string;
   rating: number;
   totalReviews: number;
@@ -25,7 +24,6 @@ const TeacherProfileSchema = new Schema<ITeacherProfile>(
     certifications: [{ type: String }],
     bio: { type: String, default: "" },
     languages: [{ type: String }],
-    hourlyRate: { type: Number, default: 0 },
     timezone: { type: String, default: "UTC" },
     rating: { type: Number, default: 0 },
     totalReviews: { type: Number, default: 0 },

@@ -6,6 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { AddBalanceForm } from "./AddBalanceForm";
 import { DeleteButton } from "./DeleteButton";
 import { ApprovalActions } from "./ApprovalActions";
+import { PaymentReminderButton } from "./PaymentReminderButton";
+import { LocalDate } from "@/components/LocalDate";
+import { remindedRecently } from "@/lib/paymentReminderRules";
 
 interface Student {
   id: string;
@@ -14,6 +17,8 @@ interface Student {
   balance: number;
   status: "pending" | "approved" | "rejected";
   createdAt: string;
+  /** When the student was last emailed about a negative balance, if ever. */
+  paymentReminderSentAt: string | null;
   /** Absent where the table is fed without the signup profile. */
   details?: StudentDetails;
 }
@@ -32,13 +37,33 @@ interface StudentDetails {
 
 const COLUMN_COUNT = 6;
 
-export function StudentsBalanceTable({ students: initial, onRefresh }: { students: Student[]; onRefresh?: () => void }) {
+export function StudentsBalanceTable({
+  students: initial,
+  renderedAt,
+  onRefresh,
+}: {
+  students: Student[];
+  /** The server's clock when the page was built, for the once-a-day reminder rule. */
+  renderedAt: string;
+  onRefresh?: () => void;
+}) {
   const t = useTranslations("admin");
   const tForm = useTranslations("student_form");
   const [students, setStudents] = useState(initial);
   const [balances, setBalances] = useState<Record<string, number>>(
     Object.fromEntries(initial.map((s) => [s.id, s.balance]))
   );
+  const [remindedAt, setRemindedAt] = useState<Record<string, string | null>>(
+    Object.fromEntries(initial.map((s) => [s.id, s.paymentReminderSentAt]))
+  );
+  const now = new Date(renderedAt);
+  const inDebt = students.filter((s) => balances[s.id] < 0);
+  // The ones the server would email now: in debt and not reminded within the day.
+  const remindable = inDebt.filter((s) => !remindedRecently(remindedAt[s.id], now));
+
+  function markReminded(ids: string[], at: string) {
+    setRemindedAt((prev) => ({ ...prev, ...Object.fromEntries(ids.map((id) => [id, at])) }));
+  }
 
   function removeStudent(id: string) {
     setStudents((prev) => prev.filter((s) => s.id !== id));
@@ -57,6 +82,16 @@ export function StudentsBalanceTable({ students: initial, onRefresh }: { student
 
   return (
     <div className="overflow-x-auto">
+      {inDebt.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground">{t("in_debt_count", { n: inDebt.length })}</p>
+          <PaymentReminderButton
+            label={t("remind_all_in_debt", { n: remindable.length })}
+            disabled={remindable.length === 0}
+            onSent={(at) => markReminded(remindable.map((s) => s.id), at)}
+          />
+        </div>
+      )}
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b text-muted-foreground">
@@ -90,6 +125,21 @@ export function StudentsBalanceTable({ students: initial, onRefresh }: { student
                 <div className="flex items-center gap-1.5">
                   {s.status === "pending" && (
                     <ApprovalActions id={s.id} onUpdated={(status) => updateStatus(s.id, status)} />
+                  )}
+                  {balances[s.id] < 0 && (
+                    <div className="flex flex-col items-start gap-0.5">
+                      <PaymentReminderButton
+                        userIds={[s.id]}
+                        label={t("remind_payment")}
+                        disabled={remindedRecently(remindedAt[s.id], now)}
+                        onSent={(at) => markReminded([s.id], at)}
+                      />
+                      {remindedAt[s.id] && (
+                        <span className="text-xs text-muted-foreground">
+                          {t("reminded_on")} <LocalDate iso={remindedAt[s.id]!} />
+                        </span>
+                      )}
+                    </div>
                   )}
                   <DeleteButton type="user" id={s.id} onDeleted={() => removeStudent(s.id)} confirmLabel={t("confirm_delete")} />
                 </div>

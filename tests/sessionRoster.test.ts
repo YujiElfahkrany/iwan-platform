@@ -22,11 +22,14 @@ async function makeUser(name: string, role = "student", avatar?: string) {
   return user._id as mongoose.Types.ObjectId;
 }
 
+const CLASS_ID = new mongoose.Types.ObjectId();
+
 function makeBooking(studentId: mongoose.Types.ObjectId, teacherId: mongoose.Types.ObjectId, overrides = {}) {
   return Booking.create({
     studentId,
     teacherId,
     type: "class",
+    classId: CLASS_ID,
     status: "confirmed",
     meetingRoomName: ROOM,
     ...overrides,
